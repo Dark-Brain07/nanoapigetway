@@ -25,6 +25,7 @@ body {
 .bg-\[\#050505\],
 .bg-black\/90,
 .bg-black\/95,
+.bg-black\/80,
 .bg-black\/40,
 .bg-\[\#050608\]\/95 {
   background-color: var(--cream-bg) !important;
@@ -44,6 +45,7 @@ body {
 }
 
 .bg-slate-900,
+.bg-slate-900\/50,
 .bg-slate-900\/60,
 .bg-slate-900\/70,
 .bg-slate-900\/80,
@@ -168,7 +170,8 @@ textarea::placeholder {
 .bg-purple-900\/10,
 .bg-purple-900\/20,
 .bg-purple-950\/60,
-.bg-indigo-950\/60 {
+.bg-indigo-950\/60,
+.bg-fuchsia-950\/40 {
   background-color: #EDE9FE !important;
 }
 
@@ -203,6 +206,8 @@ button.animate-water-blast {
 button.animate-water-blast span,
 button.from-fuchsia-500,
 button.from-fuchsia-500 span,
+.from-fuchsia-600,
+.from-fuchsia-600 *,
 button.from-blue-600,
 button.from-purple-600,
 .bg-red-600,
