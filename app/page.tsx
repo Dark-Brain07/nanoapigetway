@@ -4,167 +4,174 @@ import HomeWrapper from '../components/HomeWrapper';
 import UsdcBalance from '../components/UsdcBalance';
 import MobileMenu from '../components/MobileMenu';
 import Footer from '../components/Footer';
-import { API_PRICING, ARC_ESTIMATED_GAS_USD } from '../lib/arcConfig';
+import LiveDemoCard from '../components/LiveDemoCard';
+import { API_PRICING, ARC_CHAIN_ID, ARC_ESTIMATED_GAS_USD, CIRCLE_GATEWAY_DOMAIN } from '../lib/arcConfig';
+import { ENDPOINT_REGISTRY } from '../lib/endpoints';
 
 export default function Home() {
+  const endpointCount = ENDPOINT_REGISTRY.length;
+  const chatPrice = API_PRICING['/api/chat']?.priceUsd || '$0.0001';
+
   return (
     <HomeWrapper>
-    <div className="min-h-screen bg-black">
-      {/* Top Navbar */}
-      <header className="bg-transparent pt-6">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 sm:gap-3 group shrink-0">
-            <img src="/nanoapigateway_logo.png" alt="NanoAPI Gateway Logo" className="w-8 h-8 rounded-lg object-cover group-hover:scale-105 transition-transform shadow-[0_0_15px_rgba(34,211,238,0.4)] shrink-0" />
-            <span className="font-bold text-white text-base sm:text-lg tracking-tight whitespace-nowrap">NanoAPI<span className="text-cyan-400">Gateway</span></span>
-          </Link>
-          <div className="flex items-center gap-3 sm:gap-6">
-            <div className="relative hidden sm:block group/tip">
-              <a href="https://explorer.arc.io" target="_blank" rel="noreferrer" className="relative inline-flex items-center justify-center px-3.5 py-1.5 font-bold text-white bg-slate-805/80 hover:bg-slate-700/80 rounded-xl shadow-sm border border-slate-700/60 transition-all text-[10px] sm:text-xs">
-                <span className="flex h-1.5 w-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
-                Arc Mainnet
-              </a>
-              <div className="absolute top-full right-0 mt-2 w-56 p-3 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl text-[11px] text-slate-300 leading-relaxed opacity-0 invisible group-hover/tip:opacity-100 group-hover/tip:visible transition-all duration-200 z-50 pointer-events-none">
-                <div className="font-bold text-emerald-400 mb-1 text-xs">⚡ Arc Mainnet (Chain 5042)</div>
-                Live production blockchain with sub-cent USDC settlements and Circle Gateway domain 26.
-                <div className="absolute -top-1.5 right-6 w-3 h-3 bg-slate-900 border-l border-t border-slate-700 rotate-45"></div>
-              </div>
-            </div>
+      <div className="min-h-screen bg-[#050608] text-slate-200 flex flex-col">
+        {/* Top Navbar */}
+        <header className="border-b border-slate-800/80 bg-[#050608]/95 backdrop-blur sticky top-0 z-40">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+              <img
+                src="/nanoapigateway_logo.png"
+                alt="NanoAPI Gateway Logo"
+                className="w-8 h-8 rounded-lg object-cover shrink-0"
+              />
+              <span className="font-bold text-white text-base sm:text-lg tracking-tight whitespace-nowrap">
+                NanoAPI<span className="text-cyan-400">Gateway</span>
+              </span>
+            </Link>
 
-            <div className="relative hidden sm:block group/tip">
-              <Link href="/chat" className="inline-flex items-center gap-1.5 text-xs font-black text-black bg-gradient-to-b from-yellow-300 to-yellow-500 px-4 py-1.5 rounded-xl border border-yellow-400/50 shadow-[0_4px_0_rgb(161,98,7)] hover:from-yellow-200 hover:to-yellow-400 hover:shadow-[0_4px_0_rgb(161,98,7),0_0_15px_rgba(250,204,21,0.4)] active:translate-y-[4px] active:shadow-[0_0_0_rgb(161,98,7)] transition-all tracking-wide group">
-                <span className="flex h-1.5 w-1.5 rounded-full bg-black animate-pulse"></span>
-                Agentic chat
-                <span className="group-hover:translate-x-0.5 transition-transform">→</span>
+            <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 text-xs font-medium text-slate-300">
+              <Link href="/dashboard" className="hover:text-white transition-colors whitespace-nowrap">
+                Playground
               </Link>
-              <div className="absolute top-full right-0 mt-2 w-64 p-3 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl text-[11px] text-slate-300 leading-relaxed opacity-0 invisible group-hover/tip:opacity-100 group-hover/tip:visible transition-all duration-200 z-50 pointer-events-none">
-                <div className="font-bold text-yellow-400 mb-1 text-xs">🤖 Agentic Smart Assistant</div>
-                Chat with an advanced AI and pay precisely $0.0001 USDC per message through the x402 protocol.
-                <div className="absolute -top-1.5 right-6 w-3 h-3 bg-slate-900 border-l border-t border-slate-700 rotate-45"></div>
-              </div>
-            </div>
+              <Link href="/marketplace" className="hover:text-white transition-colors whitespace-nowrap">
+                Marketplace
+              </Link>
+              <Link href="/pricing" className="hover:text-white transition-colors whitespace-nowrap">
+                Pricing
+              </Link>
+              <Link href="/docs" className="hover:text-white transition-colors whitespace-nowrap">
+                Docs
+              </Link>
+              <Link href="/status" className="hover:text-white transition-colors whitespace-nowrap">
+                Status
+              </Link>
+            </nav>
 
-            <div className="relative hidden sm:block group/tip">
-              <Link 
-                href="/add-funds" 
-                className="relative inline-flex items-center justify-center px-3.5 py-1.5 font-black text-slate-900 bg-gradient-to-b from-cyan-400 to-cyan-500 rounded-xl shadow-[0_4px_0_rgb(8,145,178)] hover:from-cyan-300 hover:to-cyan-400 active:translate-y-[4px] active:shadow-[0_0_0_rgb(8,145,178)] transition-all text-[10px] sm:text-xs border border-cyan-200/50 h-[34px]"
+            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+              <Link
+                href="/chat"
+                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-black bg-cyan-400 hover:bg-cyan-300 px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
               >
-                <span className="text-slate-900 font-extrabold mr-1">+</span>
-                Deposit Gateway
+                Agentic Chat
               </Link>
-              <div className="absolute top-full right-0 mt-2 w-56 p-3 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl text-[11px] text-slate-300 leading-relaxed opacity-0 invisible group-hover/tip:opacity-100 group-hover/tip:visible transition-all duration-200 z-50 pointer-events-none">
-                <div className="font-bold text-cyan-400 mb-1 text-xs">⚡ Circle Gateway Funding</div>
-                Deposit USDC to Circle Gateway Wallet on Arc Mainnet for instant, gas-free nanopayments.
-                <div className="absolute -top-1.5 right-6 w-3 h-3 bg-slate-900 border-l border-t border-slate-700 rotate-45"></div>
+              <Link
+                href="/add-funds"
+                className="hidden sm:inline-flex items-center text-xs font-semibold text-slate-200 bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
+              >
+                + Deposit Gateway
+              </Link>
+              <UsdcBalance />
+              <MobileMenu />
+            </div>
+          </div>
+        </header>
+
+        <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12 lg:py-20 flex-1 space-y-20">
+          {/* Hero */}
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/50 border border-cyan-800/60 text-xs font-mono text-cyan-300">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                Arc Mainnet (Chain {ARC_CHAIN_ID}) • Circle Gateway Domain {CIRCLE_GATEWAY_DOMAIN}
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08]">
+                Pay-per-request APIs for{' '}
+                <span className="text-cyan-400">autonomous AI agents</span>.
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-400 max-w-2xl leading-relaxed">
+                No monthly SaaS subscriptions, no credit card minimums, and no static API keys. Agents discover endpoints via{' '}
+                <code className="text-slate-200 font-mono text-sm">x402 V2</code> or{' '}
+                <code className="text-slate-200 font-mono text-sm">MCP</code> and settle sub-cent{' '}
+                <span className="text-white font-semibold">USDC</span> micropayments starting at{' '}
+                <span className="text-emerald-400 font-mono font-semibold">{chatPrice}</span> per call.
+              </p>
+
+              {/* Quick Metrics */}
+              <div className="grid grid-cols-3 gap-4 pt-2 max-w-lg">
+                <div className="p-3 rounded-xl border border-slate-800/80 bg-[#0A0D12]">
+                  <div className="text-xs text-slate-400">Core Endpoints</div>
+                  <div className="text-xl font-bold font-mono text-white mt-0.5">{endpointCount}</div>
+                </div>
+                <div className="p-3 rounded-xl border border-slate-800/80 bg-[#0A0D12]">
+                  <div className="text-xs text-slate-400">Starting Price</div>
+                  <div className="text-xl font-bold font-mono text-emerald-400 mt-0.5">{chatPrice}</div>
+                </div>
+                <div className="p-3 rounded-xl border border-slate-800/80 bg-[#0A0D12]">
+                  <div className="text-xs text-slate-400">Arc Gas</div>
+                  <div className="text-xl font-bold font-mono text-cyan-400 mt-0.5">{ARC_ESTIMATED_GAS_USD}</div>
+                </div>
+              </div>
+
+              {/* Primary CTAs */}
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link
+                  href="/dashboard"
+                  className="px-5 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-black font-semibold text-sm transition-colors whitespace-nowrap"
+                >
+                  Open API Playground →
+                </Link>
+                <Link
+                  href="/marketplace"
+                  className="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-semibold text-sm transition-colors whitespace-nowrap"
+                >
+                  Browse Marketplace
+                </Link>
+                <Link
+                  href="/docs"
+                  className="px-5 py-3 rounded-xl bg-transparent hover:bg-slate-900 border border-slate-800 text-slate-300 font-medium text-sm transition-colors whitespace-nowrap"
+                >
+                  Read Docs
+                </Link>
               </div>
             </div>
-            <UsdcBalance />
-            <MobileMenu />
-          </div>
-        </div>
-      </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 xl:py-24">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
-        {/* Left Column — Hero Text */}
-        <div className="space-y-8 animate-in fade-in slide-in-from-left-8 duration-700">
+            {/* Right Column: Wallet Auth + Live 402 Example */}
+            <div className="lg:col-span-5 space-y-5">
+              <div className="rounded-2xl border border-slate-800 bg-[#0A0D12] p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                  <h2 className="text-sm font-semibold text-white">Wallet Authentication</h2>
+                  <span className="text-[11px] font-mono text-slate-400">Arc / Multi-Chain</span>
+                </div>
+                <WalletConnector />
+              </div>
 
-
-          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.1] drop-shadow-lg">
-            Pay <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-500 via-blue-400 to-white uppercase text-shadow-sm" style={{ fontFamily: "'Press Start 2P', monospace", fontSize: '0.7em', verticalAlign: 'middle', textShadow: '3px 3px 0px rgba(0,0,0,0.3)', WebkitTextStroke: '1px transparent' }}>Sub-Cent</span> <br />
-            For AI APIs
-          </h1>
-          
-          <p className="text-sm sm:text-lg text-slate-300 max-w-xl leading-relaxed font-light">
-            NanoAPI Gateway leverages the <strong className="text-white font-medium">x402 protocol</strong> to enable true pay-per-use APIs. 
-            Connect to access premium AI endpoints starting at just 
-            <span className="text-cyan-400 font-bold ml-1 bg-cyan-950/50 px-2 rounded">{API_PRICING['/api/chat']?.priceUsd || '$0.0001'} USDC</span> per call.
-          </p>
-        </div>
-
-        {/* Right Column — Get Started */}
-        <div className="animate-in fade-in slide-in-from-right-8 duration-700 delay-150">
-          <div className="max-w-md mx-auto lg:ml-auto p-5 sm:p-8 bg-slate-800/80 backdrop-blur-xl border border-slate-700/60 rounded-2xl shadow-2xl space-y-5">
-            <h3 className="font-bold text-slate-100 text-lg border-b border-slate-700/50 pb-3 tracking-tight">
-              Gateway Authentication
-            </h3>
-            <WalletConnector />
-            <div className="pt-3 border-t border-slate-700/50">
-              <Link href="/dashboard" className="w-full py-4 bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-300 hover:to-yellow-400 focus:ring-2 focus:ring-yellow-500 focus:outline-none text-black text-center font-black rounded-xl transition-all border border-yellow-400 flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(250,204,21,0.3)] hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] group">
-                Enter Dashboard 
-                <span className="group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span>
-              </Link>
+              <LiveDemoCard />
             </div>
-          </div>
-        </div>
+          </section>
+
+          {/* 3-Column Architecture */}
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-slate-800/80 pt-14">
+            <div className="p-6 rounded-2xl border border-slate-800 bg-[#0A0D12] space-y-3">
+              <div className="text-xs font-mono uppercase tracking-wider text-cyan-400">01 / Settlement</div>
+              <h3 className="text-lg font-semibold text-white">Native USDC on Arc Mainnet</h3>
+              <p className="text-sm text-slate-400 leading-relaxed">
+                Transactions settle in native 6-decimal USDC on Arc Mainnet (Chain {ARC_CHAIN_ID}) with {ARC_ESTIMATED_GAS_USD} gas and sub-second finality.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl border border-slate-800 bg-[#0A0D12] space-y-3">
+              <div className="text-xs font-mono uppercase tracking-wider text-cyan-400">02 / Protocol</div>
+              <h3 className="text-lg font-semibold text-white">x402 V2 &amp; MCP Ready</h3>
+              <p className="text-sm text-slate-400 leading-relaxed">
+                Every endpoint returns standard HTTP 402 payment requirements and exposes a typed MCP tool at{' '}
+                <code className="text-slate-200 font-mono text-xs">/api/mcp</code> for Claude, Cursor, and Gemini.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl border border-slate-800 bg-[#0A0D12] space-y-3">
+              <div className="text-xs font-mono uppercase tracking-wider text-cyan-400">03 / Liquidity</div>
+              <h3 className="text-lg font-semibold text-white">Circle Gateway Unified Balance</h3>
+              <p className="text-sm text-slate-400 leading-relaxed">
+                Deposit USDC once across Arc, Base, Ethereum, Polygon, Arbitrum, or Avalanche and sign gasless EIP-712 authorizations per call.
+              </p>
+            </div>
+          </section>
+        </main>
+
+        <Footer />
       </div>
-      
-      {/* Features Section */}
-      <div className="mt-16 sm:mt-32 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 text-left border-t border-green-900/40 pt-10 sm:pt-16 relative">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-[1px] bg-gradient-to-r from-transparent via-green-500/80 to-transparent shadow-[0_0_10px_rgba(34,197,94,1)]"></div>
-        
-        {/* Box 1 */}
-        <div className="group relative space-y-4 p-8 bg-black rounded-lg border border-green-900/50 hover:border-green-500 transition-all duration-300 shadow-[0_0_15px_rgba(0,0,0,1)] hover:shadow-[0_0_25px_rgba(34,197,94,0.15)] overflow-hidden">
-          <div className="absolute inset-0 bg-green-500/5 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.5)_50%)] bg-[length:100%_4px] pointer-events-none z-0"></div>
-          <div className="absolute -right-10 -top-10 w-32 h-32 bg-green-500/10 blur-[50px] group-hover:bg-green-500/20 transition-colors"></div>
-          
-          <div className="relative z-10 flex flex-col items-start">
-            <div className="w-14 h-14 mb-4 border border-green-700/50 bg-black p-2 relative group-hover:border-green-400 transition-colors shadow-inner">
-              <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t-2 border-l-2 border-green-500"></div>
-              <div className="absolute bottom-0 right-0 w-1.5 h-1.5 border-b-2 border-r-2 border-green-500"></div>
-              <img src="/usdc_logo.png" alt="USDC Settlement Logo" className="w-full h-full object-contain grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" />
-            </div>
-            <h3 className="text-lg font-black text-green-400 font-mono tracking-tight uppercase flex items-center gap-2 drop-shadow-[0_0_8px_rgba(34,197,94,0.5)]">
-              <span className="text-green-600">{'//'}</span> USDC Settlement
-            </h3>
-            <p className="text-green-500/70 text-sm leading-relaxed mt-4 font-mono">
-              {'>'} Transactions are settled instantly using Circle&apos;s USDC token directly on the Arc blockchain mainnet with {ARC_ESTIMATED_GAS_USD} gas.<span className="animate-pulse font-bold text-green-400 ml-1">_</span>
-            </p>
-          </div>
-        </div>
-        
-        {/* Box 2 */}
-        <div className="group relative space-y-4 p-8 bg-black rounded-lg border border-green-900/50 hover:border-green-500 transition-all duration-300 shadow-[0_0_15px_rgba(0,0,0,1)] hover:shadow-[0_0_25px_rgba(34,197,94,0.15)] overflow-hidden">
-          <div className="absolute inset-0 bg-green-500/5 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.5)_50%)] bg-[length:100%_4px] pointer-events-none z-0"></div>
-          <div className="absolute -right-10 -top-10 w-32 h-32 bg-green-500/10 blur-[50px] group-hover:bg-green-500/20 transition-colors"></div>
-          
-          <div className="relative z-10 flex flex-col items-start">
-            <div className="w-14 h-14 mb-4 border border-green-700/50 bg-black p-2 relative group-hover:border-green-400 transition-colors shadow-inner">
-              <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t-2 border-l-2 border-green-500"></div>
-              <div className="absolute bottom-0 right-0 w-1.5 h-1.5 border-b-2 border-r-2 border-green-500"></div>
-              <img src="/x402_logo.png" alt="x402 Protocol Logo" className="w-full h-full object-contain grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" />
-            </div>
-            <h3 className="text-lg font-black text-green-400 font-mono tracking-tight uppercase flex items-center gap-2 drop-shadow-[0_0_8px_rgba(34,197,94,0.5)]">
-              <span className="text-green-600">{'//'}</span> x402 Protocol
-            </h3>
-            <p className="text-green-500/70 text-sm leading-relaxed mt-4 font-mono">
-              {'>'} Native HTTP response code 402 integration for autonomous multi-agent economies and automated pay-per-use systems.<span className="animate-pulse font-bold text-green-400 ml-1">_</span>
-            </p>
-          </div>
-        </div>
-
-        {/* Box 3 */}
-        <div className="group relative space-y-4 p-8 bg-black rounded-lg border border-green-900/50 hover:border-green-500 transition-all duration-300 shadow-[0_0_15px_rgba(0,0,0,1)] hover:shadow-[0_0_25px_rgba(34,197,94,0.15)] overflow-hidden">
-          <div className="absolute inset-0 bg-green-500/5 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.5)_50%)] bg-[length:100%_4px] pointer-events-none z-0"></div>
-          <div className="absolute -right-10 -top-10 w-32 h-32 bg-green-500/10 blur-[50px] group-hover:bg-green-500/20 transition-colors"></div>
-          
-          <div className="relative z-10 flex flex-col items-start">
-            <div className="w-14 h-14 mb-4 border border-green-700/50 bg-black p-2 relative group-hover:border-green-400 transition-colors shadow-inner">
-              <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t-2 border-l-2 border-green-500"></div>
-              <div className="absolute bottom-0 right-0 w-1.5 h-1.5 border-b-2 border-r-2 border-green-500"></div>
-              <img src="/gateway_unified_logo.png" alt="Unified Gateway Balance Logo" className="w-full h-full object-contain grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" />
-            </div>
-            <h3 className="text-lg font-black text-green-400 font-mono tracking-tight uppercase flex items-center gap-2 drop-shadow-[0_0_8px_rgba(34,197,94,0.5)]">
-              <span className="text-green-600">{'//'}</span> Unified Gateway Balance
-            </h3>
-            <p className="text-green-500/70 text-sm leading-relaxed mt-4 font-mono">
-              {'>'} Aggregate multi-chain USDC into a single Circle Gateway unified balance. Power gasless, sub-cent AI and API micropayments with zero friction.<span className="animate-pulse font-bold text-green-400 ml-1">_</span>
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-    <Footer />
-    </div>
     </HomeWrapper>
   );
 }

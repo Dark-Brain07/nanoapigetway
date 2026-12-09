@@ -7,6 +7,7 @@ import UsdcBalance from '../../components/UsdcBalance';
 import WalletConnector from '../../components/WalletConnector';
 import MobileMenu from '../../components/MobileMenu';
 import Footer from '../../components/Footer';
+import ConsumerStats from '../../components/ConsumerStats';
 import { ENDPOINT_REGISTRY } from '@/lib/endpoints';
 
 export default function Dashboard() {
@@ -63,7 +64,8 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+        <ConsumerStats />
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
           {/* Main API Area */}
           <div className="xl:col-span-2 space-y-8">
