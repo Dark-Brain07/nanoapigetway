@@ -476,8 +476,13 @@ export default function ChatPage() {
       {/* Navbar Minimal */}
       <header className="bg-black/80 backdrop-blur-md border-b border-slate-800/80 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/dashboard" className="flex items-center gap-3 group">
-            <span className="font-bold text-white tracking-tight text-lg">
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+            <img
+              src="/nanoapigateway_logo.png"
+              alt="NanoAPI Gateway Logo"
+              className="w-8 h-8 rounded-lg object-cover shrink-0"
+            />
+            <span className="font-bold text-white tracking-tight text-base sm:text-lg whitespace-nowrap">
               NanoAPI<span className="text-cyan-400">Gateway</span>
             </span>
           </Link>
