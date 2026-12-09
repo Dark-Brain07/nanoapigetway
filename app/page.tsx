@@ -5,7 +5,7 @@ import UsdcBalance from '../components/UsdcBalance';
 import MobileMenu from '../components/MobileMenu';
 import Footer from '../components/Footer';
 import LiveDemoCard from '../components/LiveDemoCard';
-import { API_PRICING, ARC_CHAIN_ID, ARC_ESTIMATED_GAS_USD, CIRCLE_GATEWAY_DOMAIN } from '../lib/arcConfig';
+import { API_PRICING, ARC_CHAIN_ID, ARC_ESTIMATED_GAS_USD } from '../lib/arcConfig';
 import { ENDPOINT_REGISTRY } from '../lib/endpoints';
 
 export default function Home() {
@@ -70,11 +70,6 @@ export default function Home() {
           {/* Hero */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/50 border border-cyan-800/60 text-xs font-mono text-cyan-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                Arc Mainnet (Chain {ARC_CHAIN_ID}) • Circle Gateway Domain {CIRCLE_GATEWAY_DOMAIN}
-              </div>
-
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08]">
                 Pay-per-request APIs for{' '}
                 <span className="text-cyan-400">autonomous AI agents</span>.
