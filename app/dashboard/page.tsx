@@ -6,6 +6,7 @@ import UnifiedBalanceUI from '../../components/UnifiedBalanceUI';
 import UsdcBalance from '../../components/UsdcBalance';
 import WalletConnector from '../../components/WalletConnector';
 import MobileMenu from '../../components/MobileMenu';
+import Footer from '../../components/Footer';
 
 export default function Dashboard() {
   return (
@@ -13,13 +14,13 @@ export default function Dashboard() {
       {/* Top Navbar */}
       <header className="bg-black/90 backdrop-blur-md border-b border-slate-800/80 sticky top-0 z-50 shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 group shrink-0">
             <img
               src="/nanoapigateway_logo.png"
               alt="NanoAPI Gateway Logo"
-              className="w-8 h-8 rounded-lg object-cover group-hover:scale-105 transition-transform shadow-[0_0_15px_rgba(34,211,238,0.4)]"
+              className="w-8 h-8 rounded-lg object-cover group-hover:scale-105 transition-transform shadow-[0_0_15px_rgba(34,211,238,0.4)] shrink-0"
             />
-            <span className="font-bold text-white text-lg tracking-tight">
+            <span className="font-bold text-white text-base sm:text-lg tracking-tight whitespace-nowrap">
               NanoAPI<span className="text-cyan-400">Gateway</span>
             </span>
           </Link>
@@ -147,6 +148,7 @@ export default function Dashboard() {
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

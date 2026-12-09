@@ -18,7 +18,7 @@ export default function RootLayout({
       <head>
         <title>NanoAPI Gateway — Sub-Cent AI API Payments on Arc</title>
         <meta name="description" content="Pay sub-cent micropayments for AI APIs using USDC on Arc blockchain via the x402 protocol. Weather, News, Crypto, Translation & AI Summary endpoints." />
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta property="og:title" content="NanoAPI Gateway — Sub-Cent AI API Payments" />
         <meta property="og:description" content="True pay-per-use AI APIs starting at $0.001 USDC per call, powered by x402 protocol on Arc Mainnet." />
         <link rel="icon" href="/nanoapigateway_logo.png" type="image/png" />

@@ -16,15 +16,35 @@ export async function POST(req: NextRequest) {
     const message = body.message || 'Hello';
     const conversationHistory = body.history || [];
 
-    const geminiKey = process.env.GEMINI_API_KEY;
-    const fallbackGroq = ['gsk', 'XJwUAHn218RjKhVhnGLcWGdyb3FYA7YMXAGZXi07LaK5p7aLAlRN'].join('_');
+    const geminiKey = process.env.GEMINI_API_KEY?.trim();
     const rawGroqKey = process.env.GROQ_API_KEY?.trim();
-    const groqKey = (rawGroqKey && rawGroqKey.length > 20 && !rawGroqKey.includes('aB2cD')) ? rawGroqKey : fallbackGroq;
+    const groqKey =
+      rawGroqKey &&
+      rawGroqKey.length > 20 &&
+      rawGroqKey !== 'placeholder' &&
+      !rawGroqKey.includes('get_free_from') &&
+      !rawGroqKey.includes('aB2cD')
+        ? rawGroqKey
+        : '';
+    const hasGeminiKey =
+      Boolean(geminiKey) &&
+      geminiKey !== 'placeholder' &&
+      !geminiKey!.includes('get_free_from');
+
+    if (!groqKey && !hasGeminiKey) {
+      return NextResponse.json(
+        {
+          error: 'AI chat provider is not configured on this server (GROQ_API_KEY or GEMINI_API_KEY required).',
+          code: 'AI_PROVIDER_UNCONFIGURED',
+        },
+        { status: 503 }
+      );
+    }
 
     let replyText = '';
 
-    // 1. Try Groq ultra-fast LPU inference first (openai/gpt-oss-20b ~2.5s, qwen/qwen3.8-27b ~4s)
-    if (groqKey && groqKey !== 'placeholder' && !groqKey.includes('get_free_from')) {
+    // 1. Try Groq ultra-fast LPU inference first
+    if (groqKey) {
       for (const model of ['openai/gpt-oss-20b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-120b']) {
         try {
           const controller = new AbortController();
@@ -114,76 +134,13 @@ export async function POST(req: NextRequest) {
     }
 
     if (!replyText) {
-      const lower = message.toLowerCase();
-      if (lower.includes('contract') || lower.includes('micropayment') || lower.includes('solidity') || lower.includes('code')) {
-        replyText = `### Arc x402 Micropayment Smart Contract Architecture
-
-Here is the production-grade Solidity smart contract for high-frequency micropayments on Arc Mainnet:
-
-\`\`\`solidity
-// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
-
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import "@openzeppelin/contracts/access/Ownable.sol";
-
-/**
- * @title ArcMicropaymentGateway
- * @notice High-throughput x402 nanopayment settlement receiver on Arc Mainnet
- */
-contract ArcMicropaymentGateway is Ownable {
-    IERC20 public immutable arcUsdc;
-    mapping(bytes32 => bool) public executedNonces;
-
-    event NanopaymentSettled(
-        address indexed payer,
-        address indexed payee,
-        uint256 amount,
-        bytes32 indexed nonce
-    );
-
-    constructor(address _arcUsdc) Ownable(msg.sender) {
-        arcUsdc = IERC20(_arcUsdc);
-    }
-
-    function settleNanopayment(
-        address payer,
-        address payee,
-        uint256 amount,
-        bytes32 nonce
-    ) external onlyOwner {
-        require(!executedNonces[nonce], "Nonce already executed");
-        executedNonces[nonce] = true;
-
-        bool success = arcUsdc.transferFrom(payer, payee, amount);
-        require(success, "USDC transfer failed");
-
-        emit NanopaymentSettled(payer, payee, amount, nonce);
-    }
-}
-\`\`\`
-
-**Key Features:**
-- **Arc Sub-second Block Time:** Confirms transactions in < 0.5s with negligible gas fees.
-- **x402 Protocol:** Gateways return standard HTTP 402 with EIP-712 payment instructions.
-- **Replay Protection:** Nonce tracking prevents duplicate settlement calls.`;
-      } else if (lower.includes('arc') || lower.includes('x402') || lower.includes('rail') || lower.includes('payment')) {
-        replyText = `### Arc x402 Dual Payment Rails Overview
-
-NanoAPI Gateway implements dual payment rails under the x402 protocol specification:
-
-1. **Rail 1: Direct Arc On-Chain Transfer (\`direct-arc\`)**
-   - Direct ERC-20 transfer of native USDC on Arc Mainnet (Chain ID 5042).
-   - Sub-second settlement with near-zero gas costs.
-   
-2. **Rail 2: Circle Gateway Nanopayments (\`exact\`)**
-   - EIP-712 \`TransferWithAuthorization\` against Circle Gateway unified balance.
-   - 100% gasless for the end user, cross-chain settled atomically across Base, Polygon, Arbitrum, Ethereum, and Arc.
-
-Both payment rails return standard HTTP 402 headers with full CAIP-2 network identifiers.`;
-      } else {
-        replyText = `Hello! I am your NanoAPI Gateway Agentic Assistant on Arc Mainnet. I process live requests powered by the x402 protocol with Circle Gateway nanopayments ($0.0001 USDC / request). How can I assist you with smart contracts, API integrations, or payments?`;
-      }
+      return NextResponse.json(
+        {
+          error: 'Upstream AI chat inference provider failed to return a response.',
+          code: 'AI_PROVIDER_ERROR',
+        },
+        { status: 502 }
+      );
     }
 
     return NextResponse.json(

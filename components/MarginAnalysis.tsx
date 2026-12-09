@@ -1,3 +1,5 @@
+import { ARC_ESTIMATED_GAS_USD } from '../lib/arcConfig';
+
 export default function MarginAnalysis() {
   return (
     <div className="col-span-full border border-slate-800 bg-black p-4 sm:p-6 rounded-xl shadow-xl hover:shadow-2xl transition-shadow">
@@ -31,7 +33,7 @@ export default function MarginAnalysis() {
             </tr>
             <tr className="bg-cyan-900/20 hover:bg-cyan-900/30 font-medium text-slate-200 transition-colors border-t border-cyan-800/40">
               <td className="py-3 px-4 text-cyan-400 font-bold">Arc + x402</td>
-              <td className="py-3 px-4 text-green-400 font-mono font-bold">~$0.000001</td>
+              <td className="py-3 px-4 text-green-400 font-mono font-bold">{ARC_ESTIMATED_GAS_USD}</td>
               <td className="py-3 px-4 text-cyan-300 font-semibold tracking-wide">✅ YES! 1000x cheaper</td>
             </tr>
           </tbody>

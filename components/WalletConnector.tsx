@@ -71,7 +71,7 @@ export default function WalletConnector({ variant = 'card' }: WalletConnectorPro
       {variant === 'navbar' ? (
         <button
           onClick={() => setIsWalletModalOpen(true)}
-          className="inline-flex items-center gap-1.5 text-xs font-black text-white bg-gradient-to-b from-purple-500 to-purple-700 px-4 py-1.5 rounded-xl border border-purple-400/50 shadow-[0_4px_0_rgb(126,34,206)] hover:from-purple-400 hover:to-purple-600 hover:shadow-[0_4px_0_rgb(126,34,206),0_0_15px_rgba(168,85,247,0.5)] active:translate-y-[4px] active:shadow-[0_0_0_rgb(126,34,206)] transition-all tracking-wide h-[34px]"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 text-xs font-black text-white bg-gradient-to-b from-purple-500 to-purple-700 px-3 sm:px-4 py-1.5 rounded-xl border border-purple-400/50 shadow-[0_4px_0_rgb(126,34,206)] hover:from-purple-400 hover:to-purple-600 hover:shadow-[0_4px_0_rgb(126,34,206),0_0_15px_rgba(168,85,247,0.5)] active:translate-y-[4px] active:shadow-[0_0_0_rgb(126,34,206)] transition-all tracking-wide h-[34px]"
         >
           <Wallet size={14} className="text-white shrink-0" />
           Connect Wallet
@@ -79,7 +79,7 @@ export default function WalletConnector({ variant = 'card' }: WalletConnectorPro
       ) : (
         <button
           onClick={() => setIsWalletModalOpen(true)}
-          className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white rounded-xl flex items-center justify-center font-bold transition-all shadow-[0_0_15px_rgba(168,85,247,0.2)] hover:shadow-[0_0_20px_rgba(168,85,247,0.4)] gap-2 text-sm"
+          className="w-full px-4 py-3 whitespace-nowrap bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white rounded-xl flex items-center justify-center font-bold transition-all shadow-[0_0_15px_rgba(168,85,247,0.2)] hover:shadow-[0_0_20px_rgba(168,85,247,0.4)] gap-2 text-sm"
         >
           <Wallet size={16} className="text-white" />
           Connect Wallet

@@ -7,6 +7,7 @@ export const ARC_EXPLORER_URL = process.env.NEXT_PUBLIC_ARC_EXPLORER || 'https:/
 export const ARC_USDC_CONTRACT = '0x3600000000000000000000000000000000000000';
 export const ARC_USDC_DECIMALS = 6;
 export const ARC_GAS_DECIMALS = 18;
+export const ARC_ESTIMATED_GAS_USD = '~$0.000001';
 
 // Circle Gateway Mainnet Configuration
 export const CIRCLE_GATEWAY_API_URL = 'https://gateway-api.circle.com';

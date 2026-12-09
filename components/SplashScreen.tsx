@@ -12,24 +12,29 @@ export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
 
   useEffect(() => {
     const timers = [
-      setTimeout(() => setPhase(1), 400),      // "BUILT ON" appears
-      setTimeout(() => setPhase(2), 1400),      // Logo spins in
-      setTimeout(() => setPhase(3), 2600),      // First lightning flash
-      setTimeout(() => setPhase(4), 2900),      // Second lightning flash
-      setTimeout(() => setPhase(5), 3200),      // Third lightning flash
-      setTimeout(() => setPhase(6), 3800),      // Fade out
-      setTimeout(() => onFinish(), 4600),        // Done, remove splash
+      setTimeout(() => setPhase(1), 100),      // "BUILT ON" appears
+      setTimeout(() => setPhase(2), 300),      // Logo spins in
+      setTimeout(() => setPhase(3), 650),      // First lightning flash
+      setTimeout(() => setPhase(6), 950),      // Fade out
+      setTimeout(() => onFinish(), 1250),      // Done (< 1.5s)
     ];
     return () => timers.forEach(clearTimeout);
   }, [onFinish]);
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center transition-opacity duration-700 ${
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center transition-opacity duration-300 ${
         phase >= 6 ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
       style={{ background: '#050a18' }}
     >
+      <button
+        type="button"
+        onClick={onFinish}
+        className="absolute top-5 right-5 z-[10000] px-3 py-1.5 text-xs font-mono uppercase tracking-wider text-slate-300 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-slate-700 rounded-lg transition-colors"
+      >
+        Skip →
+      </button>
       {/* Lightning flash overlays */}
       {(phase === 3 || phase === 5) && (
         <div className="absolute inset-0 z-50 animate-flash-bright" />

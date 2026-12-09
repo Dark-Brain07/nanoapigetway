@@ -14,6 +14,7 @@ import {
 import UsdcBalance from '@/components/UsdcBalance';
 import WalletConnector from '@/components/WalletConnector';
 import MobileMenu from '@/components/MobileMenu';
+import Footer from '@/components/Footer';
 import { getExplorerForTx } from '@/lib/chainExplorers';
 
 interface ChatMessage {
@@ -39,7 +40,7 @@ export default function ChatPage() {
   const [input, setInput] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState<'idle' | 'challenging' | 'paying' | 'success'>('idle');
-  const [totalTokens, setTotalTokens] = useState(148);
+  const [totalTokens, setTotalTokens] = useState(0);
   const [activePaymentRail, setActivePaymentRail] = useState('Circle Gateway');
   const [gwBalance, setGwBalance] = useState<number>(0);
   const [arcBalance, setArcBalance] = useState<number>(0);
@@ -688,6 +689,7 @@ export default function ChatPage() {
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

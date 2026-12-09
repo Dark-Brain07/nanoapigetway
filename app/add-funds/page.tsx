@@ -7,6 +7,7 @@ import { parseEther, parseUnits, parseAbi, maxUint256, createPublicClient, http 
 import UsdcBalance from '../../components/UsdcBalance';
 import WalletConnector from '../../components/WalletConnector';
 import MobileMenu from '../../components/MobileMenu';
+import Footer from '../../components/Footer';
 import { 
   Wallet, 
   ArrowLeft, 
@@ -920,6 +921,7 @@ export default function AddFundsPage() {
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

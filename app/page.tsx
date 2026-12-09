@@ -3,6 +3,8 @@ import WalletConnector from '../components/WalletConnector';
 import HomeWrapper from '../components/HomeWrapper';
 import UsdcBalance from '../components/UsdcBalance';
 import MobileMenu from '../components/MobileMenu';
+import Footer from '../components/Footer';
+import { API_PRICING, ARC_ESTIMATED_GAS_USD } from '../lib/arcConfig';
 
 export default function Home() {
   return (
@@ -11,9 +13,9 @@ export default function Home() {
       {/* Top Navbar */}
       <header className="bg-transparent pt-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
-            <img src="/nanoapigateway_logo.png" alt="NanoAPI Gateway Logo" className="w-8 h-8 rounded-lg object-cover group-hover:scale-105 transition-transform shadow-[0_0_15px_rgba(34,211,238,0.4)]" />
-            <span className="font-bold text-white text-lg tracking-tight">NanoAPI<span className="text-cyan-400">Gateway</span></span>
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 group shrink-0">
+            <img src="/nanoapigateway_logo.png" alt="NanoAPI Gateway Logo" className="w-8 h-8 rounded-lg object-cover group-hover:scale-105 transition-transform shadow-[0_0_15px_rgba(34,211,238,0.4)] shrink-0" />
+            <span className="font-bold text-white text-base sm:text-lg tracking-tight whitespace-nowrap">NanoAPI<span className="text-cyan-400">Gateway</span></span>
           </Link>
           <div className="flex items-center gap-3 sm:gap-6">
             <div className="relative hidden sm:block group/tip">
@@ -75,7 +77,7 @@ export default function Home() {
           <p className="text-sm sm:text-lg text-slate-300 max-w-xl leading-relaxed font-light">
             NanoAPI Gateway leverages the <strong className="text-white font-medium">x402 protocol</strong> to enable true pay-per-use APIs. 
             Connect to access premium AI endpoints starting at just 
-            <span className="text-cyan-400 font-bold ml-1 bg-cyan-950/50 px-2 rounded">$0.001 USDC</span> per call.
+            <span className="text-cyan-400 font-bold ml-1 bg-cyan-950/50 px-2 rounded">{API_PRICING['/api/chat']?.priceUsd || '$0.0001'} USDC</span> per call.
           </p>
         </div>
 
@@ -115,7 +117,7 @@ export default function Home() {
               <span className="text-green-600">{'//'}</span> USDC Settlement
             </h3>
             <p className="text-green-500/70 text-sm leading-relaxed mt-4 font-mono">
-              {'>'} Transactions are settled instantly using Circle&apos;s USDC token directly on the Arc blockchain mainnet with ~$0.000001 gas.<span className="animate-pulse font-bold text-green-400 ml-1">_</span>
+              {'>'} Transactions are settled instantly using Circle&apos;s USDC token directly on the Arc blockchain mainnet with {ARC_ESTIMATED_GAS_USD} gas.<span className="animate-pulse font-bold text-green-400 ml-1">_</span>
             </p>
           </div>
         </div>
@@ -161,6 +163,7 @@ export default function Home() {
         </div>
       </div>
     </div>
+    <Footer />
     </div>
     </HomeWrapper>
   );
