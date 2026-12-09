@@ -138,13 +138,13 @@ export default function Home() {
 
           {/* 3-Column Architecture */}
           <section className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-slate-800/80 pt-14">
-            <div className="group p-6 rounded-2xl border border-slate-800 hover:border-cyan-500/50 bg-[#0A0D12] space-y-4 transition-all duration-300">
+            <div className="group p-6 rounded-2xl border border-slate-800 hover:border-cyan-500/50 hover:-translate-y-1 bg-[#0A0D12] space-y-4 transition-all duration-300">
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-xl border border-slate-800 group-hover:border-cyan-500/40 bg-black p-2 transition-colors">
+                <div className="w-12 h-12 rounded-xl border border-slate-800 group-hover:border-cyan-500/40 bg-black p-2 transition-all duration-300 group-hover:scale-110">
                   <img
                     src="/usdc_logo.png"
                     alt="USDC Settlement Logo"
-                    className="w-full h-full object-contain grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 <span className="text-xs font-mono uppercase tracking-wider text-cyan-400">01 / Settlement</span>
@@ -157,13 +157,13 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="group p-6 rounded-2xl border border-slate-800 hover:border-cyan-500/50 bg-[#0A0D12] space-y-4 transition-all duration-300">
+            <div className="group p-6 rounded-2xl border border-slate-800 hover:border-cyan-500/50 hover:-translate-y-1 bg-[#0A0D12] space-y-4 transition-all duration-300">
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-xl border border-slate-800 group-hover:border-cyan-500/40 bg-black p-2 transition-colors">
+                <div className="w-12 h-12 rounded-xl border border-slate-800 group-hover:border-cyan-500/40 bg-black p-2 transition-all duration-300 group-hover:scale-110">
                   <img
                     src="/x402_logo.png"
                     alt="x402 Protocol Logo"
-                    className="w-full h-full object-contain grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 <span className="text-xs font-mono uppercase tracking-wider text-cyan-400">02 / Protocol</span>
@@ -177,13 +177,13 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="group p-6 rounded-2xl border border-slate-800 hover:border-cyan-500/50 bg-[#0A0D12] space-y-4 transition-all duration-300">
+            <div className="group p-6 rounded-2xl border border-slate-800 hover:border-cyan-500/50 hover:-translate-y-1 bg-[#0A0D12] space-y-4 transition-all duration-300">
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-xl border border-slate-800 group-hover:border-cyan-500/40 bg-black p-2 transition-colors">
+                <div className="w-12 h-12 rounded-xl border border-slate-800 group-hover:border-cyan-500/40 bg-black p-2 transition-all duration-300 group-hover:scale-110">
                   <img
                     src="/gateway_unified_logo.png"
                     alt="Unified Gateway Balance Logo"
-                    className="w-full h-full object-contain grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 <span className="text-xs font-mono uppercase tracking-wider text-cyan-400">03 / Liquidity</span>
