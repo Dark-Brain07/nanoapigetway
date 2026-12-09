@@ -509,14 +509,28 @@ export async function protectWithX402(
   }
 
   // Validate amount satisfies price (authoritative server pricing)
-  const paidAtomic = BigInt(authorization.value);
-  const requiredAtomic = BigInt(pricing.atomicAmount);
-  if (paidAtomic < requiredAtomic) {
+  let paidAtomic: bigint;
+  try {
+    paidAtomic = BigInt(authorization.value);
+  } catch {
     return {
       success: false,
       response: NextResponse.json(
         {
-          error: `Insufficient payment: required ${pricing.atomicAmount} atomic units ($${pricing.priceUsd}), provided ${authorization.value}`,
+          error: 'Invalid payment amount format: expected integer atomic units',
+          code: 'INVALID_AMOUNT',
+        },
+        { status: 400 }
+      ),
+    };
+  }
+  const requiredAtomic = BigInt(pricing.atomicAmount);
+  if (paidAtomic <= 0n || paidAtomic < requiredAtomic) {
+    return {
+      success: false,
+      response: NextResponse.json(
+        {
+          error: `Insufficient payment: required ${pricing.atomicAmount} atomic units (${pricing.priceUsd}), provided ${authorization.value}`,
           code: 'INSUFFICIENT_AMOUNT',
         },
         { status: 402 }
@@ -524,8 +538,33 @@ export async function protectWithX402(
     };
   }
 
-  // Replay Protection & Idempotency check
-  const nonce = authorization.nonce || crypto.randomBytes(32).toString('hex');
+  if (!signature || typeof signature !== 'string') {
+    return {
+      success: false,
+      response: NextResponse.json(
+        {
+          error: 'Missing cryptographic EIP-712 signature in payment payload',
+          code: 'MISSING_SIGNATURE',
+        },
+        { status: 400 }
+      ),
+    };
+  }
+
+  // Replay Protection & Idempotency check (require explicit nonce)
+  const nonce = typeof authorization.nonce === 'string' ? authorization.nonce.trim() : '';
+  if (!nonce) {
+    return {
+      success: false,
+      response: NextResponse.json(
+        {
+          error: 'Missing authorization.nonce for replay protection',
+          code: 'MISSING_NONCE',
+        },
+        { status: 400 }
+      ),
+    };
+  }
   const isReplayed = await isPaymentReplayed(nonce);
   if (isReplayed) {
     return {

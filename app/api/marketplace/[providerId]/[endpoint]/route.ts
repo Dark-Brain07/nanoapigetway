@@ -3,6 +3,7 @@ import { findListingByProxy, recordMarketplaceCall } from '@/lib/marketplaceDb';
 import { protectWithX402 } from '@/lib/x402Server';
 import { decryptSecret, redactSecretsFromString } from '@/lib/cryptoVault';
 import { MARKETPLACE_PLATFORM_FEE_PERCENT } from '@/lib/marketplaceConfig';
+import { checkRateLimit } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -22,6 +23,14 @@ async function handleProxy(
     return NextResponse.json(
       { error: `Marketplace listing is currently ${listing.status}` },
       { status: 503 }
+    );
+  }
+
+  const rl = checkRateLimit(`listing:${listing.id}`, listing.rateLimitPerMin, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Provider listing rate limit exceeded. Please retry shortly.', code: 'RATE_LIMITED' },
+      { status: 429 }
     );
   }
 

@@ -249,6 +249,28 @@ X-402-Atomic-Amount: 1000
             </div>
           </div>
         </section>
+
+        {/* Security & Privacy */}
+        <section className="space-y-4">
+          <h2 className="text-2xl font-bold text-white border-b border-slate-800 pb-2">8. Security &amp; Privacy</h2>
+          <ul className="list-disc list-inside space-y-2 text-sm text-slate-300">
+            <li>
+              <strong className="text-white">Server-Side Payment Verification:</strong> Every paid request is verified server-side against Arc Mainnet RPC (`direct-arc`) or Circle Gateway Facilitator (`/v1/x402/settle`), enforcing authoritative pricing from `lib/arcConfig.ts` and recipient address checks.
+            </li>
+            <li>
+              <strong className="text-white">Provider Secrets Encrypted at Rest:</strong> Marketplace upstream API keys are encrypted with AES-256-GCM using `MARKETPLACE_ENCRYPTION_KEY`, injected only server-side, stripped from responses/logs, and never exposed to consumers.
+            </li>
+            <li>
+              <strong className="text-white">What We Collect &amp; Never Collect:</strong> We store public wallet addresses, endpoint paths, USDC amounts, nonces, and settlement IDs for replay protection. We never collect or ask for private keys, seed phrases, credit cards, or full API keys in chat, email, or public forms.
+            </li>
+            <li>
+              <strong className="text-white">Reporting a Security Issue:</strong> Report vulnerabilities via GitHub Issues/Security Advisories at{' '}
+              <a href="https://github.com/Dark-Brain07/nanoapigetway" target="_blank" rel="noreferrer" className="text-cyan-400 underline">
+                Dark-Brain07/nanoapigetway
+              </a>.
+            </li>
+          </ul>
+        </section>
       </main>
 
       <Footer />
