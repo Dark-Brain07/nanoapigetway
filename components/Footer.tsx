@@ -11,6 +11,12 @@ export default function Footer() {
         </div>
 
         <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          <Link href="/marketplace" className="hover:text-cyan-400 transition-colors">
+            Marketplace
+          </Link>
+          <Link href="/provider" className="hover:text-cyan-400 transition-colors">
+            Providers
+          </Link>
           <Link href="/docs" className="hover:text-cyan-400 transition-colors">
             Docs
           </Link>

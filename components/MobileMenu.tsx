@@ -48,6 +48,12 @@ export default function MobileMenu({ customLinks }: MobileMenuProps) {
     },
     {
       name: 'API Marketplace',
+      href: '/marketplace',
+      icon: <Zap size={18} />,
+      badge: 'Community',
+    },
+    {
+      name: 'Core Playground',
       href: '/dashboard',
       icon: <LayoutDashboard size={18} />,
       badge: 'Live APIs',

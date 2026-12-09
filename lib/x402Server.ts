@@ -147,14 +147,23 @@ async function verifyOnChainArcPayment(
  * Rail 1: direct-arc (Direct Arc On-Chain Wallet Payment)
  * Rail 2: exact (Circle Gateway Unified Balance Nanopayment)
  */
-export function create402Response(endpoint: string, errorMessage = 'Payment required'): NextResponse {
-  const pricing: EndpointPricing = API_PRICING[endpoint] || {
+export interface X402DynamicOverride {
+  pricing?: EndpointPricing;
+  payTo?: string;
+}
+
+export function create402Response(
+  endpoint: string,
+  errorMessage = 'Payment required',
+  override?: X402DynamicOverride
+): NextResponse {
+  const pricing: EndpointPricing = override?.pricing || API_PRICING[endpoint] || {
     priceUsd: '$0.001',
     atomicAmount: '1000',
     description: 'API call',
   };
 
-  const seller = getSellerAddress();
+  const seller = override?.payTo || getSellerAddress();
 
   const directRequirement: X402PaymentRequirement = {
     scheme: 'direct-arc',
@@ -275,9 +284,10 @@ export function create402Response(endpoint: string, errorMessage = 'Payment requ
  */
 export async function protectWithX402(
   req: NextRequest,
-  endpoint: string
+  endpoint: string,
+  override?: X402DynamicOverride
 ): Promise<X402VerificationResult> {
-  const pricing: EndpointPricing = API_PRICING[endpoint] || {
+  const pricing: EndpointPricing = override?.pricing || API_PRICING[endpoint] || {
     priceUsd: '$0.001',
     atomicAmount: '1000',
     description: 'API call',
@@ -292,7 +302,7 @@ export async function protectWithX402(
   if (!rawHeader) {
     return {
       success: false,
-      response: create402Response(endpoint, 'No payment payload provided'),
+      response: create402Response(endpoint, 'No payment payload provided', override),
     };
   }
 
@@ -312,12 +322,12 @@ export async function protectWithX402(
     } catch {
       return {
         success: false,
-        response: create402Response(endpoint, 'Malformed payment header format'),
+        response: create402Response(endpoint, 'Malformed payment header format', override),
       };
     }
   }
 
-  const seller = getSellerAddress();
+  const seller = override?.payTo || getSellerAddress();
 
   // ---------------------------------------------------------
   // RAIL 1: DIRECT ARC ON-CHAIN WALLET PAYMENT
@@ -455,7 +465,7 @@ export async function protectWithX402(
   if (!paymentPayload || !paymentPayload.payload) {
     return {
       success: false,
-      response: create402Response(endpoint, 'Invalid x402 payment structure'),
+      response: create402Response(endpoint, 'Invalid x402 payment structure', override),
     };
   }
 
@@ -466,7 +476,7 @@ export async function protectWithX402(
   if (!authorization || !authorization.from || !authorization.to || !authorization.value) {
     return {
       success: false,
-      response: create402Response(endpoint, 'Incomplete payment authorization fields'),
+      response: create402Response(endpoint, 'Incomplete payment authorization fields', override),
     };
   }
 
