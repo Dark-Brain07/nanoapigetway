@@ -110,17 +110,28 @@ Circle Gateway Unified Balance allows users to aggregate USDC liquidity across E
 
 ## 5. Authoritative Server-Side Pricing
 
-Pricing is defined and enforced strictly on the server in [`lib/arcConfig.ts`](file:///f:/ARC%20Ai%20Project%20x402/nanoapigateway/lib/arcConfig.ts). Clients cannot manipulate price, recipient, asset, network, or scheme.
+Pricing is defined and enforced strictly on the server in [`lib/arcConfig.ts`](lib/arcConfig.ts) and registered in [`lib/endpoints.ts`](lib/endpoints.ts). Clients cannot manipulate price, recipient, asset, network, or scheme.
+
+**16 Core Endpoints** are live, plus community-listed APIs on [`/marketplace`](https://nanoapigetway.vercel.app/marketplace):
 
 | Endpoint | Price (USD) | USDC Atomic Units (6 Decimals) | Description |
 | :--- | :--- | :--- | :--- |
-| `/api/weather` | **$0.001** | `1000` | Real-time global meteorological satellite telemetry |
-| `/api/crypto` | **$0.001** | `1000` | Live cryptocurrency market quotes & order books |
-| `/api/news` | **$0.002** | `2000` | Breaking financial & technology news headlines |
-| `/api/ai-summary` | **$0.005** | `5000` | Real-time neural LLM document & data synthesis |
-| `/api/translate` | **$0.003** | `3000` | Real-time multi-lingual neural translation |
-| `/api/token-info` | **$0.001** | `1000` | Live on-chain ERC-20 contract introspection on Arc |
+| `/api/weather` | **$0.001** | `1000` | Real-time global meteorological data |
+| `/api/crypto` | **$0.001** | `1000` | Live cryptocurrency market quotes |
+| `/api/crypto-price` | **$0.001** | `1000` | Live cryptocurrency prices with exchange fallback |
+| `/api/news` | **$0.002** | `2000` | Breaking financial & technology headlines |
+| `/api/ai-summary` | **$0.005** | `5000` | Real-time LLM document synthesis |
+| `/api/translate` | **$0.003** | `3000` | Real-time multi-lingual translation |
+| `/api/token-info` | **$0.001** | `1000` | Live on-chain ERC-20 introspection on Arc |
 | `/api/chat` | **$0.0001** | `100` | Autonomous conversational agent inference |
+| `/api/dex-pair` | **$0.001** | `1000` | DexScreener pair price, liquidity & volume |
+| `/api/market` | **$0.001** | `1000` | CoinGecko market cap, price & 24h change |
+| `/api/gas` | **$0.001** | `1000` | Live EVM gas tracker (Arc, Base, Ethereum) |
+| `/api/fx` | **$0.001** | `1000` | ECB foreign exchange rates via Frankfurter |
+| `/api/fear-greed` | **$0.001** | `1000` | Daily Crypto Fear & Greed Index |
+| `/api/wallet` | **$0.001** | `1000` | On-chain native & USDC wallet balance |
+| `/api/time` | **$0.0005** | `500` | Authoritative world time for any IANA timezone |
+| `/api/country` | **$0.0005** | `500` | Country metadata, currencies & population |
 
 ---
 
@@ -208,22 +219,25 @@ npm test
 
 ---
 
-## 10. Security & Credential Hygiene
+## 10. Security, Privacy & Credential Hygiene
 
-- **No Secrets in Frontend**: `NEXT_PUBLIC_` variables are strictly restricted to public parameters (Chain ID 5042, RPC URL, Explorer URL, Token Contract, Gateway Wallet).
-- **Compromised Credentials Rotated**: Legacy hackathon credentials committed to git history have been marked for revocation and rotated.
-- **Fail-Honest External APIs**: If an upstream API provider key is missing, endpoints fail honestly with an upstream error (HTTP 502/503) rather than returning mock/fake responses.
-- **Zero Mock Settlement**: All payment verifications execute through the official Circle Gateway Facilitator (`https://gateway-api.circle.com/v1/x402/settle`).
+- **Server-Side Payment Verification:** Every paid request is verified server-side against Arc Mainnet RPC (`direct-arc`) or Circle Gateway Facilitator (`https://gateway-api.circle.com/v1/x402/settle`).
+- **Marketplace Secret Encryption:** Provider upstream keys are encrypted at rest with AES-256-GCM (`MARKETPLACE_ENCRYPTION_KEY`), injected only server-side, and stripped from responses and logs.
+- **No Secrets in Frontend:** `NEXT_PUBLIC_` variables are strictly restricted to public parameters (Chain ID 5042, RPC URL, Explorer URL, Token Contract, Gateway Wallet).
+- **Fail-Honest External APIs:** If an upstream API provider key is missing, endpoints fail honestly with HTTP 502/503 rather than returning mock responses.
+- **What We Never Ask For:** NanoAPI Gateway never asks for private keys, seed phrases, or full API keys in chat, email, or public forms.
+- **Full Audit Report:** See [`docs/security-audit.md`](docs/security-audit.md).
 
 ---
 
-## 11. Technical Documentation
+## 11. Agent Discovery, MCP & Technical Documentation
 
-For in-depth protocol architecture, sequence diagrams, and cross-chain mechanics:
-- [Architecture & Payment Protocol Guide](docs/ARCHITECTURE_AND_PAYMENT_GUIDE.md)
-- [Official Circle Gateway Documentation](https://developers.circle.com/gateway)
-- [x402 Payment Required Protocol](https://x402.org)
-- [Arc Network Documentation](https://docs.arc.io)
+- **Developer Docs & OpenAPI:** [`/docs`](https://nanoapigetway.vercel.app/docs) | [`/api/openapi.json`](https://nanoapigetway.vercel.app/api/openapi.json)
+- **MCP Server (Streamable HTTP):** [`/api/mcp`](https://nanoapigetway.vercel.app/api/mcp) ([`README-MCP.md`](README-MCP.md), [`mcp.json`](mcp.json))
+- **Agent Discovery:** [`/.well-known/x402`](https://nanoapigetway.vercel.app/.well-known/x402) | [`/.well-known/agent.json`](https://nanoapigetway.vercel.app/.well-known/agent.json) | [`/llms.txt`](https://nanoapigetway.vercel.app/llms.txt)
+- **API Marketplace & Provider Console:** [`/marketplace`](https://nanoapigetway.vercel.app/marketplace) | [`/provider`](https://nanoapigetway.vercel.app/provider)
+- **Implementation Plan & Changelog:** [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) | [`CHANGELOG.md`](CHANGELOG.md)
+- **External References:** [Circle Gateway Docs](https://developers.circle.com/gateway) | [x402 Protocol](https://x402.org) | [Arc Network Docs](https://docs.arc.io)
 
 ---
 

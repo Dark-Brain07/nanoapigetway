@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch `agentic-upgrade`.
+
+## [2.0.0] — 2026-12-09
+
+### Phase 1 — Foundation Fixes
+- Removed hardcoded fallback Groq API key from `app/api/ai-summary/route.ts` and `app/api/chat/route.ts`; missing keys now return honest HTTP 503 errors.
+- Removed mock `totalTokens = 148` initial state in `app/chat/page.tsx`.
+- Unified gas fee constant (`ARC_ESTIMATED_GAS_USD`) in `lib/arcConfig.ts`.
+- Added `/pricing`, `/privacy`, `/terms`, `/status` (`app/api/status/route.ts`), and shared `components/Footer.tsx` (`© 2026`).
+- Fixed mobile viewport accessibility in `app/layout.tsx` and navbar truncation/wrapping.
+
+### Phase 2 — Documentation, OpenAPI, and Agent Discovery
+- Created `lib/endpoints.ts` as the single authoritative endpoint registry powering `/dashboard`, `/pricing`, `/docs`, `/api/openapi.json`, `/.well-known/x402`, `/.well-known/agent.json`, `/llms.txt`, `/llms-full.txt`, and `/api/mcp`.
+- Added human documentation at `/docs` and interactive OpenAPI 3.1 explorer at `/docs/api`.
+
+### Phase 3 — MCP Server (Model Context Protocol)
+- Implemented Streamable HTTP MCP server at `/api/mcp` with free discovery tools (`get_pricing`, `get_status`) and paid tools mapped 1:1 to `ENDPOINT_REGISTRY` using the same x402 V2 verification flow.
+- Added `mcp.json` and `README-MCP.md` setup instructions for Claude Desktop, Cursor, VS Code, and Gemini clients.
+
+### Phase 4 — New Free Real-Time APIs
+- Added 30–60s server-side TTL caching (`lib/cache.ts`) and shared response helper (`lib/apiHelpers.ts`).
+- Implemented Batch A: `/api/dex-pair` ($0.001), `/api/market` ($0.001), `/api/gas` ($0.001), `/api/fx` ($0.001).
+- Implemented Batch B: `/api/fear-greed` ($0.001), `/api/wallet` ($0.001), `/api/time` ($0.0005), `/api/country` ($0.0005).
+- Updated `scripts/test_x402_gateway.mjs` to verify 402 challenges for all new endpoints.
+
+### Phase 5 — API Marketplace
+- Added `lib/marketplaceConfig.ts` (10% platform fee, `$0.001–$0.05` price bounds, SSRF URL validator), `lib/cryptoVault.ts` (AES-256-GCM secret encryption & redaction), and `lib/marketplaceDb.ts`.
+- Extended `lib/x402Server.ts` with dynamic payee/pricing overrides (`X402DynamicOverride`).
+- Built `/api/marketplace/listings`, `/api/marketplace/[providerId]/[endpoint]`, `/api/marketplace/payouts`, `/marketplace`, and `/provider`.
+
+### Phase 6 — UI/UX Redesign
+- Removed the blocking splash screen (`components/HomeWrapper.tsx`).
+- Redesigned `/` with a clean dark layout, live x402 402-challenge tester (`components/LiveDemoCard.tsx`), and accurate metrics.
+- Added `components/ConsumerStats.tsx` to `/dashboard` showing live Gateway balance, wallet calls made, and USDC spent.
+
+### Phase 7 — Security & Privacy Audit
+- Added sliding-window per-IP rate limiting (`lib/rateLimit.ts`, `middleware.ts`) and per-listing rate limits in the marketplace proxy.
+- Hardened `lib/x402Server.ts` against malformed `BigInt` amounts and missing `nonce` / `signature` fields.
+- Published `docs/security-audit.md` and added Security & Privacy documentation to `/docs`.
+
+### Phase 8 — Publishing & Discovery Prep
+- Added `app/robots.ts` and `app/sitemap.ts`.
+- Prepared manual submission checklists in `docs/publishing/` (`mcp-listings.md`, `x402-listings.md`, `seo-and-discovery.md`, `launch-checklist.md`, `agent-sdks.md`).
+
+### Phase 9 — Final QA & Handover
+- Synchronized `README.md`, created `CHANGELOG.md`, and verified full build and test suite.
