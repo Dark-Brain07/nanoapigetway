@@ -98,6 +98,46 @@ export const API_PRICING: Record<string, EndpointPricing> = {
     atomicAmount: '100',
     description: 'AI Assistant inference per message (1 call)',
   },
+  '/api/dex-pair': {
+    priceUsd: '$0.001',
+    atomicAmount: '1000',
+    description: 'DexScreener token pair price, liquidity & volume (1 call)',
+  },
+  '/api/market': {
+    priceUsd: '$0.001',
+    atomicAmount: '1000',
+    description: 'CoinGecko market cap, price & 24h change (1 call)',
+  },
+  '/api/gas': {
+    priceUsd: '$0.001',
+    atomicAmount: '1000',
+    description: 'Live EVM gas price tracker for Arc, Base & Ethereum (1 call)',
+  },
+  '/api/fx': {
+    priceUsd: '$0.001',
+    atomicAmount: '1000',
+    description: 'ECB foreign exchange rates via Frankfurter (1 call)',
+  },
+  '/api/fear-greed': {
+    priceUsd: '$0.001',
+    atomicAmount: '1000',
+    description: 'Crypto Fear & Greed Index (1 call)',
+  },
+  '/api/wallet': {
+    priceUsd: '$0.001',
+    atomicAmount: '1000',
+    description: 'On-chain native and USDC wallet balance (1 call)',
+  },
+  '/api/time': {
+    priceUsd: '$0.0005',
+    atomicAmount: '500',
+    description: 'Authoritative world time for any IANA timezone (1 call)',
+  },
+  '/api/country': {
+    priceUsd: '$0.0005',
+    atomicAmount: '500',
+    description: 'Country metadata, currency & population via REST Countries (1 call)',
+  },
 };
 
 /**

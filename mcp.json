@@ -22,7 +22,15 @@
     "summarize_text",
     "translate_text",
     "get_token_info",
-    "agentic_chat"
+    "agentic_chat",
+    "get_dex_pair",
+    "get_market_data",
+    "get_gas_price",
+    "get_fx_rates",
+    "get_fear_greed",
+    "get_wallet_balance",
+    "get_world_time",
+    "get_country_info"
   ],
   "documentation": "https://nanoapigetway.vercel.app/docs",
   "openApi": "https://nanoapigetway.vercel.app/api/openapi.json"

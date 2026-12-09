@@ -106,6 +106,14 @@ async function testSuite() {
     { path: '/api/ai-summary', expectedPrice: '5000', label: 'AI Summary ($0.005)' },
     { path: '/api/translate?text=hello&lang=es', expectedPrice: '3000', label: 'Translate ($0.003)' },
     { path: '/api/token-info', expectedPrice: '1000', label: 'Token Info ($0.001)' },
+    { path: '/api/dex-pair?chain=base&pair=0xd0b53D9277642d899DF5C87A3966A349A798F224', expectedPrice: '1000', label: 'DexScreener Pair ($0.001)' },
+    { path: '/api/market?ids=bitcoin', expectedPrice: '1000', label: 'CoinGecko Market ($0.001)' },
+    { path: '/api/gas?chain=arc', expectedPrice: '1000', label: 'Gas Tracker ($0.001)' },
+    { path: '/api/fx?base=USD&symbols=EUR', expectedPrice: '1000', label: 'FX Rates ($0.001)' },
+    { path: '/api/fear-greed', expectedPrice: '1000', label: 'Fear & Greed ($0.001)' },
+    { path: '/api/wallet?address=0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE&chain=arc', expectedPrice: '1000', label: 'Wallet Balance ($0.001)' },
+    { path: '/api/time?timezone=Asia/Dhaka', expectedPrice: '500', label: 'World Time ($0.0005)' },
+    { path: '/api/country?code=BD', expectedPrice: '500', label: 'Country Info ($0.0005)' },
   ];
 
   for (const ep of paidEndpoints) {
