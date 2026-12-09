@@ -6,6 +6,7 @@
   --cream-bg: #FAF6EE;
   --cream-surface: #FFFDF8;
   --cream-muted: #F3EDE0;
+  --cream-hover: #EAE1CE;
   --cream-border: #E2D9C5;
   --ink-primary: #18181B;
   --ink-secondary: #3F3F46;
@@ -24,15 +25,20 @@ body {
 .bg-\[\#050505\],
 .bg-black\/90,
 .bg-black\/95,
+.bg-black\/40,
 .bg-\[\#050608\]\/95 {
   background-color: var(--cream-bg) !important;
 }
 
 .bg-\[\#0A0D12\],
+.bg-\[\#0F141C\],
+.bg-\[\#0F141C\]\/80,
+.bg-\[\#121822\],
 .bg-slate-950,
 .bg-slate-950\/60,
 .bg-slate-950\/70,
 .bg-slate-950\/80,
+.bg-slate-800,
 .bg-slate-800\/80 {
   background-color: var(--cream-surface) !important;
 }
@@ -46,6 +52,11 @@ body {
 .bg-slate-800\/40,
 .bg-slate-800\/60 {
   background-color: var(--cream-muted) !important;
+}
+
+.hover\:bg-\[\#253247\]:hover,
+.bg-\[\#253247\] {
+  background-color: var(--cream-hover) !important;
 }
 
 .border-slate-800,
@@ -73,9 +84,40 @@ body {
   color: var(--ink-muted) !important;
 }
 
+input::placeholder,
+textarea::placeholder {
+  color: #71717A !important;
+}
+
+/* High-contrast accent text on light cream */
 .text-cyan-400,
 .text-cyan-300 {
   color: #0E7490 !important;
+}
+
+.text-blue-300,
+.text-blue-400 {
+  color: #1D4ED8 !important;
+}
+
+.text-indigo-300,
+.text-indigo-400 {
+  color: #4338CA !important;
+}
+
+.text-purple-200,
+.text-purple-300,
+.text-purple-400 {
+  color: #6D28D9 !important;
+}
+
+.text-fuchsia-400 {
+  color: #A21CAF !important;
+}
+
+.text-sky-300,
+.text-sky-400 {
+  color: #0369A1 !important;
 }
 
 .text-emerald-400,
@@ -84,14 +126,32 @@ body {
   color: #047857 !important;
 }
 
+.text-teal-300,
+.text-teal-400 {
+  color: #0F766E !important;
+}
+
 .text-amber-400,
-.text-amber-300 {
+.text-amber-300,
+.text-yellow-300,
+.text-yellow-400 {
   color: #B45309 !important;
 }
 
+.text-rose-400,
+.text-red-300,
+.text-red-400 {
+  color: #B91C1C !important;
+}
+
+/* Tinted badge/card backgrounds for light cream */
 .bg-cyan-950\/50,
 .bg-cyan-950\/40,
-.bg-cyan-950 {
+.bg-cyan-950,
+.bg-cyan-900\/20,
+.bg-cyan-900\/30,
+.bg-blue-950\/60,
+.bg-sky-950\/60 {
   background-color: #E0F2FE !important;
 }
 
@@ -99,8 +159,17 @@ body {
 .bg-emerald-950\/50,
 .bg-emerald-950\/40,
 .bg-emerald-950\/30,
-.bg-emerald-950 {
+.bg-emerald-950,
+.bg-green-900\/20,
+.bg-teal-950\/60 {
   background-color: #DCFCE7 !important;
+}
+
+.bg-purple-900\/10,
+.bg-purple-900\/20,
+.bg-purple-950\/60,
+.bg-indigo-950\/60 {
+  background-color: #EDE9FE !important;
 }
 
 .bg-amber-950\/30,
@@ -109,15 +178,20 @@ body {
 }
 
 .bg-red-950\/50,
-.bg-red-950\/30 {
+.bg-red-950\/30,
+.bg-red-900\/10,
+.bg-red-900\/20,
+.bg-rose-950\/60 {
   background-color: #FEE2E2 !important;
 }
 
-/* Keep white text inside dark/colored action buttons */
+/* Keep crisp contrast inside solid/gradient action buttons */
 button.bg-cyan-400,
 a.bg-cyan-400,
 button.bg-yellow-400,
-a.bg-yellow-400 {
+a.bg-yellow-400,
+a.from-yellow-300,
+a.from-cyan-400 {
   color: #18181B !important;
 }
 
@@ -127,6 +201,10 @@ button.animate-water-blast {
 }
 
 button.animate-water-blast span,
+button.from-fuchsia-500,
+button.from-fuchsia-500 span,
+button.from-blue-600,
+button.from-purple-600,
 .bg-red-600,
 .bg-gradient-to-b.from-red-600 {
   color: #FFFFFF !important;
