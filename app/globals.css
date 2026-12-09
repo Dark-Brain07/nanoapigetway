@@ -3,27 +3,133 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --cream-bg: #FAF6EE;
+  --cream-surface: #FFFDF8;
+  --cream-muted: #F3EDE0;
+  --cream-border: #E2D9C5;
+  --ink-primary: #18181B;
+  --ink-secondary: #3F3F46;
+  --ink-muted: #52525B;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
-}
-
+html,
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  color: var(--ink-primary);
+  background-color: var(--cream-bg);
+}
+
+/* Global Light Cream Theme Mapping across all pages & components */
+.bg-black,
+.bg-\[\#050608\],
+.bg-\[\#050505\],
+.bg-black\/90,
+.bg-black\/95,
+.bg-\[\#050608\]\/95 {
+  background-color: var(--cream-bg) !important;
+}
+
+.bg-\[\#0A0D12\],
+.bg-slate-950,
+.bg-slate-950\/60,
+.bg-slate-950\/70,
+.bg-slate-950\/80,
+.bg-slate-800\/80 {
+  background-color: var(--cream-surface) !important;
+}
+
+.bg-slate-900,
+.bg-slate-900\/60,
+.bg-slate-900\/70,
+.bg-slate-900\/80,
+.bg-slate-900\/90,
+.bg-\[\#1A2332\],
+.bg-slate-800\/40,
+.bg-slate-800\/60 {
+  background-color: var(--cream-muted) !important;
+}
+
+.border-slate-800,
+.border-slate-800\/80,
+.border-slate-800\/70,
+.border-slate-700,
+.border-slate-700\/60,
+.border-slate-700\/50,
+.border-\[\#1E293B\] {
+  border-color: var(--cream-border) !important;
+}
+
+.text-white,
+.text-slate-100,
+.text-slate-200 {
+  color: var(--ink-primary) !important;
+}
+
+.text-slate-300 {
+  color: var(--ink-secondary) !important;
+}
+
+.text-slate-400,
+.text-slate-500 {
+  color: var(--ink-muted) !important;
+}
+
+.text-cyan-400,
+.text-cyan-300 {
+  color: #0E7490 !important;
+}
+
+.text-emerald-400,
+.text-emerald-300,
+.text-green-400 {
+  color: #047857 !important;
+}
+
+.text-amber-400,
+.text-amber-300 {
+  color: #B45309 !important;
+}
+
+.bg-cyan-950\/50,
+.bg-cyan-950\/40,
+.bg-cyan-950 {
+  background-color: #E0F2FE !important;
+}
+
+.bg-emerald-950\/60,
+.bg-emerald-950\/50,
+.bg-emerald-950\/40,
+.bg-emerald-950\/30,
+.bg-emerald-950 {
+  background-color: #DCFCE7 !important;
+}
+
+.bg-amber-950\/30,
+.bg-amber-950 {
+  background-color: #FEF3C7 !important;
+}
+
+.bg-red-950\/50,
+.bg-red-950\/30 {
+  background-color: #FEE2E2 !important;
+}
+
+/* Keep white text inside dark/colored action buttons */
+button.bg-cyan-400,
+a.bg-cyan-400,
+button.bg-yellow-400,
+a.bg-yellow-400 {
+  color: #18181B !important;
+}
+
+button.animate-water-blast {
+  background-color: #064E3B !important;
+  color: #FFFFFF !important;
+}
+
+button.animate-water-blast span,
+.bg-red-600,
+.bg-gradient-to-b.from-red-600 {
+  color: #FFFFFF !important;
 }
 
 @layer utilities {

@@ -28,7 +28,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
       </head>
-      <body className={`bg-black text-slate-200 min-h-screen selection:bg-cyan-500/30 selection:text-cyan-100 font-sans overflow-x-hidden`}>
+      <body className={`bg-[#FAF6EE] text-zinc-900 min-h-screen selection:bg-cyan-500/20 selection:text-cyan-900 font-sans overflow-x-hidden`}>
         <WagmiProvider config={config}>
           <QueryClientProvider client={queryClient}>
             {children}
