@@ -71,20 +71,82 @@ export default function WalletConnector({ variant = 'card' }: WalletConnectorPro
       {variant === 'navbar' ? (
         <button
           onClick={() => setIsWalletModalOpen(true)}
-          className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 text-xs font-black text-white bg-gradient-to-b from-purple-500 to-purple-700 px-3 sm:px-4 py-1.5 rounded-xl border border-purple-400/50 shadow-[0_4px_0_rgb(126,34,206)] hover:from-purple-400 hover:to-purple-600 hover:shadow-[0_4px_0_rgb(126,34,206),0_0_15px_rgba(168,85,247,0.5)] active:translate-y-[4px] active:shadow-[0_0_0_rgb(126,34,206)] transition-all tracking-wide h-[34px]"
+          className="relative overflow-hidden inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 text-xs font-black text-white bg-slate-900 px-3 sm:px-4 py-1.5 rounded-xl border border-emerald-500/60 hover:border-emerald-400 transition-colors tracking-wide h-[34px] animate-water-blast"
         >
-          <Wallet size={14} className="text-white shrink-0" />
-          Connect Wallet
+          <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-gradient-to-r from-emerald-600 via-green-400 to-emerald-500 animate-water-fill pointer-events-none" />
+          <span aria-hidden="true" className="relative z-10 inline-flex items-center gap-1.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+            <Wallet size={14} className="text-white shrink-0" />
+            Connect Wallet
+          </span>
         </button>
       ) : (
         <button
           onClick={() => setIsWalletModalOpen(true)}
-          className="w-full px-4 py-3 whitespace-nowrap bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white rounded-xl flex items-center justify-center font-bold transition-all shadow-[0_0_15px_rgba(168,85,247,0.2)] hover:shadow-[0_0_20px_rgba(168,85,247,0.4)] gap-2 text-sm"
+          className="relative overflow-hidden w-full px-4 py-3 whitespace-nowrap bg-slate-900 hover:bg-slate-800/90 text-white rounded-xl flex items-center justify-center font-bold transition-colors border border-emerald-500/60 hover:border-emerald-400 gap-2 text-sm animate-water-blast"
         >
-          <Wallet size={16} className="text-white" />
-          Connect Wallet
+          <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-gradient-to-r from-emerald-600 via-green-400 to-emerald-500 animate-water-fill pointer-events-none" />
+          <span aria-hidden="true" className="relative z-10 inline-flex items-center gap-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+            <Wallet size={16} className="text-white" />
+            Connect Wallet
+          </span>
         </button>
       )}
+
+      <style>{`
+        @keyframes waterFillSweep {
+          0% {
+            width: 0%;
+            opacity: 0.9;
+            border-radius: 0 999px 999px 0;
+          }
+          65% {
+            width: 100%;
+            opacity: 0.95;
+            border-radius: 0;
+          }
+          80% {
+            width: 100%;
+            opacity: 1;
+            filter: brightness(1.35);
+          }
+          92% {
+            width: 100%;
+            opacity: 0;
+            filter: brightness(1.5);
+          }
+          100% {
+            width: 0%;
+            opacity: 0;
+          }
+        }
+
+        @keyframes waterBlastGlow {
+          0%, 64% {
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.15);
+            transform: scale(1);
+          }
+          75% {
+            box-shadow: 0 0 28px rgba(52, 211, 153, 0.85), 0 0 50px rgba(16, 185, 129, 0.45);
+            transform: scale(1.02);
+          }
+          88% {
+            box-shadow: 0 0 36px rgba(110, 231, 183, 0), 0 0 60px rgba(16, 185, 129, 0);
+            transform: scale(1);
+          }
+          100% {
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.15);
+            transform: scale(1);
+          }
+        }
+
+        .animate-water-fill {
+          animation: waterFillSweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .animate-water-blast {
+          animation: waterBlastGlow 3.2s ease-out infinite;
+        }
+      `}</style>
 
       {isWalletModalOpen && mounted && createPortal(
         <div className="fixed top-0 left-0 w-screen h-[100dvh] z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
