@@ -1,0 +1,257 @@
+import Link from 'next/link';
+import Footer from '@/components/Footer';
+import MobileMenu from '@/components/MobileMenu';
+import { ENDPOINT_REGISTRY } from '@/lib/endpoints';
+import {
+  ARC_CAIP2_NETWORK,
+  ARC_CHAIN_ID,
+  ARC_EXPLORER_URL,
+  ARC_RPC_URL,
+  ARC_USDC_CONTRACT,
+  CIRCLE_GATEWAY_API_URL,
+  CIRCLE_GATEWAY_DOMAIN,
+  CIRCLE_GATEWAY_WALLET,
+} from '@/lib/arcConfig';
+
+const ERROR_CODES = [
+  { code: '402', meaning: 'Payment Required', details: 'No payment header or insufficient/failed settlement. Returns x402 V2 accepts array.' },
+  { code: '400', meaning: 'Bad Request', details: 'Missing required parameter, invalid 0x address, invalid recipient, or self-transfer.' },
+  { code: '401 / 403', meaning: 'Unauthorized / Forbidden', details: 'Reserved for wallet-authenticated provider actions or blocked origins.' },
+  { code: '409', meaning: 'Conflict (Replay)', details: 'Authorization nonce or Arc transaction hash has already been settled.' },
+  { code: '429', meaning: 'Too Many Requests', details: 'Upstream or gateway rate limit exceeded. Retry with backoff.' },
+  { code: '502', meaning: 'Bad Gateway', details: 'Upstream data or AI provider returned an error or unreachable response.' },
+  { code: '503', meaning: 'Service Unavailable', details: 'Upstream API credentials not configured or Circle Gateway facilitator unreachable.' },
+];
+
+export default function DocsPage() {
+  return (
+    <div className="min-h-screen bg-black text-slate-200 flex flex-col">
+      <header className="border-b border-slate-800/80 bg-black/90 sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <img src="/nanoapigateway_logo.png" alt="NanoAPI Gateway Logo" className="w-8 h-8 rounded-lg object-cover shrink-0" />
+            <span className="font-bold text-white text-base sm:text-lg tracking-tight whitespace-nowrap">
+              NanoAPI<span className="text-cyan-400">Gateway</span>
+            </span>
+          </Link>
+          <div className="flex items-center gap-3">
+            <Link href="/docs/api" className="hidden sm:inline-flex px-3 py-1.5 text-xs font-semibold text-cyan-300 bg-cyan-950/50 hover:bg-cyan-900/50 border border-cyan-800/60 rounded-lg transition-colors">
+              OpenAPI Explorer
+            </Link>
+            <Link href="/dashboard" className="hidden sm:inline-flex px-3 py-1.5 text-xs font-bold text-black bg-yellow-400 hover:bg-yellow-300 rounded-lg transition-colors">
+              Dashboard
+            </Link>
+            <MobileMenu />
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12 flex-1 space-y-12">
+        {/* Hero */}
+        <section className="space-y-4">
+          <p className="text-xs font-mono uppercase tracking-widest text-cyan-400">Documentation</p>
+          <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+            NanoAPI Gateway Developer &amp; Agent Docs
+          </h1>
+          <p className="text-slate-400 text-sm sm:text-base max-w-3xl leading-relaxed">
+            Pay-per-request AI and real-time data APIs on Arc Mainnet (Chain ID {ARC_CHAIN_ID}) using Circle Gateway Unified Balance (Domain {CIRCLE_GATEWAY_DOMAIN}) and the x402 V2 protocol.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-2 text-xs font-mono">
+            <Link href="/docs/api" className="px-3 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20">
+              /docs/api (OpenAPI Viewer)
+            </Link>
+            <a href="/api/openapi.json" target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">
+              /api/openapi.json
+            </a>
+            <a href="/.well-known/x402" target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">
+              /.well-known/x402
+            </a>
+            <a href="/llms.txt" target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">
+              /llms.txt
+            </a>
+          </div>
+        </section>
+
+        {/* Quickstart */}
+        <section className="space-y-4">
+          <h2 className="text-2xl font-bold text-white border-b border-slate-800 pb-2">1. Quickstart in 5 Steps</h2>
+          <ol className="list-decimal list-inside space-y-2 text-sm text-slate-300">
+            <li>Connect a Web3 wallet (MetaMask, Rabby, or Trust Wallet) on Arc Mainnet (Chain ID {ARC_CHAIN_ID}).</li>
+            <li>Deposit USDC into Circle Gateway Wallet (<code className="text-cyan-400 font-mono">{CIRCLE_GATEWAY_WALLET}</code>) via <Link href="/add-funds" className="text-cyan-400 underline">/add-funds</Link> for gasless micropayments, or hold USDC directly on Arc.</li>
+            <li>Call any endpoint without a payment header to inspect the HTTP <code className="text-amber-400 font-mono">402</code> challenge.</li>
+            <li>Sign the EIP-712 <code className="text-cyan-400 font-mono">TransferWithAuthorization</code> payload (or send a direct Arc USDC transfer).</li>
+            <li>Resend the request with <code className="text-cyan-400 font-mono">X-Payment</code> or <code className="text-cyan-400 font-mono">Payment-Signature</code> to receive HTTP 200 data and a settlement receipt.</li>
+          </ol>
+        </section>
+
+        {/* How x402 works + curl */}
+        <section className="space-y-4">
+          <h2 className="text-2xl font-bold text-white border-b border-slate-800 pb-2">2. How x402 Payment Works</h2>
+          <p className="text-sm text-slate-300">
+            Step 1 — Request an endpoint without payment to receive the authoritative price and payment requirements:
+          </p>
+          <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-x-auto text-xs font-mono text-cyan-300">
+{`curl -i "https://nanoapigetway.vercel.app/api/weather?city=Dhaka"`}
+          </pre>
+          <p className="text-sm text-slate-300">Example HTTP 402 response:</p>
+          <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-x-auto text-xs font-mono text-slate-300">
+{`HTTP/1.1 402 Payment Required
+X-402-Price: $0.001
+X-402-Atomic-Amount: 1000
+
+{
+  "x402Version": 2,
+  "error": "No payment payload provided",
+  "accepts": [
+    {
+      "scheme": "direct-arc",
+      "network": "${ARC_CAIP2_NETWORK}",
+      "asset": "${ARC_USDC_CONTRACT}",
+      "amount": "1000",
+      "payTo": "<SELLER_ARC_ADDRESS>"
+    },
+    {
+      "scheme": "exact",
+      "network": "${ARC_CAIP2_NETWORK}",
+      "asset": "${ARC_USDC_CONTRACT}",
+      "amount": "1000",
+      "payTo": "<SELLER_ARC_ADDRESS>",
+      "extra": {
+        "name": "GatewayWalletBatched",
+        "version": "1",
+        "verifyingContract": "${CIRCLE_GATEWAY_WALLET}"
+      }
+    }
+  ]
+}`}
+          </pre>
+          <p className="text-sm text-slate-300">Step 2 — Resend with your signed base64/JSON <code className="text-cyan-400 font-mono">X-Payment</code> header:</p>
+          <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-x-auto text-xs font-mono text-emerald-300">
+{`curl -s "https://nanoapigetway.vercel.app/api/weather?city=Dhaka" \\
+  -H "X-Payment: <BASE64_OR_JSON_X402_PAYLOAD>"`}
+          </pre>
+        </section>
+
+        {/* Endpoints */}
+        <section className="space-y-6">
+          <h2 className="text-2xl font-bold text-white border-b border-slate-800 pb-2">
+            3. Endpoint Reference ({ENDPOINT_REGISTRY.length} Endpoints)
+          </h2>
+          <div className="space-y-6">
+            {ENDPOINT_REGISTRY.map((ep) => (
+              <div key={ep.id} className="p-5 rounded-xl border border-slate-800 bg-slate-950/70 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 text-xs font-mono font-bold rounded bg-cyan-950 text-cyan-300 border border-cyan-800">
+                      {ep.methods.join(' / ')}
+                    </span>
+                    <span className="font-mono text-white font-bold">{ep.path}</span>
+                  </div>
+                  <span className="font-mono text-sm font-bold text-emerald-400">
+                    {ep.priceUsd} USDC ({ep.atomicAmount} atomic)
+                  </span>
+                </div>
+                <p className="text-sm text-slate-300">{ep.description}</p>
+                <div className="text-xs text-slate-400 space-y-1">
+                  <div>
+                    <strong className="text-slate-200">Parameters:</strong>{' '}
+                    {ep.params.map((p) => `${p.name} (${p.in}, ${p.type}${p.required ? ', required' : ''})`).join('; ')}
+                  </div>
+                  <div>
+                    <strong className="text-slate-200">Error Codes:</strong> {ep.errorCodes.join(', ')}
+                  </div>
+                </div>
+                <div className="grid md:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <div className="text-[11px] font-mono text-slate-500 mb-1">Example Request</div>
+                    <pre className="p-3 rounded-lg bg-black border border-slate-800 text-xs font-mono text-cyan-300 overflow-x-auto">
+                      {ep.exampleRequest}
+                    </pre>
+                  </div>
+                  <div>
+                    <div className="text-[11px] font-mono text-slate-500 mb-1">Example 200 Response</div>
+                    <pre className="p-3 rounded-lg bg-black border border-slate-800 text-xs font-mono text-emerald-300 overflow-x-auto">
+                      {JSON.stringify(ep.example200Response, null, 2)}
+                    </pre>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Error Codes */}
+        <section className="space-y-4">
+          <h2 className="text-2xl font-bold text-white border-b border-slate-800 pb-2">4. Error Codes</h2>
+          <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/70">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-900 text-xs uppercase text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th className="py-3 px-4">Code</th>
+                  <th className="py-3 px-4">Meaning</th>
+                  <th className="py-3 px-4">Behavior</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/70">
+                {ERROR_CODES.map((row) => (
+                  <tr key={row.code}>
+                    <td className="py-3 px-4 font-mono font-bold text-amber-400 whitespace-nowrap">{row.code}</td>
+                    <td className="py-3 px-4 text-white font-semibold whitespace-nowrap">{row.meaning}</td>
+                    <td className="py-3 px-4 text-slate-300">{row.details}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Rate limits & caching */}
+        <section className="space-y-3">
+          <h2 className="text-2xl font-bold text-white border-b border-slate-800 pb-2">5. Rate Limits, Quotas &amp; Caching</h2>
+          <ul className="list-disc list-inside space-y-1.5 text-sm text-slate-300">
+            <li>Default server safety limits: max single payment <code className="font-mono text-cyan-300">$1.00 USDC</code>, max daily spend <code className="font-mono text-cyan-300">$10.00 USDC</code> (configurable via env).</li>
+            <li>Replay protection rejects duplicate nonces and duplicate Arc transaction hashes with HTTP <code className="font-mono text-amber-400">409</code>.</li>
+            <li>Paid responses include <code className="font-mono text-cyan-300">Cache-Control: no-store</code> for dynamic AI/on-chain queries; public market feeds respect upstream rate limits.</li>
+          </ul>
+        </section>
+
+        {/* Wallet Setup */}
+        <section className="space-y-3">
+          <h2 className="text-2xl font-bold text-white border-b border-slate-800 pb-2">6. Wallet Setup (MetaMask, Rabby, Trust Wallet)</h2>
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/70 text-xs font-mono text-slate-300 space-y-1">
+            <div>Network Name: <span className="text-white">Arc Mainnet</span></div>
+            <div>RPC URL: <span className="text-cyan-400">{ARC_RPC_URL}</span></div>
+            <div>Chain ID: <span className="text-white">{ARC_CHAIN_ID}</span></div>
+            <div>Currency Symbol: <span className="text-white">USDC</span></div>
+            <div>Block Explorer: <span className="text-cyan-400">{ARC_EXPLORER_URL}</span></div>
+            <div>Circle Gateway Facilitator: <span className="text-cyan-400">{CIRCLE_GATEWAY_API_URL}/v1/x402/settle</span></div>
+          </div>
+          <p className="text-sm text-slate-300">
+            To fund your Unified Balance from Arc, Base, Ethereum, Polygon, Arbitrum, or Avalanche, open <Link href="/add-funds" className="text-cyan-400 underline">/add-funds</Link> and deposit USDC into the Circle Gateway Wallet contract.
+          </p>
+        </section>
+
+        {/* FAQ */}
+        <section className="space-y-4">
+          <h2 className="text-2xl font-bold text-white border-b border-slate-800 pb-2">7. FAQ</h2>
+          <div className="space-y-3 text-sm">
+            <div>
+              <h3 className="font-bold text-white">Do I need an API key or monthly subscription?</h3>
+              <p className="text-slate-400">No. Every call is authenticated and settled per request via x402 V2 in USDC.</p>
+            </div>
+            <div>
+              <h3 className="font-bold text-white">Do I pay gas for Circle Gateway nanopayments?</h3>
+              <p className="text-slate-400">No. Once you fund your Circle Gateway Unified Balance, EIP-712 authorizations are signed off-chain with zero gas.</p>
+            </div>
+            <div>
+              <h3 className="font-bold text-white">What happens if an upstream API is down?</h3>
+              <p className="text-slate-400">The gateway returns an honest HTTP 502 or 503 error and never fabricates mock data.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}

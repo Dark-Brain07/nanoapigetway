@@ -1,21 +1,10 @@
 import Link from 'next/link';
 import Footer from '@/components/Footer';
 import MobileMenu from '@/components/MobileMenu';
-import { API_PRICING, ARC_CHAIN_ID, ARC_ESTIMATED_GAS_USD, CIRCLE_GATEWAY_DOMAIN } from '@/lib/arcConfig';
-
-const ENDPOINT_META: Record<string, { method: string; params: string }> = {
-  '/api/weather': { method: 'GET', params: 'city (string)' },
-  '/api/crypto': { method: 'GET', params: 'ids (comma-separated)' },
-  '/api/crypto-price': { method: 'GET', params: 'ids (comma-separated)' },
-  '/api/news': { method: 'GET', params: 'category (string)' },
-  '/api/ai-summary': { method: 'POST / GET', params: 'text (string, required)' },
-  '/api/translate': { method: 'POST / GET', params: 'text (required), targetLang' },
-  '/api/token-info': { method: 'GET', params: 'contractAddress (0x...)' },
-  '/api/chat': { method: 'POST', params: 'message (string), history (array)' },
-};
+import { ARC_CHAIN_ID, ARC_ESTIMATED_GAS_USD, CIRCLE_GATEWAY_DOMAIN } from '@/lib/arcConfig';
+import { ENDPOINT_REGISTRY } from '@/lib/endpoints';
 
 export default function PricingPage() {
-  const entries = Object.entries(API_PRICING);
 
   return (
     <div className="min-h-screen bg-black text-slate-200 flex flex-col">
@@ -65,19 +54,18 @@ export default function PricingPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
-              {entries.map(([path, info]) => {
-                const meta = ENDPOINT_META[path] || { method: 'GET', params: '—' };
-                return (
-                  <tr key={path} className="hover:bg-slate-900/40 transition-colors">
-                    <td className="py-3.5 px-4 font-mono text-cyan-400 whitespace-nowrap">{path}</td>
-                    <td className="py-3.5 px-4 font-mono text-xs text-slate-300 whitespace-nowrap">{meta.method}</td>
-                    <td className="py-3.5 px-4 font-mono text-xs text-slate-400">{meta.params}</td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-400 whitespace-nowrap">{info.priceUsd}</td>
-                    <td className="py-3.5 px-4 font-mono text-xs text-slate-400">{info.atomicAmount}</td>
-                    <td className="py-3.5 px-4 text-slate-300">{info.description}</td>
-                  </tr>
-                );
-              })}
+              {ENDPOINT_REGISTRY.map((ep) => (
+                <tr key={ep.path} className="hover:bg-slate-900/40 transition-colors">
+                  <td className="py-3.5 px-4 font-mono text-cyan-400 whitespace-nowrap">{ep.path}</td>
+                  <td className="py-3.5 px-4 font-mono text-xs text-slate-300 whitespace-nowrap">{ep.methods.join(' / ')}</td>
+                  <td className="py-3.5 px-4 font-mono text-xs text-slate-400">
+                    {ep.params.map((p) => `${p.name}${p.required ? '*' : ''}`).join(', ')}
+                  </td>
+                  <td className="py-3.5 px-4 font-mono font-bold text-emerald-400 whitespace-nowrap">{ep.priceUsd}</td>
+                  <td className="py-3.5 px-4 font-mono text-xs text-slate-400">{ep.atomicAmount}</td>
+                  <td className="py-3.5 px-4 text-slate-300">{ep.description}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

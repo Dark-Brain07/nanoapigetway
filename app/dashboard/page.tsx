@@ -7,6 +7,7 @@ import UsdcBalance from '../../components/UsdcBalance';
 import WalletConnector from '../../components/WalletConnector';
 import MobileMenu from '../../components/MobileMenu';
 import Footer from '../../components/Footer';
+import { ENDPOINT_REGISTRY } from '@/lib/endpoints';
 
 export default function Dashboard() {
   return (
@@ -74,67 +75,19 @@ export default function Dashboard() {
             </div>
 
             <div className="grid sm:grid-cols-2 gap-6 items-start">
-              <ApiCard
-                title="Weather Info"
-                endpoint="/api/weather"
-                description="Real-time global weather parameters."
-                price="$0.001"
-                paramName="city"
-                defaultParam="Dhaka"
-              />
-              <ApiCard
-                title="Global News"
-                endpoint="/api/news"
-                description="Latest headlines by category."
-                price="$0.002"
-                paramName="category"
-                defaultParam="technology"
-              />
-              <ApiCard
-                title="Crypto Pulse"
-                endpoint="/api/crypto-price"
-                description="Live multi-currency asset prices."
-                price="$0.001"
-                paramName="ids"
-                defaultParam="bitcoin,ethereum,usd-coin"
-              />
-              <ApiCard
-                title="AI Summary"
-                endpoint="/api/ai-summary"
-                description="Summarize extensive text via real AI inference."
-                price="$0.005"
-                paramName="text"
-                defaultParam="Web3 protocols enable ownership and autonomous agentic commerce."
-              />
-              <ApiCard
-                title="AI Translate"
-                endpoint="/api/translate"
-                description="Translate English to 30 global languages."
-                price="$0.003"
-                paramName="text"
-                defaultParam="Hello, the future is agentic."
-                dropdownParamName="targetLang"
-                dropdownOptions={[
-                  'Spanish',
-                  'French',
-                  'German',
-                  'Chinese',
-                  'Japanese',
-                  'Hindi',
-                  'Arabic',
-                  'Russian',
-                  'Portuguese',
-                  'Bangla',
-                ]}
-              />
-              <ApiCard
-                title="Token Information"
-                endpoint="/api/token-info"
-                description="Inspect on-chain token metadata & contract statistics on Arc Mainnet."
-                price="$0.001"
-                paramName="contractAddress"
-                defaultParam="0x3600000000000000000000000000000000000000"
-              />
+              {ENDPOINT_REGISTRY.filter((ep) => ep.showInDashboard).map((ep) => (
+                <ApiCard
+                  key={ep.id}
+                  title={ep.title}
+                  endpoint={ep.path}
+                  description={ep.description}
+                  price={ep.priceUsd}
+                  paramName={ep.paramName}
+                  defaultParam={ep.defaultParam}
+                  dropdownParamName={ep.dropdownParamName}
+                  dropdownOptions={ep.dropdownOptions}
+                />
+              ))}
             </div>
             <div className="pt-8 pb-12 w-full">
               <MarginAnalysis />
