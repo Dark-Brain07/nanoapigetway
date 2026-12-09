@@ -143,26 +143,59 @@ export default function Home() {
 
           {/* 3-Column Architecture */}
           <section className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-slate-800/80 pt-14">
-            <div className="p-6 rounded-2xl border border-slate-800 bg-[#0A0D12] space-y-3">
-              <div className="text-xs font-mono uppercase tracking-wider text-cyan-400">01 / Settlement</div>
-              <h3 className="text-lg font-semibold text-white">Native USDC on Arc Mainnet</h3>
+            <div className="group p-6 rounded-2xl border border-slate-800 hover:border-cyan-500/50 bg-[#0A0D12] space-y-4 transition-all duration-300">
+              <div className="flex items-center justify-between">
+                <div className="w-12 h-12 rounded-xl border border-slate-800 group-hover:border-cyan-500/40 bg-black p-2 transition-colors">
+                  <img
+                    src="/usdc_logo.png"
+                    alt="USDC Settlement Logo"
+                    className="w-full h-full object-contain grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
+                  />
+                </div>
+                <span className="text-xs font-mono uppercase tracking-wider text-cyan-400">01 / Settlement</span>
+              </div>
+              <h3 className="text-lg font-semibold text-white group-hover:text-cyan-300 transition-colors">
+                Native USDC on Arc Mainnet
+              </h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 Transactions settle in native 6-decimal USDC on Arc Mainnet (Chain {ARC_CHAIN_ID}) with {ARC_ESTIMATED_GAS_USD} gas and sub-second finality.
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl border border-slate-800 bg-[#0A0D12] space-y-3">
-              <div className="text-xs font-mono uppercase tracking-wider text-cyan-400">02 / Protocol</div>
-              <h3 className="text-lg font-semibold text-white">x402 V2 &amp; MCP Ready</h3>
+            <div className="group p-6 rounded-2xl border border-slate-800 hover:border-cyan-500/50 bg-[#0A0D12] space-y-4 transition-all duration-300">
+              <div className="flex items-center justify-between">
+                <div className="w-12 h-12 rounded-xl border border-slate-800 group-hover:border-cyan-500/40 bg-black p-2 transition-colors">
+                  <img
+                    src="/x402_logo.png"
+                    alt="x402 Protocol Logo"
+                    className="w-full h-full object-contain grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
+                  />
+                </div>
+                <span className="text-xs font-mono uppercase tracking-wider text-cyan-400">02 / Protocol</span>
+              </div>
+              <h3 className="text-lg font-semibold text-white group-hover:text-cyan-300 transition-colors">
+                x402 V2 &amp; MCP Ready
+              </h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 Every endpoint returns standard HTTP 402 payment requirements and exposes a typed MCP tool at{' '}
                 <code className="text-slate-200 font-mono text-xs">/api/mcp</code> for Claude, Cursor, and Gemini.
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl border border-slate-800 bg-[#0A0D12] space-y-3">
-              <div className="text-xs font-mono uppercase tracking-wider text-cyan-400">03 / Liquidity</div>
-              <h3 className="text-lg font-semibold text-white">Circle Gateway Unified Balance</h3>
+            <div className="group p-6 rounded-2xl border border-slate-800 hover:border-cyan-500/50 bg-[#0A0D12] space-y-4 transition-all duration-300">
+              <div className="flex items-center justify-between">
+                <div className="w-12 h-12 rounded-xl border border-slate-800 group-hover:border-cyan-500/40 bg-black p-2 transition-colors">
+                  <img
+                    src="/gateway_unified_logo.png"
+                    alt="Unified Gateway Balance Logo"
+                    className="w-full h-full object-contain grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
+                  />
+                </div>
+                <span className="text-xs font-mono uppercase tracking-wider text-cyan-400">03 / Liquidity</span>
+              </div>
+              <h3 className="text-lg font-semibold text-white group-hover:text-cyan-300 transition-colors">
+                Circle Gateway Unified Balance
+              </h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 Deposit USDC once across Arc, Base, Ethereum, Polygon, Arbitrum, or Avalanche and sign gasless EIP-712 authorizations per call.
               </p>
