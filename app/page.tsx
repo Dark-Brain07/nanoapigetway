@@ -122,18 +122,17 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right Column: Hero Illustration */}
+            {/* Right Column: Hero Video */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-slate-800 bg-[#0A0D12] overflow-hidden shadow-sm">
-                <img
-                  src="/hero_agent_mcp.jpg"
-                  alt="AI Agents paying USDC to NanoAPI Gateway MCP for real-time data"
-                  className="w-full h-auto object-cover"
+              <div className="rounded-2xl overflow-hidden bg-[#FAF6EE]">
+                <video
+                  src="/hero_agent_mcp.mp4"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-auto object-cover mix-blend-multiply"
                 />
-                <div className="px-4 py-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                  <span className="font-medium text-slate-200">Autonomous Agent → MCP → Real-Time Data</span>
-                  <span className="font-mono text-cyan-400">x402 USDC</span>
-                </div>
               </div>
             </div>
           </section>
