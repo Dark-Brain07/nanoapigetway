@@ -122,8 +122,8 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right Column: Looping GIF matched to website cream background */}
-            <div className="lg:col-span-5 flex items-center justify-center">
+            {/* Right Column: Hero Animation + Live Example */}
+            <div className="lg:col-span-5 space-y-5">
               <div
                 className="w-full overflow-hidden bg-[#FAF6EE]"
                 style={{
@@ -137,21 +137,19 @@ export default function Home() {
                   className="w-full h-auto object-contain mix-blend-multiply select-none"
                 />
               </div>
+
+              <LiveDemoCard />
             </div>
           </section>
 
-          {/* Interactive Wallet & Live x402 Challenge Section */}
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start border-t border-slate-800/80 pt-12">
-            <div className="lg:col-span-5 rounded-2xl border border-slate-800 bg-[#0A0D12] p-5 space-y-4">
+          {/* Wallet Authentication Section */}
+          <section className="border-t border-slate-800/80 pt-10">
+            <div className="max-w-md rounded-2xl border border-slate-800 bg-[#0A0D12] p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
                 <h2 className="text-sm font-semibold text-white">Wallet Authentication</h2>
                 <span className="text-[11px] font-mono text-slate-400">Arc / Multi-Chain</span>
               </div>
               <WalletConnector />
-            </div>
-
-            <div className="lg:col-span-7">
-              <LiveDemoCard />
             </div>
           </section>
 
