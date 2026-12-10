@@ -5,7 +5,6 @@ import UsdcBalance from '../components/UsdcBalance';
 import MobileMenu from '../components/MobileMenu';
 import Footer from '../components/Footer';
 import LiveDemoCard from '../components/LiveDemoCard';
-import AgentMcpAnimation from '../components/AgentMcpAnimation';
 import { API_PRICING, ARC_CHAIN_ID, ARC_ESTIMATED_GAS_USD } from '../lib/arcConfig';
 import { ENDPOINT_REGISTRY } from '../lib/endpoints';
 
@@ -123,9 +122,21 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right Column: Pure Coded Interactive Agent-MCP Animation */}
+            {/* Right Column: Looping GIF matched to website cream background */}
             <div className="lg:col-span-5 flex items-center justify-center">
-              <AgentMcpAnimation />
+              <div
+                className="w-full overflow-hidden bg-[#FAF6EE]"
+                style={{
+                  WebkitMaskImage: 'radial-gradient(ellipse 92% 90% at 50% 50%, #000 78%, transparent 100%)',
+                  maskImage: 'radial-gradient(ellipse 92% 90% at 50% 50%, #000 78%, transparent 100%)',
+                }}
+              >
+                <img
+                  src="/hero_agent_mcp.webp"
+                  alt="AI Agents paying USDC to NanoAPI Gateway MCP for real-time data"
+                  className="w-full h-auto object-contain mix-blend-multiply select-none"
+                />
+              </div>
             </div>
           </section>
 
