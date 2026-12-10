@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAccount, useSignTypedData, useSwitchChain, useWriteContract, usePublicClient } from 'wagmi';
 import { parseUnits, parseAbi, maxUint256 } from 'viem';
 import {
@@ -229,6 +229,29 @@ export default function ApiCard({
   const { writeContractAsync } = useWriteContract();
   const [quickDepositing, setQuickDepositing] = useState(false);
   const [existingTxHash, setExistingTxHash] = useState<string | null>(null);
+  const [showPricePopup, setShowPricePopup] = useState(false);
+  const priceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handlePriceEnter = () => {
+    if (priceTimerRef.current) {
+      clearTimeout(priceTimerRef.current);
+      priceTimerRef.current = null;
+    }
+    setShowPricePopup(true);
+  };
+
+  const handlePriceLeave = () => {
+    if (priceTimerRef.current) clearTimeout(priceTimerRef.current);
+    priceTimerRef.current = setTimeout(() => {
+      setShowPricePopup(false);
+    }, 3000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (priceTimerRef.current) clearTimeout(priceTimerRef.current);
+    };
+  }, []);
 
   // Check if user already has a settled transaction for this endpoint
   useEffect(() => {
@@ -706,14 +729,27 @@ export default function ApiCard({
   };
 
   return (
-    <div className="bg-slate-900/60 backdrop-blur-xl rounded-2xl p-4 sm:p-6 border border-slate-700/50 hover:border-cyan-500/40 transition-all duration-300 group shadow-2xl flex flex-col">
-      <div className="flex justify-between items-start mb-3 sm:mb-4">
+    <div
+      onMouseEnter={handlePriceEnter}
+      onMouseLeave={handlePriceLeave}
+      onTouchStart={handlePriceEnter}
+      onTouchEnd={handlePriceLeave}
+      className="relative bg-slate-900/60 backdrop-blur-xl rounded-2xl p-4 sm:p-6 border border-slate-700/50 hover:border-cyan-500/40 transition-all duration-300 group shadow-2xl flex flex-col"
+    >
+      <div className="flex justify-between items-start mb-3 sm:mb-4 relative">
         <h3 className="text-lg sm:text-xl font-bold text-slate-100 group-hover:text-cyan-400 transition-colors tracking-tight">
           {title}
         </h3>
-        <span className="bg-gradient-to-r from-green-900/60 to-emerald-900/60 text-green-300 text-[10px] sm:text-xs px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-green-500/30 shadow-[0_0_15px_rgba(34,197,94,0.2)] font-medium whitespace-nowrap ml-2">
-          {price} USDC/call
-        </span>
+        <div className="relative ml-2">
+          <span className="bg-gradient-to-r from-green-900/60 to-emerald-900/60 text-green-300 text-[10px] sm:text-xs px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-green-500/30 shadow-[0_0_15px_rgba(34,197,94,0.2)] font-medium whitespace-nowrap inline-block">
+            {price} USDC/call
+          </span>
+          {showPricePopup && (
+            <div className="absolute right-0 bottom-full mb-2 z-50 px-3 py-1.5 rounded-xl bg-[#18181B] text-xs font-mono font-bold shadow-xl border border-emerald-500/40 whitespace-nowrap animate-in fade-in zoom-in-95 duration-150 pointer-events-none" style={{ color: '#FFFFFF' }}>
+              <span style={{ color: '#34D399' }}>{price} USDC</span> / per call
+            </div>
+          )}
+        </div>
       </div>
 
       <p className="text-slate-400 text-sm mb-6 leading-relaxed flex-grow">{description}</p>
