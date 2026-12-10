@@ -69,15 +69,18 @@ export default function TransactionFeed() {
       </div>
 
       {/* Terminal Command Line Box */}
-      <div className="flex items-center gap-2 bg-gradient-to-r from-emerald-950/40 via-emerald-950/20 to-black/60 border border-emerald-500/30 rounded-xl px-3 py-2 mb-3 shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)] shrink-0 overflow-hidden">
-        <span className="text-emerald-400 font-bold text-xs select-none shrink-0">❯</span>
+      <div
+        className="flex items-center gap-2 border border-emerald-500/40 rounded-xl px-3 py-2 mb-3 shadow-inner shrink-0 overflow-hidden"
+        style={{ backgroundColor: '#050507' }}
+      >
+        <span className="font-bold text-xs select-none shrink-0" style={{ color: '#34D399' }}>❯</span>
         <div className="flex items-center text-xs sm:text-[13px] font-bold font-mono tracking-tight overflow-x-auto scrollbar-none whitespace-nowrap min-w-0 flex-1">
-          <span className="text-emerald-400 font-bold">root@arc-mainnet</span>
-          <span className="text-emerald-600 font-bold">:</span>
-          <span className="text-cyan-400 font-bold">~</span>
-          <span className="text-slate-400 font-bold">$</span>
-          <span className="text-white ml-2 font-semibold">nanopayment_feed</span>
-          <span className="inline-block w-1.5 h-3.5 bg-emerald-400 animate-pulse ml-1 shrink-0"></span>
+          <span className="font-bold" style={{ color: '#34D399' }}>root@arc-mainnet</span>
+          <span className="font-bold" style={{ color: '#059669' }}>:</span>
+          <span className="font-bold" style={{ color: '#22D3EE' }}>~</span>
+          <span className="font-bold" style={{ color: '#94A3B8' }}>$</span>
+          <span className="ml-2 font-semibold" style={{ color: '#FFFFFF' }}>nanopayment_feed</span>
+          <span className="inline-block w-1.5 h-3.5 animate-pulse ml-1 shrink-0" style={{ backgroundColor: '#34D399' }}></span>
         </div>
       </div>
 
