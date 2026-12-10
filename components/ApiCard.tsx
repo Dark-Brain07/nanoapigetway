@@ -741,17 +741,23 @@ export default function ApiCard({
         <button
           onClick={handleCall}
           disabled={loading}
-          className="bg-gradient-to-b from-cyan-400 via-blue-600 to-blue-800 border-blue-700 shadow-lg hover:brightness-110 active:brightness-90 text-white px-5 sm:px-7 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-w-[130px]"
+          className="group/btn relative inline-flex items-stretch overflow-hidden rounded-xl shadow-[0_4px_14px_rgba(56,163,220,0.35)] border border-[#38A3DC]/40 bg-[#38A3DC] hover:brightness-105 active:scale-[0.98] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed min-w-[148px] h-[42px]"
         >
-          {loading ? (
-            <div className="flex items-center gap-2">
-              <Activity className="animate-spin" size={16} /> Paying
-            </div>
-          ) : (
-            <div className="flex items-center gap-1.5">
-              <Zap size={14} className="text-cyan-300" /> Call API
-            </div>
-          )}
+          <span className="split-btn-label flex-1 flex items-center justify-center px-4 text-xs sm:text-sm font-bold tracking-wider uppercase whitespace-nowrap">
+            {loading ? 'PAYING' : 'CALL API'}
+          </span>
+          <span
+            className="relative flex items-center justify-center w-12 bg-white shrink-0"
+            style={{
+              clipPath: 'polygon(26% 0%, 100% 0%, 100% 100%, 0% 100%)',
+            }}
+          >
+            {loading ? (
+              <Activity className="animate-spin ml-1.5" size={17} style={{ color: '#38A3DC' }} />
+            ) : (
+              <Zap className="ml-1.5 group-hover/btn:scale-110 transition-transform" size={17} style={{ color: '#38A3DC' }} />
+            )}
+          </span>
         </button>
         {existingTxHash && !result && (
           <button
