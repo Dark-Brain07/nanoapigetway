@@ -724,13 +724,13 @@ export default function ApiCard({
           value={param}
           onChange={(e) => setParam(e.target.value)}
           placeholder={`Enter ${paramName || 'input'}...`}
-          className="flex-[2] min-w-0 bg-slate-950/50 border border-slate-700/80 rounded-xl px-3 sm:px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all"
+          className="flex-[2] min-w-0 bg-white border border-slate-700/80 rounded-xl px-3 sm:px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all"
         />
         {dropdownOptions && (
           <select
             value={dropdownParam}
             onChange={(e) => setDropdownParam(e.target.value)}
-            className="flex-[1] min-w-[100px] bg-slate-950/50 border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all cursor-pointer"
+            className="flex-[1] min-w-[100px] bg-white border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all cursor-pointer"
           >
             {dropdownOptions.map((opt: string) => (
               <option key={opt} value={opt}>
