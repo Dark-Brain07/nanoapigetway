@@ -14,6 +14,7 @@ import {
   Coins,
   ShieldCheck,
   Zap,
+  Search,
   PlusCircle,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -755,7 +756,7 @@ export default function ApiCard({
             {loading ? (
               <Activity className="animate-spin ml-1.5" size={17} style={{ color: '#38A3DC' }} />
             ) : (
-              <Zap className="ml-1.5 group-hover/btn:scale-110 transition-transform" size={17} style={{ color: '#38A3DC' }} />
+              <Search className="ml-1.5 group-hover/btn:scale-110 transition-transform" size={17} strokeWidth={2.5} style={{ color: '#38A3DC' }} />
             )}
           </span>
         </button>
