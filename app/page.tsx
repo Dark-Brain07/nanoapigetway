@@ -122,16 +122,33 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right Column: Wallet Auth + Live 402 Example */}
-            <div className="lg:col-span-5 space-y-5">
-              <div className="rounded-2xl border border-slate-800 bg-[#0A0D12] p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-                  <h2 className="text-sm font-semibold text-white">Wallet Authentication</h2>
-                  <span className="text-[11px] font-mono text-slate-400">Arc / Multi-Chain</span>
+            {/* Right Column: Hero Illustration */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-slate-800 bg-[#0A0D12] overflow-hidden shadow-sm">
+                <img
+                  src="/hero_agent_mcp.jpg"
+                  alt="AI Agents paying USDC to NanoAPI Gateway MCP for real-time data"
+                  className="w-full h-auto object-cover"
+                />
+                <div className="px-4 py-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                  <span className="font-medium text-slate-200">Autonomous Agent → MCP → Real-Time Data</span>
+                  <span className="font-mono text-cyan-400">x402 USDC</span>
                 </div>
-                <WalletConnector />
               </div>
+            </div>
+          </section>
 
+          {/* Interactive Wallet & Live x402 Challenge Section */}
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start border-t border-slate-800/80 pt-12">
+            <div className="lg:col-span-5 rounded-2xl border border-slate-800 bg-[#0A0D12] p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                <h2 className="text-sm font-semibold text-white">Wallet Authentication</h2>
+                <span className="text-[11px] font-mono text-slate-400">Arc / Multi-Chain</span>
+              </div>
+              <WalletConnector />
+            </div>
+
+            <div className="lg:col-span-7">
               <LiveDemoCard />
             </div>
           </section>
