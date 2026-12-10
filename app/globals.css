@@ -217,6 +217,12 @@ button.from-purple-600,
   color: #FFFFFF !important;
 }
 
+img[src*="nanoapigateway_logo.png"] {
+  mix-blend-mode: multiply;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
