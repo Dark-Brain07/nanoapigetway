@@ -120,6 +120,15 @@ export default function Home() {
                   Read Docs
                 </Link>
               </div>
+
+              {/* Wallet Authentication */}
+              <div className="max-w-lg rounded-2xl border border-slate-800 bg-[#0A0D12] p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                  <h2 className="text-sm font-semibold text-white">Wallet Authentication</h2>
+                  <span className="text-[11px] font-mono text-slate-400">Arc / Multi-Chain</span>
+                </div>
+                <WalletConnector />
+              </div>
             </div>
 
             {/* Right Column: Hero Animation + Live Example */}
@@ -139,17 +148,6 @@ export default function Home() {
               </div>
 
               <LiveDemoCard />
-            </div>
-          </section>
-
-          {/* Wallet Authentication Section */}
-          <section className="border-t border-slate-800/80 pt-10">
-            <div className="max-w-md rounded-2xl border border-slate-800 bg-[#0A0D12] p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-                <h2 className="text-sm font-semibold text-white">Wallet Authentication</h2>
-                <span className="text-[11px] font-mono text-slate-400">Arc / Multi-Chain</span>
-              </div>
-              <WalletConnector />
             </div>
           </section>
 
