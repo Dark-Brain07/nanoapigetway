@@ -741,12 +741,9 @@ export default function ApiCard({
           {title}
         </h3>
         <div className="relative ml-2">
-          <span className="bg-gradient-to-r from-green-900/60 to-emerald-900/60 text-green-300 text-[10px] sm:text-xs px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-green-500/30 shadow-[0_0_15px_rgba(34,197,94,0.2)] font-medium whitespace-nowrap inline-block">
-            {price} USDC/call
-          </span>
           {showPricePopup && (
-            <div className="absolute right-0 bottom-full mb-2 z-50 px-3 py-1.5 rounded-xl bg-[#18181B] text-xs font-mono font-bold shadow-xl border border-emerald-500/40 whitespace-nowrap animate-in fade-in zoom-in-95 duration-150 pointer-events-none" style={{ color: '#FFFFFF' }}>
-              <span style={{ color: '#34D399' }}>{price} USDC</span> / per call
+            <div className="absolute right-0 top-0 z-50 px-3 py-1.5 rounded-xl bg-[#18181B] text-xs font-mono font-bold shadow-xl border border-emerald-500/40 whitespace-nowrap animate-in fade-in zoom-in-95 duration-150 pointer-events-none" style={{ color: '#FFFFFF' }}>
+              <span style={{ color: '#34D399' }}>{price} USDC</span> / call
             </div>
           )}
         </div>
