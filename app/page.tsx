@@ -5,6 +5,7 @@ import UsdcBalance from '../components/UsdcBalance';
 import MobileMenu from '../components/MobileMenu';
 import Footer from '../components/Footer';
 import LiveDemoCard from '../components/LiveDemoCard';
+import AgentMcpAnimation from '../components/AgentMcpAnimation';
 import { API_PRICING, ARC_CHAIN_ID, ARC_ESTIMATED_GAS_USD } from '../lib/arcConfig';
 import { ENDPOINT_REGISTRY } from '../lib/endpoints';
 
@@ -122,18 +123,9 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right Column: Hero Video */}
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl overflow-hidden bg-[#FAF6EE]">
-                <video
-                  src="/hero_agent_mcp.mp4"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-auto object-cover mix-blend-multiply"
-                />
-              </div>
+            {/* Right Column: Pure Coded Interactive Agent-MCP Animation */}
+            <div className="lg:col-span-5 flex items-center justify-center">
+              <AgentMcpAnimation />
             </div>
           </section>
 
