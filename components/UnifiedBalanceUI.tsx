@@ -151,10 +151,19 @@ export default function UnifiedBalanceUI() {
       <div className="mt-3 relative z-10">
         <Link
           href="/add-funds"
-          className="w-full bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white py-2.5 rounded-xl text-xs font-bold transition-all shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:shadow-[0_0_30px_rgba(6,182,212,0.5)] flex items-center justify-center gap-2 group/btn"
+          className="group/btn relative w-full inline-flex items-stretch overflow-hidden rounded-xl shadow-[0_4px_14px_rgba(56,163,220,0.35)] border border-[#38A3DC]/40 bg-[#38A3DC] hover:brightness-105 active:scale-[0.98] transition-all duration-200 h-[42px]"
         >
-          <Plus size={14} className="group-hover/btn:rotate-90 transition-transform duration-300" />
-          Deposit / Fund Gateway
+          <span className="split-btn-label flex-1 flex items-center justify-center px-4 text-xs font-bold tracking-wider uppercase whitespace-nowrap">
+            Deposit / Fund Gateway
+          </span>
+          <span
+            className="relative flex items-center justify-center w-12 bg-white shrink-0"
+            style={{
+              clipPath: 'polygon(26% 0%, 100% 0%, 100% 100%, 0% 100%)',
+            }}
+          >
+            <Plus size={18} strokeWidth={2.5} className="ml-1.5 group-hover/btn:rotate-90 transition-transform duration-300" style={{ color: '#38A3DC' }} />
+          </span>
         </Link>
       </div>
 
