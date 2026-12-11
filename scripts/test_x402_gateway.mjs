@@ -117,6 +117,7 @@ async function testSuite() {
     { path: '/api/token-intel?chain=base&address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', expectedPrice: '5000', label: 'Token Intel Bundle ($0.005)' },
     { path: '/api/rug-check?chain=base&address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', expectedPrice: '2000', label: 'Rug Check ($0.002)' },
     { path: '/api/funding?symbol=BTCUSDT', expectedPrice: '2000', label: 'Funding Rates ($0.002)' },
+    { path: '/api/trending?chain=base', expectedPrice: '2000', label: 'Trending Tokens ($0.002)' },
   ];
 
   for (const ep of paidEndpoints) {

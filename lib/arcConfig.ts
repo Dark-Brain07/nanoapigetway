@@ -153,6 +153,11 @@ export const API_PRICING: Record<string, EndpointPricing> = {
     atomicAmount: '2000',
     description: 'Live perpetual funding rate, next funding time & open interest from Binance/Bybit (1 call)',
   },
+  '/api/trending': {
+    priceUsd: '$0.002',
+    atomicAmount: '2000',
+    description: 'Top trending DEX tokens & new pairs with price, liquidity, 24h volume & pair age (1 call)',
+  },
 };
 
 /**
