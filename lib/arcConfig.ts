@@ -158,6 +158,11 @@ export const API_PRICING: Record<string, EndpointPricing> = {
     atomicAmount: '2000',
     description: 'Top trending DEX tokens & new pairs with price, liquidity, 24h volume & pair age (1 call)',
   },
+  '/api/sentiment': {
+    priceUsd: '$0.002',
+    atomicAmount: '2000',
+    description: 'Combined Fear & Greed Index plus 3-line 24h crypto news sentiment read (1 call)',
+  },
 };
 
 /**

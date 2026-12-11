@@ -785,6 +785,33 @@ export const ENDPOINT_REGISTRY: EndpointSpec[] = [
     errorCodes: [400, 402, 409, 502],
     showInDashboard: true,
   },
+  {
+    id: 'sentiment',
+    mcpToolName: 'get_market_sentiment',
+    title: 'Market Sentiment',
+    path: '/api/sentiment',
+    method: 'GET',
+    methods: ['GET'],
+    category: 'Market & DeFi',
+    description: 'Fear & Greed Index combined with a server-side 3-line sentiment read of the last 24h crypto news.',
+    priceUsd: API_PRICING['/api/sentiment'].priceUsd,
+    atomicAmount: API_PRICING['/api/sentiment'].atomicAmount,
+    paramName: '',
+    defaultParam: '',
+    params: [],
+    exampleRequest: 'GET /api/sentiment',
+    example200Response: {
+      fearGreed: { value: 62, classification: 'Greed', delta: 3 },
+      sentimentBias: 'bullish',
+      summaryLines: [
+        'Index: Fear & Greed is 62/100 (Greed, up +3 pts).',
+        'News: Lead 24h coverage highlights institutional stablecoin settlement growth.',
+        'Read: Combined index + news flow indicates a bullish short-term market posture.',
+      ],
+    },
+    errorCodes: [402, 409, 502],
+    showInDashboard: true,
+  },
 ];
 
 export const GATEWAY_METADATA = {
