@@ -148,6 +148,11 @@ export const API_PRICING: Record<string, EndpointPricing> = {
     atomicAmount: '2000',
     description: 'Fast GoPlus rug check: honeypot, taxes, mintable, hidden owner & SAFE/CAUTION/DO NOT BUY verdict (1 call)',
   },
+  '/api/funding': {
+    priceUsd: '$0.002',
+    atomicAmount: '2000',
+    description: 'Live perpetual funding rate, next funding time & open interest from Binance/Bybit (1 call)',
+  },
 };
 
 /**

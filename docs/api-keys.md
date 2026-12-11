@@ -9,8 +9,8 @@ Per **Addendum 4 (Section D3)** of `nanoapi-antigravity-master-prompt final.md`.
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Token Intel Bundle** | `POST /api/token-intel` | DexScreener + GoPlus Security | `https://docs.gopluslabs.io` | Free | Yes (GoPlus) + No (DexScreener) | 30K CU/day | `GOPLUS_APP_KEY`, `GOPLUS_APP_SECRET` (or `GOPLUS_API_KEY`) | Needs User Key (GoPlus) |
 | **Rug Check** | `GET /api/rug-check` | GoPlus Security (+ DexScreener/RPC fallback) | `https://docs.gopluslabs.io` | Free | Yes (GoPlus) | 30K CU/day | `GOPLUS_APP_KEY`, `GOPLUS_APP_SECRET` | Needs User Key (GoPlus) |
-| **Wallet PnL (Solana)** | `GET /api/wallet-pnl` | Helius Wallet API | `https://docs.helius.dev` | Free | Yes (Helius) | 1M credits/mo (100/call) | `HELIUS_API_KEY` | Needs User Key (Helius) |
-| **Whale Watch** | `GET /api/whale-watch` | Helius + DexScreener | `https://docs.helius.dev` | Free | Yes (Helius) + No (DexScreener) | 1M credits/mo | `HELIUS_API_KEY` | Needs User Key (Helius) |
+| **Wallet PnL (Solana)** | `GET /api/wallet-pnl` | Helius Wallet API | `https://docs.helius.dev` | Free | Yes (Helius) | 1M credits/mo (100/call) | `HELIUS_API_KEY` | Blocked — needs user key |
+| **Whale Watch** | `GET /api/whale-watch` | Helius + DexScreener | `https://docs.helius.dev` | Free | Yes (Helius) + No (DexScreener) | 1M credits/mo | `HELIUS_API_KEY` | Blocked — needs user key |
 | **Funding Rates** | `GET /api/funding` | Binance Futures / Bybit Public | `https://binance-docs.github.io/apidocs/futures/en/` | Free | No | Public IP limit | — | Ready (No Key) |
 | **Trending Tokens** | `GET /api/trending` | DexScreener Token Boosts / Pairs | `https://docs.dexscreener.com` | Free | No | 60–300 req/min | — | Ready (No Key) |
 | **Market Sentiment** | `GET /api/sentiment` | alternative.me + `/api/news` + LLM | `https://alternative.me/crypto/fear-and-greed-index/` | Free | `GROQ_API_KEY` / `GEMINI_API_KEY` (already set) | Cached 60s | `GROQ_API_KEY`, `GEMINI_API_KEY` | Ready (Set in `.env.local`) |

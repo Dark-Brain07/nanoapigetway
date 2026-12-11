@@ -699,6 +699,39 @@ export const ENDPOINT_REGISTRY: EndpointSpec[] = [
     errorCodes: [400, 402, 409, 502, 503],
     showInDashboard: true,
   },
+  {
+    id: 'funding',
+    mcpToolName: 'get_funding_rates',
+    title: 'Perps Funding Rates',
+    path: '/api/funding',
+    method: 'GET',
+    methods: ['GET'],
+    category: 'Market & DeFi',
+    description: 'Live perpetual funding rate, next funding time, open interest & 24h change from Binance Futures / Bybit.',
+    priceUsd: API_PRICING['/api/funding'].priceUsd,
+    atomicAmount: API_PRICING['/api/funding'].atomicAmount,
+    paramName: 'symbol',
+    defaultParam: 'BTCUSDT',
+    params: [
+      {
+        name: 'symbol',
+        in: 'query',
+        type: 'string',
+        required: false,
+        defaultValue: 'BTCUSDT',
+        description: 'Perpetual symbol (e.g. BTCUSDT, ETHUSDT, SOLUSDT).',
+      },
+    ],
+    exampleRequest: 'GET /api/funding?symbol=BTCUSDT',
+    example200Response: {
+      symbol: 'BTCUSDT',
+      exchange: 'Binance Futures',
+      fundingRate: 0.0001,
+      openInterest: 85000,
+    },
+    errorCodes: [400, 402, 409, 502],
+    showInDashboard: true,
+  },
 ];
 
 export const GATEWAY_METADATA = {
