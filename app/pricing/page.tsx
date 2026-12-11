@@ -39,6 +39,9 @@ export default function PricingPage() {
           <p className="text-slate-400 mt-3 text-sm sm:text-base max-w-2xl">
             Every price below is enforced server-side in USDC (6 decimals) on Arc Mainnet (Chain ID {ARC_CHAIN_ID}, Circle Gateway Domain {CIRCLE_GATEWAY_DOMAIN}). Estimated Arc gas: <span className="text-emerald-400 font-mono">{ARC_ESTIMATED_GAS_USD}</span> (or $0 gas via Circle Gateway Unified Balance).
           </p>
+          <p className="text-xs text-cyan-400 mt-2 font-mono">
+            Bundle Savings: Token Intel Bundle ($0.005) replaces separate price + liquidity + holder + rug-check calls in one request.
+          </p>
         </div>
 
         <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60">

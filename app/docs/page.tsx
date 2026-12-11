@@ -210,11 +210,14 @@ X-402-Atomic-Amount: 1000
 
         {/* Rate limits & caching */}
         <section className="space-y-3">
-          <h2 className="text-2xl font-bold text-white border-b border-slate-800 pb-2">5. Rate Limits, Quotas &amp; Caching</h2>
+          <h2 className="text-2xl font-bold text-white border-b border-slate-800 pb-2">5. Rate Limits, Quotas &amp; Token Intel Risk Formula</h2>
           <ul className="list-disc list-inside space-y-1.5 text-sm text-slate-300">
             <li>Default server safety limits: max single payment <code className="font-mono text-cyan-300">$1.00 USDC</code>, max daily spend <code className="font-mono text-cyan-300">$10.00 USDC</code> (configurable via env).</li>
             <li>Replay protection rejects duplicate nonces and duplicate Arc transaction hashes with HTTP <code className="font-mono text-amber-400">409</code>.</li>
-            <li>Paid responses include <code className="font-mono text-cyan-300">Cache-Control: no-store</code> for dynamic AI/on-chain queries; public market feeds respect upstream rate limits.</li>
+            <li>Paid responses include <code className="font-mono text-cyan-300">Cache-Control: no-store</code> for dynamic AI/on-chain queries; Phase 4/4B feeds cache upstream responses server-side for 30–60s.</li>
+            <li>
+              <strong className="text-white">Token Intel Bundle Risk Score (0–100):</strong> Starts at <code className="font-mono text-emerald-400">100</code>. If <code className="font-mono">is_honeypot</code> is true, score is <code className="font-mono text-red-400">0</code>. Otherwise: <code className="font-mono">sell_tax &gt; 10%</code> (-40), <code className="font-mono">buy_tax &gt; 10%</code> (-20), <code className="font-mono">mintable &amp;&amp; !owner_renounced</code> (-25), <code className="font-mono">is_proxy</code> (-10), <code className="font-mono">top10_holders &gt; 50%</code> (-15). Every response includes <code className="font-mono">riskScore.factors</code> and <code className="font-mono">missingGroups</code>.
+            </li>
           </ul>
         </section>
 

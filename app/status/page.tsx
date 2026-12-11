@@ -20,10 +20,19 @@ interface EndpointStatus {
   error?: string;
 }
 
+interface QuotaInfo {
+  provider: string;
+  used: number;
+  limit: number;
+  percent: number;
+  warning: boolean;
+}
+
 interface StatusPayload {
   ok: boolean;
   checkedAt: string;
   infrastructure: InfraStatus[];
+  quotas?: QuotaInfo[];
   endpoints: EndpointStatus[];
 }
 
@@ -99,6 +108,14 @@ export default function StatusPage() {
 
         {data && (
           <>
+            {data.quotas && data.quotas.some((q) => q.warning) && (
+              <div className="p-4 rounded-xl border border-amber-800/60 bg-amber-950/30 text-amber-300 text-xs font-mono">
+                {data.quotas
+                  .filter((q) => q.warning)
+                  .map((q) => `⚠️ ${q.provider.toUpperCase()} daily free-tier quota at ${q.percent}% (${q.used}/${q.limit})`)
+                  .join(' • ')}
+              </div>
+            )}
             <section className="space-y-3">
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400">
                 Core Infrastructure

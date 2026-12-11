@@ -138,6 +138,11 @@ export const API_PRICING: Record<string, EndpointPricing> = {
     atomicAmount: '500',
     description: 'Country metadata, currency & population via REST Countries (1 call)',
   },
+  '/api/token-intel': {
+    priceUsd: '$0.005',
+    atomicAmount: '5000',
+    description: 'Flagship Token Intel Bundle: price, liquidity, holders, security flags & 0-100 risk score (1 call)',
+  },
 };
 
 /**

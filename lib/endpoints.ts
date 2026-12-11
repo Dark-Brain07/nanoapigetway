@@ -607,6 +607,54 @@ export const ENDPOINT_REGISTRY: EndpointSpec[] = [
     errorCodes: [400, 402, 409, 502],
     showInDashboard: true,
   },
+  {
+    id: 'token-intel',
+    mcpToolName: 'get_token_intel',
+    title: 'Token Intel Bundle',
+    path: '/api/token-intel',
+    method: 'POST',
+    methods: ['POST', 'GET'],
+    category: 'Market & DeFi',
+    description:
+      'Flagship bundle: price, liquidity, volume, buys/sells, holders, LP lock, honeypot/tax/mint security flags & deterministic 0-100 risk score in one call.',
+    priceUsd: API_PRICING['/api/token-intel'].priceUsd,
+    atomicAmount: API_PRICING['/api/token-intel'].atomicAmount,
+    paramName: 'address',
+    defaultParam: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+    dropdownParamName: 'chain',
+    dropdownOptions: ['base', 'ethereum', 'arbitrum', 'polygon', 'bsc', 'optimism', 'avalanche'],
+    params: [
+      {
+        name: 'chain',
+        in: 'body',
+        type: 'string',
+        required: false,
+        defaultValue: 'base',
+        description: 'EVM chain slug (base, ethereum, arbitrum, polygon, bsc, optimism, avalanche).',
+        options: ['base', 'ethereum', 'arbitrum', 'polygon', 'bsc', 'optimism', 'avalanche'],
+      },
+      {
+        name: 'address',
+        in: 'body',
+        type: 'string',
+        required: true,
+        defaultValue: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+        description: '0x token contract address.',
+      },
+    ],
+    exampleRequest:
+      'POST /api/token-intel {"chain":"base","address":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"}',
+    example200Response: {
+      chain: 'base',
+      address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+      market: { symbol: 'USDC', priceUsd: 1.0, liquidityUsd: 45000000 },
+      securityFlags: { isHoneypot: false, buyTaxPct: 0, sellTaxPct: 0, isMintable: false },
+      riskScore: { score: 100, max: 100, factors: [] },
+      missingGroups: [],
+    },
+    errorCodes: [400, 402, 409, 502, 503],
+    showInDashboard: true,
+  },
 ];
 
 export const GATEWAY_METADATA = {

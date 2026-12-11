@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ARC_RPC_URL, CIRCLE_GATEWAY_API_URL, API_PRICING } from '@/lib/arcConfig';
+import { getQuotaWarnings } from '@/lib/quotaTracker';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -111,6 +112,7 @@ export async function GET(req: NextRequest) {
     ok: allHealthy,
     checkedAt: new Date().toISOString(),
     infrastructure: [arcRpc, circleGateway],
+    quotas: getQuotaWarnings(),
     endpoints,
   });
 }
