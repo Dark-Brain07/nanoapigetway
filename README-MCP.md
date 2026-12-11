@@ -1,30 +1,17 @@
 # NanoAPI Gateway — MCP Server Setup Guide
 
-Connect **NanoAPI Gateway** to any Model Context Protocol (MCP) client—including Claude Desktop, Cursor, VS Code, and Gemini CLI—to discover and call pay-per-request APIs settled in USDC on Arc Mainnet via x402 V2.
+Connect **NanoAPI Gateway** to Claude Desktop, Cursor, VS Code, or Gemini via Streamable HTTP.
 
-- **MCP Endpoint (Streamable HTTP):** `https://nanoapigetway.vercel.app/api/mcp`
-- **Free Tools (No Payment Required):** `get_pricing`, `get_status`
-- **Paid Tools (x402 V2 USDC):** `get_weather`, `get_crypto_price`, `get_crypto_price_feed`, `get_news`, `summarize_text`, `translate_text`, `get_token_info`, `agentic_chat`
+> **No local install, no `npx`, and no API key required to connect.**  
+> Native Streamable HTTP clients connect directly to `https://nanoapigetway.vercel.app/api/mcp`.  
+> Free tools (`get_pricing`, `get_status`) work immediately; paid tools settle per call in USDC on Arc Mainnet via x402 V2.
 
 ---
 
-## 1. Cursor / VS Code / Generic Streamable HTTP Config
+## 1. Claude Desktop Config
 
-Add this to `.cursor/mcp.json` or `.vscode/mcp.json`:
-
-```json
-{
-  "mcpServers": {
-    "nanoapi-gateway": {
-      "url": "https://nanoapigetway.vercel.app/api/mcp"
-    }
-  }
-}
-```
-
-## 2. Claude Desktop (via `mcp-remote`)
-
-Claude Desktop supports remote Streamable HTTP MCP servers via `npx mcp-remote`:
+* **Windows path:** `%APPDATA%\Claude\claude_desktop_config.json`
+* **macOS path:** `~/Library/Application Support/Claude/claude_desktop_config.json`
 
 ```json
 {
@@ -37,7 +24,36 @@ Claude Desktop supports remote Streamable HTTP MCP servers via `npx mcp-remote`:
 }
 ```
 
-## 3. Gemini / CLI MCP Clients
+## 2. Cursor Config
+
+* **Project path:** `.cursor/mcp.json` (or Cursor Settings → Tools & MCP → Add Custom MCP)
+
+```json
+{
+  "mcpServers": {
+    "nanoapi-gateway": {
+      "url": "https://nanoapigetway.vercel.app/api/mcp"
+    }
+  }
+}
+```
+
+## 3. VS Code Config
+
+* **Workspace path:** `.vscode/mcp.json`
+
+```json
+{
+  "servers": {
+    "nanoapi-gateway": {
+      "type": "http",
+      "url": "https://nanoapigetway.vercel.app/api/mcp"
+    }
+  }
+}
+```
+
+## 4. Gemini / Generic HTTP MCP Clients
 
 ```json
 {
@@ -51,24 +67,32 @@ Claude Desktop supports remote Streamable HTTP MCP servers via `npx mcp-remote`:
 
 ---
 
-## 4. How Paid Tools Work in MCP
-
-1. Call `get_pricing` or `get_status` anytime for free.
-2. When you call a paid tool (e.g., `get_weather`) without payment, the server returns an actionable x402 V2 payment instruction showing the exact USDC cost, Arc Mainnet (Chain ID `5042`) / Circle Gateway (`Domain 26`) details, and the `accepts` payload.
-3. Pass the signed x402 payload in the `x402Payment` tool argument (or `X-Payment` HTTP header) to receive the live upstream response.
-
----
-
 ## 5. Testing with MCP Inspector
 
 ```bash
 npx @modelcontextprotocol/inspector https://nanoapigetway.vercel.app/api/mcp
 ```
 
-Or test locally after running `npm run dev` / `npm run start`:
+Or test with `curl`:
 
 ```bash
-curl -s http://localhost:3000/api/mcp -X POST \
+# 1. List tools
+curl -s https://nanoapigetway.vercel.app/api/mcp -X POST \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+
+# 2. Call free tool get_pricing
+curl -s https://nanoapigetway.vercel.app/api/mcp -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_pricing","arguments":{}}}'
+
+# 3. Call free tool get_status
+curl -s https://nanoapigetway.vercel.app/api/mcp -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_status","arguments":{}}}'
+
+# 4. Call paid tool without payment (returns x402 V2 payment instruction)
+curl -s https://nanoapigetway.vercel.app/api/mcp -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_weather","arguments":{"city":"Dhaka"}}}'
 ```

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Dark-Brain07/nanoapi-gateway",
+  "description": "Pay-per-request AI & crypto data APIs on Arc Mainnet via Circle Gateway x402 USDC.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/Dark-Brain07/nanoapigetway",
+    "source": "github"
+  },
+  "websiteUrl": "https://nanoapigetway.vercel.app",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://nanoapigetway.vercel.app/api/mcp"
+    }
+  ]
+}
