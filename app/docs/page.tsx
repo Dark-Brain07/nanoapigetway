@@ -57,6 +57,9 @@ export default function DocsPage() {
             Pay-per-request AI and real-time data APIs on Arc Mainnet (Chain ID {ARC_CHAIN_ID}) using Circle Gateway Unified Balance (Domain {CIRCLE_GATEWAY_DOMAIN}) and the x402 V2 protocol.
           </p>
           <div className="flex flex-wrap gap-3 pt-2 text-xs font-mono">
+            <Link href="/docs/who-pays" className="px-3 py-2 rounded-lg bg-emerald-950/50 border border-emerald-800/60 text-emerald-400 hover:opacity-90">
+              /docs/who-pays (Who Pays)
+            </Link>
             <Link href="/docs/api" className="px-3 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20">
               /docs/api (OpenAPI Viewer)
             </Link>

@@ -29,7 +29,14 @@ NanoAPI Gateway delivers true pay-per-use APIs where clients pay only for the ex
 
 ---
 
-## 2. Architecture & Payment Flow
+## 2. Architecture, Who Pays & Payment Flow
+
+> **Who Pays:** The human/operator funds an Arc USDC wallet (or Circle Gateway Unified Balance) and grants the agent an allowance. Chat assistants without a funded wallet cannot sign paid calls on their own; autonomous agents with a wallet sign HTTP 402 challenges automatically. See [`/docs/who-pays`](https://nanoapigetway.vercel.app/docs/who-pays) for details.
+
+```text
+Human funds wallet -> Agent uses wallet -> Agent calls API -> Gateway returns 402
+-> Agent signs EIP-712 -> Gateway settles USDC -> Gateway returns data -> Provider is paid
+```
 
 ```
 +------------------+         HTTP GET /api/weather

@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/pricing',
     '/docs',
     '/docs/api',
+    '/docs/who-pays',
     '/status',
     '/privacy',
     '/terms',
