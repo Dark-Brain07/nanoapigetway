@@ -31,7 +31,8 @@
     "get_wallet_balance",
     "get_world_time",
     "get_country_info",
-    "get_token_intel"
+    "get_token_intel",
+    "check_token_rug"
   ],
   "documentation": "https://nanoapigetway.vercel.app/docs",
   "openApi": "https://nanoapigetway.vercel.app/api/openapi.json"

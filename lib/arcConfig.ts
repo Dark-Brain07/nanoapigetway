@@ -143,6 +143,11 @@ export const API_PRICING: Record<string, EndpointPricing> = {
     atomicAmount: '5000',
     description: 'Flagship Token Intel Bundle: price, liquidity, holders, security flags & 0-100 risk score (1 call)',
   },
+  '/api/rug-check': {
+    priceUsd: '$0.002',
+    atomicAmount: '2000',
+    description: 'Fast GoPlus rug check: honeypot, taxes, mintable, hidden owner & SAFE/CAUTION/DO NOT BUY verdict (1 call)',
+  },
 };
 
 /**
