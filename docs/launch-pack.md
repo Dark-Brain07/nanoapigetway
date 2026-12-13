@@ -1,0 +1,58 @@
+# NanoAPI Gateway — Launch & Directory Pack (Prepare-Only)
+
+> All submissions below are **prepare-only**. Review every URL and description, then submit manually from your own accounts.
+
+## Quick Links
+- **Live App:** https://nanoapigetway.vercel.app
+- **MCP Endpoint (Streamable HTTP):** `https://nanoapigetway.vercel.app/api/mcp`
+- **OpenAPI Spec:** https://nanoapigetway.vercel.app/api/openapi.json
+- **x402 Discovery:** https://nanoapigetway.vercel.app/.well-known/x402
+- **Agent Manifest:** https://nanoapigetway.vercel.app/.well-known/agent.json
+- **Docs & Who Pays:** https://nanoapigetway.vercel.app/docs and https://nanoapigetway.vercel.app/docs/who-pays
+- **GitHub Repo:** https://github.com/Dark-Brain07/nanoapigetway
+- **MCP Registry Manifest:** `server.json` (`io.github.Dark-Brain07/nanoapi-gateway`)
+
+## Core Facts (Verified)
+- **Network:** Arc Mainnet (Chain ID `5042`, CAIP-2 `eip155:5042`)
+- **Settlement:** Native 6-decimal USDC (`0x3600000000000000000000000000000000000000`) & Circle Gateway Domain `26`
+- **Protocol:** x402 V2 (`exact` gasless EIP-712 + `direct-arc` on-chain)
+- **MCP Tools:** 25 tools total (2 free discovery tools: `get_pricing`, `get_status` + 23 paid endpoints/bundles)
+- **Pricing Range:** `$0.0001` – `$0.005` USDC per call (no subscriptions, no static API keys)
+- **Test Suite Status:** `node scripts/test_x402_gateway.mjs` — 32/32 passed
+
+---
+
+## 1. Short One-Liner (Directories / Bio)
+Pay-per-request AI & real-time crypto intelligence API gateway for autonomous agents using x402 V2, MCP, and sub-cent USDC micropayments on Arc Mainnet.
+
+---
+
+## 2. MCP Directory Listing (Official MCP Registry / Smithery / Glama / PulseMCP)
+- **Name:** `nanoapi-gateway`
+- **Namespace / ID:** `io.github.Dark-Brain07/nanoapi-gateway`
+- **Transport:** `streamable-http`
+- **Endpoint URL:** `https://nanoapigetway.vercel.app/api/mcp`
+- **Category:** Finance / Crypto / Web3 / Developer Tools
+- **Description:**
+  NanoAPI Gateway exposes 25 MCP tools (2 free discovery tools and 23 pay-per-request endpoints) for autonomous AI agents. Agents can check token intel bundles (`/api/token-intel`, `$0.005`), fast GoPlus rug checks (`/api/rug-check`, `$0.002`), perpetual funding rates (`/api/funding`, `$0.002`), trending DEX pairs (`/api/trending`, `$0.002`), combined Fear & Greed + 24h news sentiment (`/api/sentiment`, `$0.002`), live-data-grounded AI research briefs (`/api/research-summary`, `$0.005`), and an all-in-one market bundle (`/api/market-bundle`, `$0.005`). Every paid request settles per call in USDC on Arc Mainnet (Chain `5042`) or gaslessly via Circle Gateway Domain `26` using x402 V2.
+
+---
+
+## 3. Pre-Launch Checklist (Before Submitting Publicly)
+- [ ] Push `agentic-upgrade` branch to GitHub (only when you approve).
+- [ ] Confirm production Vercel deploy returns HTTP `402` on `/api/token-intel`, `/api/rug-check`, `/api/funding`, `/api/trending`, `/api/sentiment`, `/api/research-summary`, and `/api/market-bundle`.
+- [ ] Confirm `https://nanoapigetway.vercel.app/api/mcp` `tools/list` returns 25 tools on production.
+- [ ] *(Recommended before scaling traffic)* Complete Phase 5 Supabase Postgres migration (`DATABASE_URL` + `SECRET_ENCRYPTION_KEY`) so payments and replay checks survive serverless restarts.
+- [ ] *(Optional)* Add `HELIUS_API_KEY` to unblock `/api/wallet-pnl` and `/api/whale-watch`.
+- [ ] Submit manually to:
+  1. Official MCP Registry (`server.json`)
+  2. Smithery / Glama / PulseMCP
+  3. Circle / Arc Community Showcase
+
+---
+
+## 4. Environment Variable Guide — Owner Keys vs Provider Keys
+- **Gateway Owner Keys (Vercel Env + `.env.local` only):**
+  `PAYMENT_RECEIVER_ADDRESS`, `DATABASE_URL`, `SECRET_ENCRYPTION_KEY`, `MARKETPLACE_ENCRYPTION_KEY`, `OPENWEATHER_API_KEY`, `NEWS_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `GOPLUS_APP_KEY`, `HELIUS_API_KEY`.
+- **Marketplace Provider Keys (Never in Vercel Env):**
+  Stored encrypted with AES-256-GCM in the `provider_secrets` table (one row per listing), decrypted strictly in memory for a single upstream call, and never returned in API responses or logs.
