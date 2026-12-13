@@ -119,6 +119,7 @@ async function testSuite() {
     { path: '/api/funding?symbol=BTCUSDT', expectedPrice: '2000', label: 'Funding Rates ($0.002)' },
     { path: '/api/trending?chain=base', expectedPrice: '2000', label: 'Trending Tokens ($0.002)' },
     { path: '/api/sentiment', expectedPrice: '2000', label: 'Market Sentiment ($0.002)' },
+    { path: '/api/research-summary?topic=USDC', expectedPrice: '5000', label: 'AI Research Summary ($0.005)' },
   ];
 
   for (const ep of paidEndpoints) {

@@ -163,6 +163,11 @@ export const API_PRICING: Record<string, EndpointPricing> = {
     atomicAmount: '2000',
     description: 'Combined Fear & Greed Index plus 3-line 24h crypto news sentiment read (1 call)',
   },
+  '/api/research-summary': {
+    priceUsd: '$0.005',
+    atomicAmount: '5000',
+    description: 'Live-data-grounded AI research brief combining token intel, news, and sentiment (1 call)',
+  },
 };
 
 /**

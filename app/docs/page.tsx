@@ -253,6 +253,12 @@ X-402-Atomic-Amount: 1000
               <h3 className="font-bold text-white">What happens if an upstream API is down?</h3>
               <p className="text-slate-400">The gateway returns an honest HTTP 502 or 503 error and never fabricates mock data.</p>
             </div>
+            <div>
+              <h3 className="font-bold text-white">Which LLM models power /api/research-summary ($0.005) and what is the cost?</h3>
+              <p className="text-slate-400">
+                <code className="text-cyan-400 font-mono">POST /api/research-summary</code> always fetches live DexScreener, GoPlus, Fear &amp; Greed, and 24h–48h news data first (returning HTTP 503 if live feeds are unavailable), then summarizes using Groq (<code className="text-cyan-400 font-mono">llama-3.1-8b-instant</code> / <code className="text-cyan-400 font-mono">openai/gpt-oss-20b</code>) or Google Gemini (<code className="text-cyan-400 font-mono">gemini-flash-latest</code>). Approximate raw LLM inference cost is <strong className="text-white">~$0.0001–$0.0005 per call</strong>; the $0.005 price covers multi-source live aggregation, compute, and gateway infrastructure.
+              </p>
+            </div>
           </div>
         </section>
 
