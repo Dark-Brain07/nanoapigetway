@@ -168,6 +168,11 @@ export const API_PRICING: Record<string, EndpointPricing> = {
     atomicAmount: '5000',
     description: 'Live-data-grounded AI research brief combining token intel, news, and sentiment (1 call)',
   },
+  '/api/market-bundle': {
+    priceUsd: '$0.005',
+    atomicAmount: '5000',
+    description: 'Market Bundle: spot price, perpetual funding/OI, Fear & Greed Index, and trending DEX tokens in one call',
+  },
 };
 
 /**

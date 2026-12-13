@@ -36,7 +36,8 @@
     "get_funding_rates",
     "get_trending_tokens",
     "get_market_sentiment",
-    "summarize_research"
+    "summarize_research",
+    "get_market_bundle"
   ],
   "documentation": "https://nanoapigetway.vercel.app/docs",
   "openApi": "https://nanoapigetway.vercel.app/api/openapi.json"

@@ -863,6 +863,40 @@ export const ENDPOINT_REGISTRY: EndpointSpec[] = [
     errorCodes: [400, 402, 409, 503],
     showInDashboard: true,
   },
+  {
+    id: 'market-bundle',
+    mcpToolName: 'get_market_bundle',
+    title: 'Market Bundle',
+    path: '/api/market-bundle',
+    method: 'GET',
+    methods: ['GET'],
+    category: 'Market & DeFi',
+    description: 'All-in-one market snapshot: spot price, perpetual funding rate & OI, Fear & Greed Index, and top trending DEX tokens in one $0.005 call.',
+    priceUsd: API_PRICING['/api/market-bundle'].priceUsd,
+    atomicAmount: API_PRICING['/api/market-bundle'].atomicAmount,
+    paramName: 'symbol',
+    defaultParam: 'BTCUSDT',
+    params: [
+      {
+        name: 'symbol',
+        in: 'query',
+        type: 'string',
+        required: false,
+        defaultValue: 'BTCUSDT',
+        description: 'Trading symbol (e.g. BTCUSDT, ETHUSDT, SOLUSDT).',
+      },
+    ],
+    exampleRequest: 'GET /api/market-bundle?symbol=BTCUSDT',
+    example200Response: {
+      symbol: 'BTCUSDT',
+      price: { exchange: 'Binance Spot', priceUsd: 95000, priceChange24hPct: 2.1 },
+      funding: { exchange: 'Binance Futures', fundingRatePct: 0.01, openInterest: 85000 },
+      fearGreed: { value: 62, classification: 'Greed' },
+      trending: [],
+    },
+    errorCodes: [400, 402, 409, 502],
+    showInDashboard: true,
+  },
 ];
 
 export const GATEWAY_METADATA = {
