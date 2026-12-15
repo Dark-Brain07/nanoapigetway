@@ -1,0 +1,202 @@
+import { Pool } from 'pg';
+import type { PaymentRecord, PaymentStatus } from './db';
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __nanoapiPgPool: Pool | undefined;
+}
+
+export function isPostgresConfigured(): boolean {
+  const url = (process.env.DATABASE_URL || '').trim();
+  return (
+    Boolean(url) &&
+    !url.includes('USER:PASSWORD@HOST') &&
+    (url.startsWith('postgres://') || url.startsWith('postgresql://'))
+  );
+}
+
+export function getPgPool(): Pool | null {
+  if (!isPostgresConfigured()) return null;
+
+  if (!global.__nanoapiPgPool) {
+    const connectionString = process.env.DATABASE_URL!.trim();
+    const isLocal = connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
+    global.__nanoapiPgPool = new Pool({
+      connectionString,
+      max: 5,
+      idleTimeoutMillis: 15000,
+      connectionTimeoutMillis: 6000,
+      ssl: isLocal ? undefined : { rejectUnauthorized: false },
+    });
+  }
+  return global.__nanoapiPgPool;
+}
+
+function mapRowToPaymentRecord(row: any): PaymentRecord {
+  return {
+    id: String(row.id),
+    requestId: String(row.request_id || ''),
+    paymentId: String(row.payment_id),
+    nonce: row.nonce ? String(row.nonce) : undefined,
+    payer: String(row.payer),
+    seller: String(row.seller),
+    endpoint: String(row.endpoint),
+    amount: String(row.amount),
+    amountUsd: row.amount_usd ? String(row.amount_usd) : undefined,
+    asset: String(row.asset),
+    network: String(row.network),
+    scheme: String(row.scheme),
+    status: row.status as PaymentStatus,
+    settlementId: row.settlement_id ? String(row.settlement_id) : null,
+    transactionHash: row.transaction_hash ? String(row.transaction_hash) : null,
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+    error: row.error ? String(row.error) : null,
+    metadata: (row.metadata && typeof row.metadata === 'object' ? row.metadata : {}) as Record<string, unknown>,
+  };
+}
+
+export async function pgIsPaymentReplayed(nonceOrPaymentId: string): Promise<boolean> {
+  const pool = getPgPool();
+  if (!pool) return false;
+
+  const { rows } = await pool.query(
+    `select status from public.payments where payment_id = $1 or nonce = $1 limit 1`,
+    [nonceOrPaymentId]
+  );
+  return rows.length > 0 && rows[0].status === 'settled';
+}
+
+export async function pgCreatePaymentRecord(record: PaymentRecord): Promise<void> {
+  const pool = getPgPool();
+  if (!pool) return;
+
+  await pool.query(
+    `insert into public.payments (
+      id, request_id, payment_id, nonce, payer, seller, endpoint,
+      amount, amount_usd, asset, network, scheme, status,
+      settlement_id, transaction_hash, created_at, updated_at, error, metadata
+    ) values (
+      $1::uuid, $2, $3, $4, $5, $6, $7,
+      $8, $9, $10, $11, $12, $13,
+      $14, $15, $16::timestamptz, $17::timestamptz, $18, $19::jsonb
+    )
+    on conflict (payment_id) do nothing`,
+    [
+      record.id,
+      record.requestId || '',
+      record.paymentId,
+      record.nonce || record.paymentId,
+      record.payer,
+      record.seller,
+      record.endpoint,
+      record.amount,
+      record.amountUsd || '$0.000',
+      record.asset,
+      record.network,
+      record.scheme,
+      record.status,
+      record.settlementId ?? null,
+      record.transactionHash ?? null,
+      record.createdAt,
+      record.updatedAt,
+      record.error ?? null,
+      JSON.stringify(record.metadata || {}),
+    ]
+  );
+}
+
+export async function pgUpdatePaymentRecord(
+  idOrPaymentId: string,
+  updates: Partial<Omit<PaymentRecord, 'id' | 'createdAt'>>
+): Promise<void> {
+  const pool = getPgPool();
+  if (!pool) return;
+
+  await pool.query(
+    `update public.payments set
+      status = coalesce($2, status),
+      settlement_id = coalesce($3, settlement_id),
+      transaction_hash = coalesce($4, transaction_hash),
+      error = coalesce($5, error),
+      metadata = case when $6::jsonb is not null then $6::jsonb else metadata end,
+      updated_at = now()
+    where id::text = $1 or payment_id = $1`,
+    [
+      idOrPaymentId,
+      updates.status ?? null,
+      updates.settlementId ?? null,
+      updates.transactionHash ?? null,
+      updates.error ?? null,
+      updates.metadata ? JSON.stringify(updates.metadata) : null,
+    ]
+  );
+}
+
+export async function pgGetPaymentRecords(filter?: {
+  payer?: string;
+  seller?: string;
+  endpoint?: string;
+  status?: PaymentStatus;
+  limit?: number;
+}): Promise<PaymentRecord[] | null> {
+  const pool = getPgPool();
+  if (!pool) return null;
+
+  const clauses: string[] = [];
+  const params: unknown[] = [];
+
+  if (filter?.payer) {
+    params.push(filter.payer.toLowerCase());
+    clauses.push(`lower(payer) = $${params.length}`);
+  }
+  if (filter?.seller) {
+    params.push(filter.seller.toLowerCase());
+    clauses.push(`lower(seller) = $${params.length}`);
+  }
+  if (filter?.endpoint) {
+    params.push(filter.endpoint);
+    clauses.push(`endpoint = $${params.length}`);
+  }
+  if (filter?.status) {
+    params.push(filter.status);
+    clauses.push(`status = $${params.length}`);
+  }
+
+  params.push(filter?.limit || 100);
+  const where = clauses.length > 0 ? `where ${clauses.join(' and ')}` : '';
+  const { rows } = await pool.query(
+    `select * from public.payments ${where} order by created_at desc limit $${params.length}`,
+    params
+  );
+
+  return rows.map(mapRowToPaymentRecord);
+}
+
+export async function pgGetPaymentRecordById(idOrPaymentId: string): Promise<PaymentRecord | null> {
+  const pool = getPgPool();
+  if (!pool) return null;
+
+  const { rows } = await pool.query(
+    `select * from public.payments where id::text = $1 or payment_id = $1 limit 1`,
+    [idOrPaymentId]
+  );
+  return rows[0] ? mapRowToPaymentRecord(rows[0]) : null;
+}
+
+export async function pgRecordCall(entry: {
+  paymentId: string;
+  listingId?: string | null;
+  endpoint: string;
+  status: string;
+  latencyMs: number;
+}): Promise<void> {
+  const pool = getPgPool();
+  if (!pool) return;
+
+  await pool.query(
+    `insert into public.calls (payment_id, listing_id, endpoint, status, latency_ms)
+     values ($1, $2::uuid, $3, $4, $5)`,
+    [entry.paymentId, entry.listingId || null, entry.endpoint, entry.status, Math.max(0, Math.round(entry.latencyMs))]
+  );
+}

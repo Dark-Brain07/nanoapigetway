@@ -1,6 +1,14 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import {
+  isPostgresConfigured,
+  pgCreatePaymentRecord,
+  pgGetPaymentRecordById,
+  pgGetPaymentRecords,
+  pgIsPaymentReplayed,
+  pgUpdatePaymentRecord,
+} from './postgres';
 
 export type PaymentStatus = 'pending' | 'verified' | 'settled' | 'failed' | 'expired' | 'rejected';
 
@@ -99,6 +107,16 @@ async function withWriteLock<T>(fn: () => T | Promise<T>): Promise<T> {
  * Returns true if already processed (replay detected).
  */
 export async function isPaymentReplayed(nonceOrPaymentId: string): Promise<boolean> {
+  if (isPostgresConfigured()) {
+    try {
+      if (await pgIsPaymentReplayed(nonceOrPaymentId)) {
+        return true;
+      }
+    } catch (err) {
+      console.error('[Database] Postgres replay check failed, falling back to JSON:', err);
+    }
+  }
+
   const db = ensureDbFile();
   if (db.processedNonces[nonceOrPaymentId]) {
     return true;
@@ -118,7 +136,23 @@ export async function createPaymentRecord(
     status?: PaymentStatus;
   }
 ): Promise<PaymentRecord> {
-  return withWriteLock(() => {
+  if (isPostgresConfigured()) {
+    try {
+      const replayed =
+        (await pgIsPaymentReplayed(record.paymentId)) ||
+        (record.nonce ? await pgIsPaymentReplayed(record.nonce) : false);
+      if (replayed) {
+        throw new Error(`Payment already settled (idempotency key: ${record.paymentId})`);
+      }
+    } catch (err: any) {
+      if (String(err?.message || '').includes('Payment already settled')) {
+        throw err;
+      }
+      console.error('[Database] Postgres pre-create check error:', err);
+    }
+  }
+
+  const created = await withWriteLock(() => {
     const db = ensureDbFile();
 
     // Check idempotency
@@ -152,6 +186,16 @@ export async function createPaymentRecord(
     persistToDiskSync(db);
     return newRecord;
   });
+
+  if (isPostgresConfigured()) {
+    try {
+      await pgCreatePaymentRecord(created);
+    } catch (err) {
+      console.error('[Database] Postgres dual-write create failed:', err);
+    }
+  }
+
+  return created;
 }
 
 /**
@@ -161,7 +205,7 @@ export async function updatePaymentRecord(
   idOrPaymentId: string,
   updates: Partial<Omit<PaymentRecord, 'id' | 'createdAt'>>
 ): Promise<PaymentRecord | null> {
-  return withWriteLock(() => {
+  const updated = await withWriteLock(() => {
     const db = ensureDbFile();
     const record = db.transactions.find(
       (t) => t.id === idOrPaymentId || t.paymentId === idOrPaymentId
@@ -183,6 +227,16 @@ export async function updatePaymentRecord(
     persistToDiskSync(db);
     return record;
   });
+
+  if (isPostgresConfigured()) {
+    try {
+      await pgUpdatePaymentRecord(idOrPaymentId, updates);
+    } catch (err) {
+      console.error('[Database] Postgres dual-write update failed:', err);
+    }
+  }
+
+  return updated;
 }
 
 /**
@@ -195,6 +249,15 @@ export async function getPaymentRecords(filter?: {
   status?: PaymentStatus;
   limit?: number;
 }): Promise<PaymentRecord[]> {
+  if (isPostgresConfigured()) {
+    try {
+      const pgRows = await pgGetPaymentRecords(filter);
+      if (pgRows) return pgRows;
+    } catch (err) {
+      console.error('[Database] Postgres read failed, falling back to JSON:', err);
+    }
+  }
+
   const db = ensureDbFile();
   let list = db.transactions;
 
@@ -221,6 +284,15 @@ export async function getPaymentRecords(filter?: {
  * Retrieves a single payment record by paymentId or ID.
  */
 export async function getPaymentRecordById(idOrPaymentId: string): Promise<PaymentRecord | null> {
+  if (isPostgresConfigured()) {
+    try {
+      const pgRow = await pgGetPaymentRecordById(idOrPaymentId);
+      if (pgRow) return pgRow;
+    } catch (err) {
+      console.error('[Database] Postgres getById failed, falling back to JSON:', err);
+    }
+  }
+
   const db = ensureDbFile();
   const found = db.transactions.find(
     (t) => t.id === idOrPaymentId || t.paymentId === idOrPaymentId
