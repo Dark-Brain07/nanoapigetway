@@ -173,6 +173,16 @@ export const API_PRICING: Record<string, EndpointPricing> = {
     atomicAmount: '5000',
     description: 'Market Bundle: spot price, perpetual funding/OI, Fear & Greed Index, and trending DEX tokens in one call',
   },
+  '/api/wallet-pnl': {
+    priceUsd: '$0.005',
+    atomicAmount: '5000',
+    description: 'Solana wallet portfolio value, holdings, 30d realized flow & top counterparties via Helius (1 call)',
+  },
+  '/api/whale-watch': {
+    priceUsd: '$0.003',
+    atomicAmount: '3000',
+    description: 'Top 10 largest Solana token transfers with USD values, buy/sell direction & top-10 holder flags (1 call)',
+  },
 };
 
 /**

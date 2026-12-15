@@ -16,7 +16,7 @@
 - **Network:** Arc Mainnet (Chain ID `5042`, CAIP-2 `eip155:5042`)
 - **Settlement:** Native 6-decimal USDC (`0x3600000000000000000000000000000000000000`) & Circle Gateway Domain `26`
 - **Protocol:** x402 V2 (`exact` gasless EIP-712 + `direct-arc` on-chain)
-- **MCP Tools:** 25 tools total (2 free discovery tools: `get_pricing`, `get_status` + 23 paid endpoints/bundles)
+- **MCP Tools:** 27 tools total (2 free discovery tools: `get_pricing`, `get_status` + 25 paid endpoints/bundles)
 - **Pricing Range:** `$0.0001` – `$0.005` USDC per call (no subscriptions, no static API keys)
 - **Test Suite Status:** `node scripts/test_x402_gateway.mjs` — 32/32 passed
 
@@ -34,7 +34,7 @@ Pay-per-request AI & real-time crypto intelligence API gateway for autonomous ag
 - **Endpoint URL:** `https://nanoapigetway.vercel.app/api/mcp`
 - **Category:** Finance / Crypto / Web3 / Developer Tools
 - **Description:**
-  NanoAPI Gateway exposes 25 MCP tools (2 free discovery tools and 23 pay-per-request endpoints) for autonomous AI agents. Agents can check token intel bundles (`/api/token-intel`, `$0.005`), fast GoPlus rug checks (`/api/rug-check`, `$0.002`), perpetual funding rates (`/api/funding`, `$0.002`), trending DEX pairs (`/api/trending`, `$0.002`), combined Fear & Greed + 24h news sentiment (`/api/sentiment`, `$0.002`), live-data-grounded AI research briefs (`/api/research-summary`, `$0.005`), and an all-in-one market bundle (`/api/market-bundle`, `$0.005`). Every paid request settles per call in USDC on Arc Mainnet (Chain `5042`) or gaslessly via Circle Gateway Domain `26` using x402 V2.
+  NanoAPI Gateway exposes 27 MCP tools (2 free discovery tools and 25 pay-per-request endpoints) for autonomous AI agents. Agents can check token intel bundles (`/api/token-intel`, `$0.005`), fast GoPlus rug checks (`/api/rug-check`, `$0.002`), Solana wallet PnL (`/api/wallet-pnl`, `$0.005`), Solana whale transfers (`/api/whale-watch`, `$0.003`), perpetual funding rates (`/api/funding`, `$0.002`), trending DEX pairs (`/api/trending`, `$0.002`), combined Fear & Greed + 24h news sentiment (`/api/sentiment`, `$0.002`), live-data-grounded AI research briefs (`/api/research-summary`, `$0.005`), and an all-in-one market bundle (`/api/market-bundle`, `$0.005`). Every paid request settles per call in USDC on Arc Mainnet (Chain `5042`) or gaslessly via Circle Gateway Domain `26` using x402 V2.
 
 ---
 

@@ -161,6 +161,11 @@ export async function createPaymentRecord(
     );
 
     if (existing) {
+      if (isPostgresConfigured()) {
+        pgCreatePaymentRecord(existing).catch((err) =>
+          console.error('[Database] Postgres backfill error:', err)
+        );
+      }
       if (existing.status === 'settled') {
         throw new Error(`Payment already settled (idempotency key: ${record.paymentId})`);
       }

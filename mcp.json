@@ -37,7 +37,9 @@
     "get_trending_tokens",
     "get_market_sentiment",
     "summarize_research",
-    "get_market_bundle"
+    "get_market_bundle",
+    "get_wallet_pnl",
+    "watch_whales"
   ],
   "documentation": "https://nanoapigetway.vercel.app/docs",
   "openApi": "https://nanoapigetway.vercel.app/api/openapi.json"

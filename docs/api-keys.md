@@ -9,8 +9,8 @@ Per **Addendum 4 (Section D3)** of `nanoapi-antigravity-master-prompt final.md`.
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Token Intel Bundle** | `POST /api/token-intel` | DexScreener + GoPlus Security | `https://docs.gopluslabs.io` | Free | Yes (GoPlus) + No (DexScreener) | 30K CU/day | `GOPLUS_APP_KEY`, `GOPLUS_APP_SECRET` (or `GOPLUS_API_KEY`) | Needs User Key (GoPlus) |
 | **Rug Check** | `GET /api/rug-check` | GoPlus Security (+ DexScreener/RPC fallback) | `https://docs.gopluslabs.io` | Free | Yes (GoPlus) | 30K CU/day | `GOPLUS_APP_KEY`, `GOPLUS_APP_SECRET` | Needs User Key (GoPlus) |
-| **Wallet PnL (Solana)** | `GET /api/wallet-pnl` | Helius Wallet API | `https://docs.helius.dev` | Free | Yes (Helius) | 1M credits/mo (100/call) | `HELIUS_API_KEY` | Blocked — needs user key |
-| **Whale Watch** | `GET /api/whale-watch` | Helius + DexScreener | `https://docs.helius.dev` | Free | Yes (Helius) + No (DexScreener) | 1M credits/mo | `HELIUS_API_KEY` | Blocked — needs user key |
+| **Wallet PnL (Solana)** | `GET /api/wallet-pnl` | Helius Wallet API | `https://docs.helius.dev` | Free | Yes (Helius) | 1M credits/mo (200/call) | `HELIUS_API_KEY` | Ready (Set in `.env.local`) |
+| **Whale Watch** | `GET /api/whale-watch` | Helius + DexScreener | `https://docs.helius.dev` | Free | Yes (Helius) + No (DexScreener) | 1M credits/mo (110/call) | `HELIUS_API_KEY` | Ready (Set in `.env.local`) |
 | **Funding Rates** | `GET /api/funding` | Binance Futures / Bybit Public | `https://binance-docs.github.io/apidocs/futures/en/` | Free | No | Public IP limit | — | Ready (No Key) |
 | **Trending Tokens** | `GET /api/trending` | DexScreener Token Boosts / Pairs | `https://docs.dexscreener.com` | Free | No | 60–300 req/min | — | Ready (No Key) |
 | **Market Sentiment** | `GET /api/sentiment` | alternative.me + `/api/news` + LLM | `https://alternative.me/crypto/fear-and-greed-index/` | Free | `GROQ_API_KEY` / `GEMINI_API_KEY` (already set) | Cached 60s | `GROQ_API_KEY`, `GEMINI_API_KEY` | Ready (Set in `.env.local`) |
@@ -26,5 +26,5 @@ Per **Addendum 4 (Section D3)** of `nanoapi-antigravity-master-prompt final.md`.
 | **Real-Time Web Search** | `GET /api/search` | Brave Search Free / DuckDuckGo | `https://brave.com/search/api/` | Free | `BRAVE_SEARCH_API_KEY` (2,000/mo free) | 2,000 req/mo | `BRAVE_SEARCH_API_KEY` | Needs User Key (Brave) or DDG fallback |
 | **Earthquake Live Data** | `GET /api/earthquake` | USGS GeoJSON Feed | `https://earthquake.usgs.gov/fdsnws/event/1/` | Free | No | Generous | — | Ready (No Key) |
 | **Hacker News Trending** | `GET /api/hn` | Hacker News Firebase API | `https://github.com/HackerNews/API` | Free | No | Generous | — | Ready (No Key) |
-| **Database (Supabase)** | All persistence | Supabase Postgres | `https://supabase.com/docs` | Free | Yes (`DATABASE_URL`) | 500MB free | `DATABASE_URL` | Needs User Setup |
-| **Secret Encryption** | Marketplace secrets | Node `crypto` AES-256-GCM | — | Free | Yes (32-byte key) | — | `SECRET_ENCRYPTION_KEY` | Needs User Key |
+| **Database (Supabase)** | All persistence | Supabase Postgres | `https://supabase.com/docs` | Free | Yes (`DATABASE_URL`) | 500MB free | `DATABASE_URL` | Ready (Supabase Dual-Write Live) |
+| **Secret Encryption** | Marketplace secrets | Node `crypto` AES-256-GCM | — | Free | Yes (32-byte key) | — | `SECRET_ENCRYPTION_KEY` | Ready (Set in `.env.local`) |

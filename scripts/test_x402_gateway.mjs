@@ -121,6 +121,8 @@ async function testSuite() {
     { path: '/api/sentiment', expectedPrice: '2000', label: 'Market Sentiment ($0.002)' },
     { path: '/api/research-summary?topic=USDC', expectedPrice: '5000', label: 'AI Research Summary ($0.005)' },
     { path: '/api/market-bundle?symbol=BTCUSDT', expectedPrice: '5000', label: 'Market Bundle ($0.005)' },
+    { path: '/api/wallet-pnl?address=vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg&chain=solana', expectedPrice: '5000', label: 'Solana Wallet PnL ($0.005)' },
+    { path: '/api/whale-watch?token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&chain=solana', expectedPrice: '3000', label: 'Solana Whale Watch ($0.003)' },
   ];
 
   for (const ep of paidEndpoints) {
