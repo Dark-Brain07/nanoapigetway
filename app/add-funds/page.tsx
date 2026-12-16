@@ -466,7 +466,7 @@ export default function AddFundsPage() {
 
               <div className="pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
                 <span>Active Network</span>
-                <span className="text-green-400 font-mono font-medium">Arc Mainnet</span>
+                <span className="text-emerald-700 font-mono font-semibold">Arc Mainnet</span>
               </div>
 
               {/* Circle Gateway Unified Balance Kit Breakdown */}
@@ -476,7 +476,7 @@ export default function AddFundsPage() {
                     <span className="font-semibold text-cyan-400 flex items-center gap-1">
                       <Sparkles size={11} /> Arc Unified Kit
                     </span>
-                    <span className="font-mono text-cyan-300 text-[10px] bg-cyan-950/70 border border-cyan-800/40 px-1.5 py-0.5 rounded">
+                    <span className="font-mono text-[#0E7490] text-[10px] bg-[#ECFEFF] border border-cyan-300 px-1.5 py-0.5 rounded font-semibold">
                       Gateway Domain 26
                     </span>
                   </div>
@@ -524,13 +524,13 @@ export default function AddFundsPage() {
               </div>
 
               {/* Unified Balance Kit Explainer Notice */}
-              <div className="p-3.5 bg-cyan-950/30 border border-cyan-800/40 rounded-xl mb-6 text-xs text-cyan-200 space-y-1">
-                <div className="font-bold flex items-center gap-1.5 text-cyan-300">
+              <div className="p-3.5 bg-[#ECFEFF] border border-cyan-300 rounded-xl mb-6 text-xs text-[#155E75] space-y-1">
+                <div className="font-bold flex items-center gap-1.5 text-[#0E7490]">
                   <Info size={14} />
                   Official Circle Unified Balance Kit (Arc Domain 26)
                 </div>
-                <p className="text-[11px] text-cyan-300/80 leading-relaxed">
-                  Powered by <code className="bg-black/50 px-1 py-0.5 rounded text-cyan-300 font-mono">@circle-fin/unified-balance-kit</code>. Allows aggregating USDC across source chains (Base, Ethereum, Polygon, Arbitrum, Avalanche) and routing unified liquidity directly into Arc Mainnet.
+                <p className="text-[11px] text-[#164E63] leading-relaxed">
+                  Powered by <code className="bg-white/80 border border-cyan-200 px-1.5 py-0.5 rounded text-[#0E7490] font-mono font-semibold">@circle-fin/unified-balance-kit</code>. Allows aggregating USDC across source chains (Base, Ethereum, Polygon, Arbitrum, Avalanche) and routing unified liquidity directly into Arc Mainnet.
                 </p>
               </div>
 
@@ -547,9 +547,9 @@ export default function AddFundsPage() {
                         domain: 'Domain 26',
                         blocks: '1 Block',
                         time: 'Instant',
-                        dot: 'bg-emerald-400',
-                        selectedStyle: 'bg-cyan-950/40 border-cyan-500/50 text-white shadow-[0_0_15px_rgba(6,182,212,0.3)]',
-                        badgeStyle: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
+                        dot: 'bg-emerald-500',
+                        selectedStyle: 'bg-[#ECFEFF] border-cyan-600 text-[#18181B] shadow-sm ring-1 ring-cyan-600/30',
+                        badgeStyle: 'text-emerald-800 bg-emerald-100 border-emerald-300',
                       },
                       {
                         id: 'Base',
@@ -557,9 +557,9 @@ export default function AddFundsPage() {
                         domain: 'Domain 6',
                         blocks: '~200 Blks',
                         time: '~7-10m',
-                        dot: 'bg-blue-400',
-                        selectedStyle: 'bg-blue-950/40 border-blue-500/50 text-white shadow-[0_0_15px_rgba(59,130,246,0.3)]',
-                        badgeStyle: 'text-amber-400 bg-amber-500/10 border-amber-500/30',
+                        dot: 'bg-blue-500',
+                        selectedStyle: 'bg-[#EFF6FF] border-blue-600 text-[#18181B] shadow-sm ring-1 ring-blue-600/30',
+                        badgeStyle: 'text-amber-800 bg-amber-100 border-amber-300',
                       },
                       {
                         id: 'Polygon',
@@ -567,9 +567,9 @@ export default function AddFundsPage() {
                         domain: 'Domain 7',
                         blocks: '~128 Blks',
                         time: '~5m',
-                        dot: 'bg-purple-400',
-                        selectedStyle: 'bg-purple-950/40 border-purple-500/50 text-white shadow-[0_0_15px_rgba(168,85,247,0.3)]',
-                        badgeStyle: 'text-purple-300 bg-purple-500/10 border-purple-500/30',
+                        dot: 'bg-purple-500',
+                        selectedStyle: 'bg-[#F5F3FF] border-purple-600 text-[#18181B] shadow-sm ring-1 ring-purple-600/30',
+                        badgeStyle: 'text-purple-800 bg-purple-100 border-purple-300',
                       },
                       {
                         id: 'Avalanche',
@@ -577,9 +577,9 @@ export default function AddFundsPage() {
                         domain: 'Domain 1',
                         blocks: '1 Block',
                         time: 'Instant',
-                        dot: 'bg-red-400',
-                        selectedStyle: 'bg-red-950/40 border-red-500/50 text-white shadow-[0_0_15px_rgba(239,68,68,0.3)]',
-                        badgeStyle: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
+                        dot: 'bg-red-500',
+                        selectedStyle: 'bg-[#FEF2F2] border-red-500 text-[#18181B] shadow-sm ring-1 ring-red-500/30',
+                        badgeStyle: 'text-emerald-800 bg-emerald-100 border-emerald-300',
                       },
                       {
                         id: 'Arbitrum',
@@ -587,9 +587,9 @@ export default function AddFundsPage() {
                         domain: 'Domain 3',
                         blocks: '~1000 Blks',
                         time: '~10m',
-                        dot: 'bg-sky-400',
-                        selectedStyle: 'bg-sky-950/40 border-sky-500/50 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)]',
-                        badgeStyle: 'text-sky-300 bg-sky-500/10 border-sky-500/30',
+                        dot: 'bg-sky-500',
+                        selectedStyle: 'bg-[#F0F9FF] border-sky-600 text-[#18181B] shadow-sm ring-1 ring-sky-600/30',
+                        badgeStyle: 'text-sky-800 bg-sky-100 border-sky-300',
                       },
                       {
                         id: 'Ethereum',
@@ -597,9 +597,9 @@ export default function AddFundsPage() {
                         domain: 'Domain 0',
                         blocks: '64 Blks',
                         time: '~12m',
-                        dot: 'bg-slate-300',
-                        selectedStyle: 'bg-slate-900/60 border-slate-400/50 text-white shadow-[0_0_15px_rgba(148,163,184,0.3)]',
-                        badgeStyle: 'text-slate-300 bg-slate-500/10 border-slate-500/30',
+                        dot: 'bg-zinc-600',
+                        selectedStyle: 'bg-[#F4F4F5] border-zinc-600 text-[#18181B] shadow-sm ring-1 ring-zinc-500/30',
+                        badgeStyle: 'text-zinc-800 bg-zinc-200 border-zinc-300',
                       },
                     ].map((chainItem) => {
                       const isSelected = sourceChain === chainItem.id;
@@ -614,26 +614,26 @@ export default function AddFundsPage() {
                           className={`p-2.5 sm:p-3 rounded-xl border text-left transition-all flex flex-col justify-between min-h-[72px] ${
                             isSelected
                               ? chainItem.selectedStyle
-                              : 'bg-black/40 border-slate-800 text-slate-400 hover:border-slate-700 hover:bg-slate-900/40'
+                              : 'bg-[#FFFDF8] border-[#E2D9C5] text-[#3F3F46] hover:border-[#C7BBA2] hover:bg-[#FAF6EE]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-1 w-full">
-                            <span className="flex items-center gap-1.5 font-bold text-xs text-white shrink-0">
+                            <span className="flex items-center gap-1.5 font-bold text-xs text-[#18181B] shrink-0">
                               <span className={`h-2 w-2 rounded-full shrink-0 ${chainItem.dot}`} />
                               {chainItem.name}
                             </span>
                             {hasBalance ? (
-                              <span className="text-[9.5px] text-emerald-400 font-mono font-bold bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-500/30 shrink-0">
+                              <span className="text-[9.5px] text-emerald-800 font-mono font-bold bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-300 shrink-0">
                                 {parseFloat(balance).toFixed(4)} USDC
                               </span>
                             ) : (
-                              <span className="text-[9px] text-slate-500 font-mono shrink-0">
+                              <span className="text-[9px] text-[#52525B] font-mono shrink-0">
                                 0.00 USDC
                               </span>
                             )}
                           </div>
                           <div className="text-[10px] font-mono mt-2 flex items-center justify-between gap-1 w-full">
-                            <span className="text-cyan-400/90 font-medium">{chainItem.domain}</span>
+                            <span className="text-[#0E7490] font-semibold">{chainItem.domain}</span>
                             <span className={`text-[9px] font-sans font-medium px-1.5 py-0.5 rounded border shrink-0 ${chainItem.badgeStyle}`}>
                               {chainItem.blocks} ({chainItem.time})
                             </span>
@@ -647,89 +647,89 @@ export default function AddFundsPage() {
                 {/* Confirmation & Finality Notice */}
                 <div className={`p-3.5 rounded-xl border mb-4 text-xs transition-all flex items-start gap-3 ${
                   sourceChain === 'Base'
-                    ? 'bg-blue-950/30 border-blue-500/40'
+                    ? 'bg-[#EFF6FF] border-blue-200'
                     : sourceChain === 'Polygon'
-                    ? 'bg-purple-950/30 border-purple-500/40'
+                    ? 'bg-[#F5F3FF] border-purple-200'
                     : sourceChain === 'Ethereum'
-                    ? 'bg-slate-900/90 border-slate-600/50'
+                    ? 'bg-[#F4F4F5] border-zinc-300'
                     : sourceChain === 'Arbitrum'
-                    ? 'bg-sky-950/30 border-sky-500/40'
-                    : 'bg-emerald-950/20 border-emerald-500/30'
+                    ? 'bg-[#F0F9FF] border-sky-200'
+                    : 'bg-[#ECFDF5] border-emerald-200'
                 }`}>
-                  <div className={`p-2 rounded-lg bg-black/60 border shrink-0 mt-0.5 ${
-                    sourceChain === 'Base' ? 'border-blue-500/40 text-blue-400' :
-                    sourceChain === 'Polygon' ? 'border-purple-500/40 text-purple-400' :
-                    sourceChain === 'Arbitrum' ? 'border-sky-500/40 text-sky-400' :
-                    sourceChain === 'Ethereum' ? 'border-slate-600/40 text-slate-300' :
-                    'border-emerald-500/40 text-emerald-400'
+                  <div className={`p-2 rounded-lg bg-white border shrink-0 mt-0.5 ${
+                    sourceChain === 'Base' ? 'border-blue-300 text-blue-700' :
+                    sourceChain === 'Polygon' ? 'border-purple-300 text-purple-700' :
+                    sourceChain === 'Arbitrum' ? 'border-sky-300 text-sky-700' :
+                    sourceChain === 'Ethereum' ? 'border-zinc-300 text-zinc-700' :
+                    'border-emerald-300 text-emerald-700'
                   }`}>
                     <Clock size={16} />
                   </div>
                   <div className="space-y-1 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-white text-xs">
+                      <span className="font-bold text-[#18181B] text-xs">
                         {sourceChain} Gateway Confirmation Time:
                       </span>
                       {sourceChain === 'Base' && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-100 text-amber-800 border border-amber-300">
                           ~200 Blocks (~7–10 min)
                         </span>
                       )}
                       {sourceChain === 'Polygon' && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-100 text-purple-800 border border-purple-300">
                           ~128–256 Blocks (~5–8 min)
                         </span>
                       )}
                       {sourceChain === 'Ethereum' && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-500/20 text-slate-200 border border-slate-500/30">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-zinc-200 text-zinc-800 border border-zinc-300">
                           64 Blocks (~12–15 min)
                         </span>
                       )}
                       {sourceChain === 'Arbitrum' && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-100 text-sky-800 border border-sky-300">
                           ~1000 Blocks (~10–12 min)
                         </span>
                       )}
                       {sourceChain === 'Avalanche' && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                           1 Block (Instant ~1–2s)
                         </span>
                       )}
                       {sourceChain === 'Arc' && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                           1 Block (Instant ~1–2s)
                         </span>
                       )}
                     </div>
-                    <p className="text-slate-300 text-[11px] leading-relaxed">
+                    <p className="text-[#3F3F46] text-[11px] leading-relaxed">
                       {sourceChain === 'Base' && (
                         <>
-                          On Base, your on-chain transfer confirms in <strong className="text-white">~2 seconds</strong> on BaseScan. However, Circle Gateway requires <strong className="text-amber-300 font-mono font-semibold">~200 block confirmations</strong> (approx. <strong className="text-white">7 to 10 minutes</strong> at 2s/block) for L2 rollup finality before funds reflect in your spendable Unified Balance.
+                          On Base, your on-chain transfer confirms in <strong className="text-[#18181B]">~2 seconds</strong> on BaseScan. However, Circle Gateway requires <strong className="text-amber-800 font-mono font-semibold">~200 block confirmations</strong> (approx. <strong className="text-[#18181B]">7 to 10 minutes</strong> at 2s/block) for L2 rollup finality before funds reflect in your spendable Unified Balance.
                         </>
                       )}
                       {sourceChain === 'Polygon' && (
                         <>
-                          On Polygon PoS, block inclusion takes <strong className="text-white">~2 seconds</strong> on PolygonScan. Circle Gateway requires <strong className="text-purple-300 font-mono font-semibold">~128 to 256 block confirmations</strong> (approx. <strong className="text-white">5 to 8 minutes</strong>) for Heimdall milestone checkpoints before your balance is credited.
+                          On Polygon PoS, block inclusion takes <strong className="text-[#18181B]">~2 seconds</strong> on PolygonScan. Circle Gateway requires <strong className="text-purple-800 font-mono font-semibold">~128 to 256 block confirmations</strong> (approx. <strong className="text-[#18181B]">5 to 8 minutes</strong>) for Heimdall milestone checkpoints before your balance is credited.
                         </>
                       )}
                       {sourceChain === 'Ethereum' && (
                         <>
-                          On Ethereum L1, transfer confirms in ~12 seconds on Etherscan. Circle Gateway requires <strong className="text-slate-200 font-mono font-semibold">64 block confirmations</strong> (2 Casper FFG epochs, approx. <strong className="text-white">12 to 15 minutes</strong> at 12s/block) for irreversible finality before attestation completes.
+                          On Ethereum L1, transfer confirms in ~12 seconds on Etherscan. Circle Gateway requires <strong className="text-[#18181B] font-mono font-semibold">64 block confirmations</strong> (2 Casper FFG epochs, approx. <strong className="text-[#18181B]">12 to 15 minutes</strong> at 12s/block) for irreversible finality before attestation completes.
                         </>
                       )}
                       {sourceChain === 'Arbitrum' && (
                         <>
-                          On Arbitrum One, sequencer transactions confirm instantly (0.25s) on Arbiscan. Circle Gateway requires <strong className="text-sky-300 font-mono font-semibold">L1 batch posting finality</strong> (approx. <strong className="text-white">10 to 12 minutes</strong>) before cross-chain Unified Balance becomes spendable.
+                          On Arbitrum One, sequencer transactions confirm instantly (0.25s) on Arbiscan. Circle Gateway requires <strong className="text-sky-800 font-mono font-semibold">L1 batch posting finality</strong> (approx. <strong className="text-[#18181B]">10 to 12 minutes</strong>) before cross-chain Unified Balance becomes spendable.
                         </>
                       )}
                       {sourceChain === 'Avalanche' && (
                         <>
-                          Avalanche C-Chain uses Snowman consensus with <strong className="text-emerald-400">instant sub-second finality</strong>. Deposits finalize in just <strong className="text-white">1 block (~1–2 seconds)</strong>, and Circle Gateway indexes your balance almost instantaneously.
+                          Avalanche C-Chain uses Snowman consensus with <strong className="text-emerald-700">instant sub-second finality</strong>. Deposits finalize in just <strong className="text-[#18181B]">1 block (~1–2 seconds)</strong>, and Circle Gateway indexes your balance almost instantaneously.
                         </>
                       )}
                       {sourceChain === 'Arc' && (
                         <>
-                          Depositing directly on Arc Mainnet requires only <strong className="text-emerald-400">1 block confirmation</strong> (~1–2 seconds). Your Unified Balance is indexed almost instantaneously without cross-chain rollup delays.
+                          Depositing directly on Arc Mainnet requires only <strong className="text-emerald-700">1 block confirmation</strong> (~1–2 seconds). Your Unified Balance is indexed almost instantaneously without cross-chain rollup delays.
                         </>
                       )}
                     </p>
@@ -762,8 +762,8 @@ export default function AddFundsPage() {
                         onClick={() => handleSelectPreset(preset)}
                         className={`py-3 px-2 rounded-xl text-sm font-black font-mono transition-all border ${
                           isSelected
-                            ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.4)]'
-                            : 'bg-black/60 text-slate-300 border-slate-800 hover:border-slate-700 hover:bg-slate-800/50'
+                            ? 'bg-gradient-to-r from-cyan-600 to-blue-600 !text-white border-cyan-500 shadow-sm'
+                            : 'bg-[#FFFDF8] text-[#18181B] border-[#E2D9C5] hover:border-[#C7BBA2] hover:bg-[#FAF6EE]'
                         }`}
                       >
                         ${preset}
@@ -796,7 +796,7 @@ export default function AddFundsPage() {
                     })()}
                   </div>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold font-mono">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#52525B] font-bold font-mono">
                       $
                     </span>
                     <input
@@ -806,13 +806,13 @@ export default function AddFundsPage() {
                       placeholder="Custom amount (e.g. 0.005)"
                       value={customAmount}
                       onChange={(e) => handleAmountChange(e.target.value)}
-                      className={`w-full bg-black/70 border rounded-xl px-4 py-3 pl-8 text-sm text-white font-mono placeholder:text-slate-600 focus:outline-none focus:ring-1 transition-all ${
+                      className={`w-full bg-[#FFFDF8] border rounded-xl px-4 py-3 pl-8 pr-16 text-sm text-[#18181B] font-mono placeholder:text-[#71717A] focus:outline-none focus:ring-1 transition-all ${
                         amountError
-                          ? 'border-red-500/80 focus:border-red-500 focus:ring-red-500'
-                          : 'border-slate-800 focus:border-cyan-500 focus:ring-cyan-500'
+                          ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
+                          : 'border-[#E2D9C5] focus:border-cyan-600 focus:ring-cyan-600'
                       }`}
                     />
-                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 uppercase">
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#52525B] uppercase">
                       USDC
                     </span>
                   </div>
@@ -826,20 +826,20 @@ export default function AddFundsPage() {
               </div>
 
               {/* Summary Breakdown */}
-              <div className="bg-black/60 rounded-xl p-4 border border-slate-800/80 space-y-2 mb-6">
+              <div className="bg-[#FFFDF8] rounded-xl p-4 border border-[#E2D9C5] space-y-2 mb-6">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-400">Target Deposit</span>
-                  <span className="font-mono font-bold text-white">${effectiveAmount || '0.00'} USDC</span>
+                  <span className="text-[#52525B]">Target Deposit</span>
+                  <span className="font-mono font-bold text-[#18181B]">${effectiveAmount || '0.00'} USDC</span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-400">Payment Rails</span>
-                  <span className="text-slate-300 font-medium">
+                  <span className="text-[#52525B]">Payment Rails</span>
+                  <span className="text-[#3F3F46] font-medium">
                     Circle Unified Balance Kit (Arc Gateway Domain 26)
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-400">Destination</span>
-                  <span className="font-mono text-cyan-400 truncate max-w-[200px]" title={activeAddress || 'No wallet connected'}>
+                  <span className="text-[#52525B]">Destination</span>
+                  <span className="font-mono text-[#0E7490] font-semibold truncate max-w-[200px]" title={activeAddress || 'No wallet connected'}>
                     {activeAddress ? `${activeAddress.slice(0, 6)}...${activeAddress.slice(-4)}` : 'Wallet not connected'}
                   </span>
                 </div>
@@ -850,23 +850,23 @@ export default function AddFundsPage() {
                 <div
                   className={`p-3.5 rounded-xl border mb-6 text-xs flex items-start gap-2.5 font-sans ${
                     paymentState === 'SUCCESS'
-                      ? 'bg-green-950/40 border-green-800/60 text-green-300'
+                      ? 'bg-[#ECFDF5] border-emerald-300 text-emerald-900'
                       : paymentState === 'CREATING_SESSION' || paymentState === 'PENDING'
-                      ? 'bg-cyan-950/40 border-cyan-800/60 text-cyan-300'
-                      : 'bg-red-950/40 border-red-800/60 text-red-300'
+                      ? 'bg-[#ECFEFF] border-cyan-300 text-cyan-900'
+                      : 'bg-[#FEF2F2] border-red-300 text-red-900'
                   }`}
                 >
                   {paymentState === 'SUCCESS' ? (
-                    <CheckCircle2 size={16} className="text-green-400 shrink-0 mt-0.5" />
+                    <CheckCircle2 size={16} className="text-emerald-700 shrink-0 mt-0.5" />
                   ) : paymentState === 'CREATING_SESSION' || paymentState === 'PENDING' ? (
-                    <Loader2 size={16} className="text-cyan-400 animate-spin shrink-0 mt-0.5" />
+                    <Loader2 size={16} className="text-cyan-700 animate-spin shrink-0 mt-0.5" />
                   ) : (
-                    <AlertCircle size={16} className="text-red-400 shrink-0 mt-0.5" />
+                    <AlertCircle size={16} className="text-red-700 shrink-0 mt-0.5" />
                   )}
                   <div className="flex-1">
                     <div>{statusMessage}</div>
                     {lastDepositTx && paymentState === 'SUCCESS' && (
-                      <div className="mt-2 pt-2 border-t border-green-800/40">
+                      <div className="mt-2 pt-2 border-t border-emerald-300/70">
                         {(() => {
                           const exp = getExplorerForTx(lastDepositTx.hash, null, lastDepositTx.chain);
                           return (
@@ -874,7 +874,7 @@ export default function AddFundsPage() {
                               href={exp.url}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 font-mono text-[11px] underline text-cyan-300 hover:text-cyan-100 transition-colors"
+                              className="inline-flex items-center gap-1.5 font-mono text-[11px] underline text-[#0E7490] hover:text-cyan-900 transition-colors"
                             >
                               <span>View on {exp.name}: {lastDepositTx.hash.slice(0, 10)}...{lastDepositTx.hash.slice(-8)}</span>
                               <ExternalLink size={12} />
@@ -892,7 +892,7 @@ export default function AddFundsPage() {
                 {!hasActiveWallet ? (
                   <button
                     disabled
-                    className="w-full py-4 bg-slate-800 text-slate-500 font-bold rounded-xl text-sm border border-slate-700/60 flex items-center justify-center gap-2 cursor-not-allowed"
+                    className="w-full py-4 bg-[#E5DEC9] text-[#52525B] font-bold rounded-xl text-sm border border-[#D4CBB3] flex items-center justify-center gap-2 cursor-not-allowed"
                   >
                     <Wallet size={16} />
                     Connect your wallet to continue
@@ -901,7 +901,7 @@ export default function AddFundsPage() {
                   <button
                     onClick={handleUnifiedKitDeposit}
                     disabled={paymentState === 'CREATING_SESSION' || Boolean(amountError)}
-                    className="w-full py-4 bg-gradient-to-r from-blue-600 via-cyan-500 to-blue-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold rounded-xl text-sm transition-all shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:shadow-[0_0_30px_rgba(6,182,212,0.5)] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full py-4 bg-gradient-to-r from-blue-600 via-cyan-600 to-blue-600 hover:from-blue-500 hover:to-cyan-500 !text-white font-bold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {paymentState === 'CREATING_SESSION' ? (
                       <>
