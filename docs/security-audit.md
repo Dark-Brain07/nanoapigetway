@@ -7,12 +7,14 @@
 ---
 
 ## 1. Secret Handling
-- **Server-Only Env Vars:** `PAYMENT_RECEIVER_ADDRESS`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENWEATHER_API_KEY`, `NEWS_API_KEY`, `COINGECKO_API_KEY`, `CIRCLE_API_KEY`, `MARKETPLACE_ENCRYPTION_KEY`. None are prefixed with `NEXT_PUBLIC_`.
+- **Server-Only Env Vars:** `PAYMENT_RECEIVER_ADDRESS`, `DATABASE_URL`, `SECRET_ENCRYPTION_KEY`, `HELIUS_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENWEATHER_API_KEY`, `NEWS_API_KEY`, `COINGECKO_API_KEY`, `CIRCLE_API_KEY`. None are prefixed with `NEXT_PUBLIC_`.
 - **Hardcoded Key Removed (Fixed in Phase 1):** Previously, `app/api/ai-summary/route.ts` and `app/api/chat/route.ts` contained a hardcoded `fallbackGroq` key. Both were removed; missing keys now return HTTP 503 honestly.
-- **Marketplace Provider Secrets (`lib/cryptoVault.ts`):**
-  - Encrypted at rest with **AES-256-GCM** using `MARKETPLACE_ENCRYPTION_KEY` (SHA-256 derived 32-byte key).
-  - Never returned in `GET /api/marketplace/listings` or `/api/marketplace/[providerId]/[endpoint]`. Only `secretLast4` (`••••1234`) is shown in `/provider`.
+- **Unified Provider Secrets (`lib/secretCrypto.ts`, `lib/cryptoVault.ts` re-export):**
+  - Unified on `SECRET_ENCRYPTION_KEY` (strictly validated 32-byte key in 64-char hex or base64; fails closed if missing or malformed; `MARKETPLACE_ENCRYPTION_KEY` kept only as an optional legacy fallback).
+  - Encrypted at rest with **AES-256-GCM** using a fresh random 12-byte IV per secret and verified 16-byte authentication tag.
+  - Never returned in `GET /api/marketplace/listings` or `/api/marketplace/[providerId]/[endpoint]`. Only `secretLast4` (`...ab12`) is shown in `/provider`.
   - `redactSecretsFromString()` strips any decrypted secret from upstream responses and error messages before returning to consumers.
+  - **Key Loss & Rotation:** If `SECRET_ENCRYPTION_KEY` is lost, stored provider secrets are permanently unrecoverable; if leaked with DB, stored provider keys are decryptable. Automated key rotation is `NOT DONE` (manual procedure documented in `/docs`).
 
 ## 2. Payment Verification (`lib/x402Server.ts`)
 - **Authoritative Server Pricing:** Prices are read strictly from `lib/arcConfig.ts` (or validated `marketplaceDb.ts` listing). Client-supplied amounts below `requiredAtomic` are rejected with HTTP 402 (`INSUFFICIENT_AMOUNT`).

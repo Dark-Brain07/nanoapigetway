@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { findListingByProxy, recordMarketplaceCall } from '@/lib/marketplaceDb';
 import { protectWithX402 } from '@/lib/x402Server';
-import { decryptSecret, redactSecretsFromString } from '@/lib/cryptoVault';
+import { decryptSecretString as decryptSecret, redactSecretsFromString } from '@/lib/secretCrypto';
 import { MARKETPLACE_PLATFORM_FEE_PERCENT } from '@/lib/marketplaceConfig';
 import { checkRateLimit } from '@/lib/rateLimit';
 

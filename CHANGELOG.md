@@ -2,6 +2,14 @@
 
 All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch `agentic-upgrade`.
 
+## [2.1.0] — 2026-12-16
+
+### Audit Gap Fixes — Phase A (Unified Encryption)
+- Unified `lib/cryptoVault.ts` and `lib/secretCrypto.ts` onto `SECRET_ENCRYPTION_KEY` with strict 32-byte key validation (hex/base64, fail-closed) and `MARKETPLACE_ENCRYPTION_KEY` kept only as an optional fallback.
+- Enforced AES-256-GCM with random 12-byte IV and verified 16-byte auth tag; updated `/api/marketplace/listings` and `/api/marketplace/[providerId]/[endpoint]` to import directly from `lib/secretCrypto.ts`.
+- Documented key backup, loss/leak consequences, and manual rotation status (`NOT DONE`) in `/docs` and `docs/security-audit.md`.
+- Added unit tests in `scripts/test_secret_crypto.mjs` (6/6 assertion groups passed).
+
 ## [2.0.0] — 2026-12-09
 
 ### Phase 1 — Foundation Fixes

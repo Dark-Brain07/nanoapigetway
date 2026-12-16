@@ -16,7 +16,7 @@ import {
   usdcToAtomic,
   validateUpstreamUrl,
 } from '@/lib/marketplaceConfig';
-import { encryptSecret, maskSecretLast4 } from '@/lib/cryptoVault';
+import { encryptSecretString as encryptSecret, maskSecretLast4 } from '@/lib/secretCrypto';
 
 export const dynamic = 'force-dynamic';
 
