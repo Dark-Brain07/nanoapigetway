@@ -4,6 +4,10 @@ export const MIN_LISTING_PRICE_USDC = 0.001;
 export const MAX_LISTING_PRICE_USDC = 0.05;
 export const DEFAULT_LISTING_TIMEOUT_MS = 8000;
 export const MAX_LISTING_TIMEOUT_MS = 15000;
+export const MAX_PAYOUT_PER_TX_USDC = Number(process.env.MAX_PAYOUT_PER_TX_USDC || '5');
+export const MAX_PAYOUT_DAILY_USDC = Number(process.env.MAX_PAYOUT_DAILY_USDC || '25');
+export const MAX_PAYOUT_ATTEMPTS = 3;
+export const DEFAULT_LLM_MAX_TOKENS = 4096;
 
 export const MARKETPLACE_CATEGORIES = [
   'AI & Compute',

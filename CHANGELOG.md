@@ -4,6 +4,13 @@ All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch 
 
 ## [2.1.0] — 2026-12-16
 
+### Audit Gap Fixes — Phase C (Fee Split, Payouts, Hybrid Refunds & LLM Token Caps)
+- Added `lib/payoutService.ts` (`computeFeeSplitAtomic`, `executeProviderPayout`, `executeConsumerRefund`, `checkLlmTokenCap`) with 10% BigInt fee split, idempotency per `paymentId`, retry/backoff, and fail-closed `manual_review` when `PAYOUT_HOT_WALLET_PRIVATE_KEY` is unset or per-tx/daily caps are exceeded.
+- Added deferred `exact` settlement (`deferExactSettlement`, `deferredExactSettle`, `abortDeferredExact`) in `lib/x402Server.ts` and wired Option 1 Gateway Escrow + Hybrid Refund + `maxTokens` cap into `app/api/marketplace/[providerId]/[endpoint]/route.ts`.
+- Added migration `supabase/migrations/0003_payouts_refunds_llm.sql` (awaiting owner approval to apply to live Supabase).
+- Documented fixed-price + `maxTokens` cap and deferred settlement in `/docs`.
+- Added mocked unit tests (`scripts/test_phase_c.mjs`, 6/6 passed) and prepared `scripts/test_real_settlement.mjs` (not executed).
+
 ### Audit Gap Fixes — Phase B (Marketplace Database: JSON -> Supabase Postgres)
 - Added idempotent migration `supabase/migrations/0002_marketplace_columns.sql` extending `listings` and `payouts` while preserving `payments(payment_id)` and `payments(nonce)` unique indexes; applied to live Supabase.
 - Migrated `lib/marketplaceDb.ts` to Supabase Postgres (`providers`, `listings`, `provider_secrets`, `payouts`) as single source of truth when `DATABASE_URL` is configured (no JSON file created/required; JSON dual-write kept only for `payments` per 1-week B4.5 rule).

@@ -250,8 +250,14 @@ X-402-Atomic-Amount: 1000
               <p className="text-slate-400">No. Once you fund your Circle Gateway Unified Balance, EIP-712 authorizations are signed off-chain with zero gas.</p>
             </div>
             <div>
+              <h3 className="font-bold text-white">How do LLM listings handle variable token costs?</h3>
+              <p className="text-slate-400">
+                x402 V2 signs a fixed USDC amount upfront per request. For LLM marketplace listings, providers should set a server-side <code className="text-cyan-400 font-mono">maxTokens</code> cap or price per call high enough to cover worst-case token output. Requests exceeding <code className="text-cyan-400 font-mono">maxTokens</code> are rejected with HTTP 400 before settlement.
+              </p>
+            </div>
+            <div>
               <h3 className="font-bold text-white">What happens if an upstream API is down?</h3>
-              <p className="text-slate-400">The gateway returns an honest HTTP 502 or 503 error and never fabricates mock data.</p>
+              <p className="text-slate-400">The gateway returns an honest HTTP 502 or 503 error and never fabricates mock data. For Circle Gateway <code className="text-cyan-400 font-mono">exact</code> marketplace calls, settlement is deferred until upstream returns 2xx (so you are not charged on 502/503).</p>
             </div>
             <div>
               <h3 className="font-bold text-white">Which LLM models power /api/research-summary ($0.005) and what is the cost?</h3>

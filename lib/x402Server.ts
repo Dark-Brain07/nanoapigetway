@@ -52,6 +52,13 @@ export interface X402VerificationSuccess {
   network: string;
   scheme?: 'exact' | 'direct-arc';
   record: PaymentRecord;
+  deferredExactSettle?: () => Promise<{
+    settled: boolean;
+    settlementId?: string;
+    transactionHash?: string | null;
+    error?: string;
+  }>;
+  abortDeferredExact?: (reason: string) => Promise<void>;
 }
 
 export interface X402VerificationFailure {
@@ -151,6 +158,7 @@ async function verifyOnChainArcPayment(
 export interface X402DynamicOverride {
   pricing?: EndpointPricing;
   payTo?: string;
+  deferExactSettlement?: boolean;
 }
 
 export function create402Response(
@@ -663,60 +671,111 @@ export async function protectWithX402(
       paymentRequirements,
     };
 
-    const circleRes = await fetch(`${CIRCLE_GATEWAY_API_URL}/v1/x402/settle`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(settlePayload),
-    });
-
-    const circleData = await circleRes.json().catch(() => null);
-
-    if (!circleRes.ok || !circleData || circleData.success === false) {
-      const errorMsg = circleData?.message || circleData?.errorReason || `Gateway settlement failed (${circleRes.status})`;
-      await updatePaymentRecord(record.id, {
-        status: 'failed',
-        error: errorMsg,
+    const executeExactSettle = async () => {
+      const circleRes = await fetch(`${CIRCLE_GATEWAY_API_URL}/v1/x402/settle`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(settlePayload),
       });
 
+      const circleData = await circleRes.json().catch(() => null);
+
+      if (!circleRes.ok || !circleData || circleData.success === false) {
+        const errorMsg = circleData?.message || circleData?.errorReason || `Gateway settlement failed (${circleRes.status})`;
+        await updatePaymentRecord(record.id, {
+          status: 'failed',
+          error: errorMsg,
+        });
+        return { settled: false as const, error: errorMsg, details: circleData };
+      }
+
+      const settlementId = circleData.transaction || `gw_settle_${Date.now()}`;
+      await updatePaymentRecord(record.id, {
+        status: 'settled',
+        settlementId,
+        transactionHash: circleData.transactionHash || null,
+      });
+
+      if (!endpoint.startsWith('/api/marketplace/')) {
+        pgRecordCall({
+          paymentId: record.paymentId,
+          endpoint,
+          status: 'settled',
+          latencyMs: 0,
+        }).catch(() => {});
+      }
+
+      return {
+        settled: true as const,
+        settlementId,
+        transactionHash: circleData.transactionHash || null,
+      };
+    };
+
+    if (override?.deferExactSettlement) {
+      // Hybrid Refund Option A: verify signature & balance with Circle Gateway first without settling.
+      const verifyRes = await fetch(`${CIRCLE_GATEWAY_API_URL}/v1/x402/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settlePayload),
+      });
+      const verifyData = await verifyRes.json().catch(() => null);
+      if (!verifyRes.ok || !verifyData || verifyData.isValid === false) {
+        const errorMsg = verifyData?.invalidReason || verifyData?.message || `Gateway verify failed (${verifyRes.status})`;
+        await updatePaymentRecord(record.id, { status: 'failed', error: errorMsg });
+        return {
+          success: false,
+          response: NextResponse.json(
+            { error: errorMsg, code: 'GATEWAY_VERIFICATION_FAILED', details: verifyData },
+            { status: 402 }
+          ),
+        };
+      }
+
+      return {
+        success: true,
+        payer: authorization.from,
+        amount: authorization.value,
+        settlementId: `deferred_${record.paymentId}`,
+        network: targetNetwork,
+        scheme: 'exact',
+        record,
+        deferredExactSettle: executeExactSettle,
+        abortDeferredExact: async (reason: string) => {
+          await updatePaymentRecord(record.id, {
+            status: 'failed',
+            error: reason,
+          });
+        },
+      };
+    }
+
+    const settleOutcome = await executeExactSettle();
+    if (!settleOutcome.settled) {
       return {
         success: false,
         response: NextResponse.json(
           {
-            error: errorMsg,
+            error: settleOutcome.error,
             code: 'GATEWAY_SETTLEMENT_FAILED',
-            details: circleData,
+            details: settleOutcome.details,
           },
           { status: 402 }
         ),
       };
     }
 
-    // Settlement succeeded
-    const settlementId = circleData.transaction || `gw_settle_${Date.now()}`;
-    const updatedRecord = await updatePaymentRecord(record.id, {
-      status: 'settled',
-      settlementId,
-      transactionHash: circleData.transactionHash || null,
-    });
-
-    if (!endpoint.startsWith('/api/marketplace/')) {
-      pgRecordCall({
-        paymentId: record.paymentId,
-        endpoint,
-        status: 'settled',
-        latencyMs: 0,
-      }).catch(() => {});
-    }
-
     return {
       success: true,
       payer: authorization.from,
       amount: authorization.value,
-      settlementId,
+      settlementId: settleOutcome.settlementId,
+      transactionHash: settleOutcome.transactionHash,
       network: targetNetwork,
-      record: updatedRecord || record,
+      scheme: 'exact',
+      record,
     };
   } catch (networkErr: any) {
     console.error('[x402] Error communicating with Circle Gateway:', networkErr);

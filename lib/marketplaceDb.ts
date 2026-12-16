@@ -26,6 +26,7 @@ export interface MarketplaceListing {
   atomicAmount: string;
   rateLimitPerMin: number;
   timeoutMs: number;
+  maxTokens?: number | null;
   encryptedSecret?: string | null;
   secretHeaderName?: string | null;
   secretLast4?: string | null;
@@ -63,6 +64,7 @@ export interface PublicMarketplaceListing {
   platformFeePercent: number;
   rateLimitPerMin: number;
   timeoutMs: number;
+  maxTokens: number | null;
   hasSecret: boolean;
   secretLast4: string | null;
   status: ListingStatus;
@@ -187,6 +189,7 @@ function mapPgRowToListing(row: any): MarketplaceListing {
     atomicAmount: String(row.price_atomic),
     rateLimitPerMin: Number(row.rate_limit_per_min || 60),
     timeoutMs: Number(row.timeout_ms || 8000),
+    maxTokens: row.max_tokens !== null && row.max_tokens !== undefined ? Number(row.max_tokens) : null,
     encryptedSecret: encryptedEnvelope,
     secretHeaderName: row.secret_header_name ? String(row.secret_header_name) : 'Authorization',
     secretLast4: row.key_hint ? String(row.key_hint) : null,
@@ -232,6 +235,7 @@ export function toPublicListing(l: MarketplaceListing): PublicMarketplaceListing
     platformFeePercent: MARKETPLACE_PLATFORM_FEE_PERCENT,
     rateLimitPerMin: l.rateLimitPerMin,
     timeoutMs: l.timeoutMs,
+    maxTokens: l.maxTokens ?? null,
     hasSecret: Boolean(l.encryptedSecret || l.secretLast4),
     secretLast4: l.secretLast4 || null,
     status: l.status,

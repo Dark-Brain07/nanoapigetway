@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { decryptListingSecretForCall, findListingByProxy, recordMarketplaceCall } from '@/lib/marketplaceDb';
-import { protectWithX402 } from '@/lib/x402Server';
+import { getSellerAddress, protectWithX402 } from '@/lib/x402Server';
 import { redactSecretsFromString } from '@/lib/secretCrypto';
 import { MARKETPLACE_PLATFORM_FEE_PERCENT } from '@/lib/marketplaceConfig';
 import { checkRateLimit } from '@/lib/rateLimit';
+import {
+  checkLlmTokenCap,
+  computeFeeSplitAtomic,
+  executeConsumerRefund,
+  executeProviderPayout,
+} from '@/lib/payoutService';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -35,17 +41,39 @@ async function handleProxy(
   }
 
   const proxyPath = `/api/marketplace/${providerId}/${endpoint}`;
+  // Option 1 (Gateway Escrow): consumer pays gateway escrow address; gateway retains 10% fee and pays provider 90% net.
+  // Hybrid Refund: for 'exact', verify first and defer settlement until upstream returns 2xx.
   const authResult = await protectWithX402(req, proxyPath, {
     pricing: {
       priceUsd: `$${listing.priceUsdc}`,
       atomicAmount: listing.atomicAmount,
       description: listing.description,
     },
-    payTo: listing.providerWallet,
+    payTo: getSellerAddress(),
+    deferExactSettlement: true,
   });
 
   if (!authResult.success) {
     return authResult.response;
+  }
+
+  let bodyText: string | undefined;
+  if (req.method === 'POST') {
+    bodyText = await req.text();
+    const tokenCapCheck = checkLlmTokenCap(listing.maxTokens, bodyText);
+    if (!tokenCapCheck.allowed) {
+      if (authResult.abortDeferredExact) {
+        await authResult.abortDeferredExact(`TOKEN_CAP_EXCEEDED: requested ${tokenCapCheck.requested} > cap ${tokenCapCheck.cap}`);
+      }
+      return NextResponse.json(
+        {
+          error: `Requested max_tokens (${tokenCapCheck.requested}) exceeds listing cap (${tokenCapCheck.cap}).`,
+          code: 'TOKEN_CAP_EXCEEDED',
+          refundStatus: authResult.deferredExactSettle ? 'not_charged' : 'not_applicable',
+        },
+        { status: 400 }
+      );
+    }
   }
 
   let decryptedSecret = '';
@@ -65,8 +93,14 @@ async function handleProxy(
             : decryptedSecret;
       }
     } catch {
+      if (authResult.abortDeferredExact) {
+        await authResult.abortDeferredExact('PROVIDER_SECRET_UNAVAILABLE');
+      }
       return NextResponse.json(
-        { error: 'Provider secret decryption unavailable on server.' },
+        {
+          error: 'Provider secret decryption unavailable on server.',
+          refundStatus: authResult.deferredExactSettle ? 'not_charged' : 'manual_review',
+        },
         { status: 503 }
       );
     }
@@ -80,9 +114,7 @@ async function handleProxy(
 
   const start = Date.now();
   try {
-    let bodyText: string | undefined;
     if (req.method === 'POST') {
-      bodyText = await req.text();
       headers['Content-Type'] = req.headers.get('content-type') || 'application/json';
     }
 
@@ -108,11 +140,54 @@ async function handleProxy(
         success: false,
         latencyMs,
       });
+
+      let refundStatus: string = 'not_charged';
+      let refundTxHash: string | null = null;
+      if (authResult.abortDeferredExact) {
+        await authResult.abortDeferredExact(`UPSTREAM_HTTP_${upstreamRes.status}`);
+      } else {
+        const refund = await executeConsumerRefund({
+          paymentId: authResult.record.paymentId,
+          payerWallet: authResult.payer,
+          amountAtomic: authResult.amount,
+          reason: `Upstream provider returned HTTP ${upstreamRes.status}`,
+        });
+        refundStatus = refund.status;
+        refundTxHash = refund.transactionHash;
+      }
+
       return NextResponse.json(
-        { error: `Upstream provider returned HTTP ${upstreamRes.status}` },
+        {
+          error: `Upstream provider returned HTTP ${upstreamRes.status}`,
+          refundStatus,
+          refundTransactionHash: refundTxHash,
+        },
         { status: 502 }
       );
     }
+
+    // Upstream succeeded (2xx) -> settle deferred exact payment if applicable
+    let finalSettlementId = authResult.settlementId;
+    let finalTxHash = authResult.transactionHash || null;
+    if (authResult.deferredExactSettle) {
+      const settled = await authResult.deferredExactSettle();
+      if (!settled.settled) {
+        return NextResponse.json(
+          { error: settled.error || 'Gateway settlement failed after upstream response.', code: 'GATEWAY_SETTLEMENT_FAILED' },
+          { status: 402 }
+        );
+      }
+      finalSettlementId = settled.settlementId || finalSettlementId;
+      finalTxHash = settled.transactionHash || null;
+    }
+
+    // Compute 10% platform fee split and execute idempotent net payout (fails closed to manual_review if hot key unset)
+    const split = computeFeeSplitAtomic(authResult.amount);
+    const payout = await executeProviderPayout({
+      paymentId: authResult.record.paymentId,
+      providerWallet: listing.providerWallet,
+      settledAtomic: authResult.amount,
+    });
 
     await recordMarketplaceCall({
       listingId: listing.id,
@@ -121,8 +196,8 @@ async function handleProxy(
       success: true,
       latencyMs,
       consumerWallet: authResult.payer,
-      settlementId: authResult.settlementId,
-      transactionHash: authResult.transactionHash,
+      settlementId: finalSettlementId,
+      transactionHash: finalTxHash,
     });
 
     let parsedBody: unknown;
@@ -139,10 +214,13 @@ async function handleProxy(
           listingId: listing.id,
           providerWallet: listing.providerWallet,
           platformFeePercent: MARKETPLACE_PLATFORM_FEE_PERCENT,
+          platformFeeAtomic: split.feeAtomic,
+          providerNetAtomic: split.netAtomic,
+          payoutStatus: payout.status,
           latencyMs,
         },
         _payment: {
-          settlementId: authResult.settlementId,
+          settlementId: finalSettlementId,
           payer: authResult.payer,
           amount: authResult.amount,
           network: authResult.network,
@@ -151,7 +229,7 @@ async function handleProxy(
       },
       {
         headers: {
-          'X-Payment-Settlement': authResult.settlementId,
+          'X-Payment-Settlement': finalSettlementId,
           'X-Payment-Payer': authResult.payer,
           'Cache-Control': 'no-store',
         },
@@ -171,7 +249,29 @@ async function handleProxy(
       ? redactSecretsFromString(err?.message || 'Upstream request failed', [decryptedSecret])
       : err?.message || 'Upstream request failed';
 
-    return NextResponse.json({ error: safeErr }, { status: 502 });
+    let refundStatus: string = 'not_charged';
+    let refundTxHash: string | null = null;
+    if (authResult.abortDeferredExact) {
+      await authResult.abortDeferredExact(`UPSTREAM_EXCEPTION: ${safeErr}`);
+    } else {
+      const refund = await executeConsumerRefund({
+        paymentId: authResult.record.paymentId,
+        payerWallet: authResult.payer,
+        amountAtomic: authResult.amount,
+        reason: safeErr,
+      });
+      refundStatus = refund.status;
+      refundTxHash = refund.transactionHash;
+    }
+
+    return NextResponse.json(
+      {
+        error: safeErr,
+        refundStatus,
+        refundTransactionHash: refundTxHash,
+      },
+      { status: 502 }
+    );
   }
 }
 
