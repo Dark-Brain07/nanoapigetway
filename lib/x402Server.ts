@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { pgRecordCall } from './postgres';
 import {
   ARC_CAIP2_NETWORK,
   ARC_USDC_CONTRACT,
@@ -447,6 +448,15 @@ export async function protectWithX402(
       payer: verifiedPayer,
     });
 
+    if (!endpoint.startsWith('/api/marketplace/')) {
+      pgRecordCall({
+        paymentId: record.paymentId,
+        endpoint,
+        status: 'settled',
+        latencyMs: 0,
+      }).catch(() => {});
+    }
+
     return {
       success: true,
       payer: verifiedPayer,
@@ -690,6 +700,15 @@ export async function protectWithX402(
       settlementId,
       transactionHash: circleData.transactionHash || null,
     });
+
+    if (!endpoint.startsWith('/api/marketplace/')) {
+      pgRecordCall({
+        paymentId: record.paymentId,
+        endpoint,
+        status: 'settled',
+        latencyMs: 0,
+      }).catch(() => {});
+    }
 
     return {
       success: true,

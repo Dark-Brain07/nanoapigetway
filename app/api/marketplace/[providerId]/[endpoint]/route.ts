@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { findListingByProxy, recordMarketplaceCall } from '@/lib/marketplaceDb';
+import { decryptListingSecretForCall, findListingByProxy, recordMarketplaceCall } from '@/lib/marketplaceDb';
 import { protectWithX402 } from '@/lib/x402Server';
-import { decryptSecretString as decryptSecret, redactSecretsFromString } from '@/lib/secretCrypto';
+import { redactSecretsFromString } from '@/lib/secretCrypto';
 import { MARKETPLACE_PLATFORM_FEE_PERCENT } from '@/lib/marketplaceConfig';
 import { checkRateLimit } from '@/lib/rateLimit';
 
@@ -53,14 +53,17 @@ async function handleProxy(
     Accept: 'application/json',
   };
 
-  if (listing.encryptedSecret) {
+  if (listing.encryptedSecret || listing.secretLast4) {
     try {
-      decryptedSecret = decryptSecret(listing.encryptedSecret);
-      const hName = listing.secretHeaderName || 'Authorization';
-      headers[hName] =
-        hName.toLowerCase() === 'authorization' && !decryptedSecret.startsWith('Bearer ')
-          ? `Bearer ${decryptedSecret}`
-          : decryptedSecret;
+      const secretVal = await decryptListingSecretForCall(listing);
+      if (secretVal) {
+        decryptedSecret = secretVal;
+        const hName = listing.secretHeaderName || 'Authorization';
+        headers[hName] =
+          hName.toLowerCase() === 'authorization' && !decryptedSecret.startsWith('Bearer ')
+            ? `Bearer ${decryptedSecret}`
+            : decryptedSecret;
+      }
     } catch {
       return NextResponse.json(
         { error: 'Provider secret decryption unavailable on server.' },
@@ -100,6 +103,8 @@ async function handleProxy(
     if (!upstreamRes.ok) {
       await recordMarketplaceCall({
         listingId: listing.id,
+        endpoint: proxyPath,
+        paymentId: authResult.record.paymentId,
         success: false,
         latencyMs,
       });
@@ -111,6 +116,8 @@ async function handleProxy(
 
     await recordMarketplaceCall({
       listingId: listing.id,
+      endpoint: proxyPath,
+      paymentId: authResult.record.paymentId,
       success: true,
       latencyMs,
       consumerWallet: authResult.payer,
@@ -154,6 +161,8 @@ async function handleProxy(
     const latencyMs = Date.now() - start;
     await recordMarketplaceCall({
       listingId: listing.id,
+      endpoint: proxyPath,
+      paymentId: authResult.record.paymentId,
       success: false,
       latencyMs,
     });

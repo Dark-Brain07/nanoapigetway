@@ -9,6 +9,7 @@ import {
 import {
   DEFAULT_LISTING_TIMEOUT_MS,
   MARKETPLACE_CATEGORIES,
+  MARKETPLACE_REQUIRE_APPROVAL,
   MAX_LISTING_PRICE_USDC,
   MAX_LISTING_TIMEOUT_MS,
   MIN_LISTING_PRICE_USDC,
@@ -127,6 +128,7 @@ export async function POST(req: NextRequest) {
     }
 
     let validationStatus = 0;
+    const probeStart = Date.now();
     try {
       const probeRes = await fetch(checkUrl, {
         method: method === 'POST' && !healthCheckUrl ? 'POST' : 'GET',
@@ -148,6 +150,7 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+    const lastHealthLatencyMs = Date.now() - probeStart;
 
     const providerId = providerWallet.toLowerCase().slice(2, 12);
     const validCategory: MarketplaceCategory = MARKETPLACE_CATEGORIES.includes(category)
@@ -178,9 +181,11 @@ export async function POST(req: NextRequest) {
       rateLimitPerMin: Math.min(Math.max(Number(rateLimitPerMin) || 60, 1), 600),
       timeoutMs: boundedTimeout,
       encryptedSecret,
+      rawSecret: upstreamSecret && String(upstreamSecret).trim() ? String(upstreamSecret).trim() : null,
       secretHeaderName: encryptedSecret ? String(secretHeaderName || 'Authorization').trim() : null,
       secretLast4,
-      status: 'live',
+      lastHealthLatencyMs,
+      status: MARKETPLACE_REQUIRE_APPROVAL ? 'pending_test' : 'live',
     });
 
     return NextResponse.json({
@@ -223,33 +228,37 @@ export async function PATCH(req: NextRequest) {
     let ownershipError = false;
     let validationError: string | null = null;
 
-    const updated = await updateMarketplaceListing(id, (l) => {
-      if (l.providerWallet.toLowerCase() !== providerWallet.toLowerCase()) {
-        ownershipError = true;
-        return;
-      }
-      if (action === 'pause') l.status = 'paused';
-      if (action === 'resume') l.status = 'live';
-
-      if (priceUsdc !== undefined) {
-        const p = Number(priceUsdc);
-        if (isNaN(p) || p < MIN_LISTING_PRICE_USDC || p > MAX_LISTING_PRICE_USDC) {
-          validationError = `priceUsdc must be between $${MIN_LISTING_PRICE_USDC} and $${MAX_LISTING_PRICE_USDC}`;
+    const updated = await updateMarketplaceListing(
+      id,
+      (l) => {
+        if (l.providerWallet.toLowerCase() !== providerWallet.toLowerCase()) {
+          ownershipError = true;
           return;
         }
-        l.priceUsdc = p;
-        l.atomicAmount = usdcToAtomic(p);
-      }
+        if (action === 'pause') l.status = 'paused';
+        if (action === 'resume') l.status = MARKETPLACE_REQUIRE_APPROVAL ? 'pending_test' : 'live';
 
-      if (newSecret && String(newSecret).trim()) {
-        const rawSec = String(newSecret).trim();
-        l.encryptedSecret = encryptSecret(rawSec);
-        l.secretLast4 = maskSecretLast4(rawSec);
-        if (secretHeaderName) {
-          l.secretHeaderName = String(secretHeaderName).trim();
+        if (priceUsdc !== undefined) {
+          const p = Number(priceUsdc);
+          if (isNaN(p) || p < MIN_LISTING_PRICE_USDC || p > MAX_LISTING_PRICE_USDC) {
+            validationError = `priceUsdc must be between $${MIN_LISTING_PRICE_USDC} and $${MAX_LISTING_PRICE_USDC}`;
+            return;
+          }
+          l.priceUsdc = p;
+          l.atomicAmount = usdcToAtomic(p);
         }
-      }
-    });
+
+        if (newSecret && String(newSecret).trim()) {
+          const rawSec = String(newSecret).trim();
+          l.encryptedSecret = encryptSecret(rawSec);
+          l.secretLast4 = maskSecretLast4(rawSec);
+          if (secretHeaderName) {
+            l.secretHeaderName = String(secretHeaderName).trim();
+          }
+        }
+      },
+      newSecret && String(newSecret).trim() ? String(newSecret).trim() : null
+    );
 
     if (ownershipError) {
       return NextResponse.json({ error: 'Forbidden: wallet does not own this listing.' }, { status: 403 });

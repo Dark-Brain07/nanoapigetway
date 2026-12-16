@@ -4,6 +4,13 @@ All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch 
 
 ## [2.1.0] — 2026-12-16
 
+### Audit Gap Fixes — Phase B (Marketplace Database: JSON -> Supabase Postgres)
+- Added idempotent migration `supabase/migrations/0002_marketplace_columns.sql` extending `listings` and `payouts` while preserving `payments(payment_id)` and `payments(nonce)` unique indexes; applied to live Supabase.
+- Migrated `lib/marketplaceDb.ts` to Supabase Postgres (`providers`, `listings`, `provider_secrets`, `payouts`) as single source of truth when `DATABASE_URL` is configured (no JSON file created/required; JSON dual-write kept only for `payments` per 1-week B4.5 rule).
+- Wired `pgRecordCall()` in `lib/x402Server.ts` and `lib/marketplaceDb.ts` to log `calls` (`endpoint`, `listing_id`, `payment_id`, `status`, `latency_ms`) without headers, secrets, or bodies.
+- Added `MARKETPLACE_REQUIRE_APPROVAL=false` config flag in `lib/marketplaceConfig.ts` and `.env.example`.
+- Verified live Supabase CRUD + ciphertext-only `provider_secrets` + `toPublicListing()` + report/delete cleanup with `data/marketplace_db.json` absent (`scripts/test_marketplace_pg.mjs`).
+
 ### Audit Gap Fixes — Phase A (Unified Encryption)
 - Unified `lib/cryptoVault.ts` and `lib/secretCrypto.ts` onto `SECRET_ENCRYPTION_KEY` with strict 32-byte key validation (hex/base64, fail-closed) and `MARKETPLACE_ENCRYPTION_KEY` kept only as an optional fallback.
 - Enforced AES-256-GCM with random 12-byte IV and verified 16-byte auth tag; updated `/api/marketplace/listings` and `/api/marketplace/[providerId]/[endpoint]` to import directly from `lib/secretCrypto.ts`.
