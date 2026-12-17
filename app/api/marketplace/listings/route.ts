@@ -15,8 +15,8 @@ import {
   MIN_LISTING_PRICE_USDC,
   MarketplaceCategory,
   usdcToAtomic,
-  validateUpstreamUrl,
 } from '@/lib/marketplaceConfig';
+import { safeUpstreamFetch, validateAndResolveUpstreamUrl } from '@/lib/ssrf';
 import { encryptSecretString as encryptSecret, maskSecretLast4 } from '@/lib/secretCrypto';
 
 export const dynamic = 'force-dynamic';
@@ -97,13 +97,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const urlCheck = validateUpstreamUrl(upstreamUrl);
+    const urlCheck = await validateAndResolveUpstreamUrl(upstreamUrl);
     if (!urlCheck.valid) {
       return NextResponse.json({ error: urlCheck.error }, { status: 400 });
     }
 
     const checkUrl = healthCheckUrl?.trim() ? healthCheckUrl.trim() : upstreamUrl.trim();
-    const healthUrlCheck = validateUpstreamUrl(checkUrl);
+    const healthUrlCheck = await validateAndResolveUpstreamUrl(checkUrl);
     if (!healthUrlCheck.valid) {
       return NextResponse.json({ error: `Health check URL invalid: ${healthUrlCheck.error}` }, { status: 400 });
     }
@@ -131,12 +131,11 @@ export async function POST(req: NextRequest) {
     let validationStatus = 0;
     const probeStart = Date.now();
     try {
-      const probeRes = await fetch(checkUrl, {
+      const probeRes = await safeUpstreamFetch(checkUrl, {
         method: method === 'POST' && !healthCheckUrl ? 'POST' : 'GET',
         headers: testHeaders,
         body: method === 'POST' && !healthCheckUrl ? JSON.stringify({}) : undefined,
-        signal: AbortSignal.timeout(boundedTimeout),
-        cache: 'no-store',
+        timeoutMs: boundedTimeout,
       });
       validationStatus = probeRes.status;
       if (!probeRes.ok) {
@@ -147,7 +146,7 @@ export async function POST(req: NextRequest) {
       }
     } catch (err: any) {
       return NextResponse.json(
-        { error: `Upstream validation failed: ${err?.message || 'Timeout or unreachable'}` },
+        { error: `Upstream validation failed: ${err?.message || 'Timeout, SSRF policy, or unreachable'}` },
         { status: 400 }
       );
     }

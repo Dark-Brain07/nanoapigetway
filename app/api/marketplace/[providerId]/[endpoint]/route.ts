@@ -4,6 +4,7 @@ import { getSellerAddress, protectWithX402 } from '@/lib/x402Server';
 import { redactSecretsFromString } from '@/lib/secretCrypto';
 import { MARKETPLACE_PLATFORM_FEE_PERCENT } from '@/lib/marketplaceConfig';
 import { checkRateLimitPersisted } from '@/lib/rateLimit';
+import { safeUpstreamFetch } from '@/lib/ssrf';
 import {
   checkLlmTokenCap,
   computeFeeSplitAtomic,
@@ -118,16 +119,15 @@ async function handleProxy(
       headers['Content-Type'] = req.headers.get('content-type') || 'application/json';
     }
 
-    const upstreamRes = await fetch(targetUrl.toString(), {
+    const upstreamRes = await safeUpstreamFetch(targetUrl.toString(), {
       method: req.method,
       headers,
       body: bodyText,
-      signal: AbortSignal.timeout(listing.timeoutMs),
-      cache: 'no-store',
+      timeoutMs: listing.timeoutMs,
     });
 
     const latencyMs = Date.now() - start;
-    const rawText = await upstreamRes.text();
+    const rawText = upstreamRes.text;
     const safeText = decryptedSecret
       ? redactSecretsFromString(rawText, [decryptedSecret])
       : rawText;

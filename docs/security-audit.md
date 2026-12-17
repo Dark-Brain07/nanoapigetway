@@ -28,12 +28,14 @@
 - **Circle Gateway (`exact`):** `authorization.nonce` is checked via `isPaymentReplayed(nonce)` before calling `/v1/x402/settle` and persisted under a write mutex (`withWriteLock`) in `data/gateway_db.json`.
 
 ## 4. Input Validation & SSRF Protection
-- **Upstream URL Allowlisting (`lib/marketplaceConfig.ts`):** `validateUpstreamUrl()` restricts provider `upstreamUrl` and `healthCheckUrl` to `http://` or `https://` and blocks `localhost`, `127.0.0.1`, `0.0.0.0`, `::1`, `.local`, `.internal`, `metadata.google.internal`, and private IPv4 ranges (`10.x`, `169.254.x`, `172.16-31.x`, `192.168.x`).
-- **Query/Body Validation:** New endpoints (`/api/dex-pair`, `/api/gas`, `/api/fx`, `/api/wallet`, `/api/time`, `/api/country`) validate chain slugs, 0x addresses, ISO currency/country codes, and IANA timezones before making outbound requests.
+- **DNS-Rebinding & Redirect SSRF Protection (`lib/ssrf.ts`):**
+  - `validateAndResolveUpstreamUrl()` restricts `upstreamUrl` and `healthCheckUrl` to `http://` or `https://`, blocks `localhost`, `127.0.0.1`, `0.0.0.0`, `::1`, `.local`, `.internal`, `metadata.google.internal`, and `169.254.169.254`, AND resolves DNS (`dns.lookup(..., { all: true })`) to block all private/reserved IPv4 (`10.x`, `127.x`, `169.254.x`, `172.16-31.x`, `192.168.x`, `100.64/10` CGNAT) and IPv6 (`::1`, `fc00::/7`, `fe80::/10`, `::ffff:10.x/127.x` IPv4-mapped) addresses.
+  - `safeUpstreamFetch()` enforces `redirect: 'manual'`, re-validates DNS on every redirect hop (max `3` redirects), and caps upstream response size at `2 MB` (`MAX_UPSTREAM_RESPONSE_BYTES`).
+- **Paid Endpoint Input Validation:** All paid endpoints validate addresses, chains, symbols, IANA timezones, ISO codes, or CoinGecko `ids` (`^[a-z0-9,-]{1,120}$` added in `/api/crypto` and `/api/crypto-price`), returning HTTP `400` on invalid inputs.
 
-## 5. Rate Limiting & Abuse (`lib/rateLimit.ts`, `middleware.ts`)
-- **Fixed (High):** Added sliding-window per-IP rate limiting (`120 req/min` per IP) in `middleware.ts` returning HTTP 429 with `Retry-After`.
-- **Fixed (High):** Enforced per-listing `rateLimitPerMin` in `app/api/marketplace/[providerId]/[endpoint]/route.ts`.
+## 5. Rate Limiting & Abuse (`lib/rateLimit.ts`, `lib/quotaTracker.ts`, `middleware.ts`)
+- **Edge IP Guard:** `middleware.ts` enforces `120 req/min` per IP returning HTTP `429` with `Retry-After`.
+- **Persisted Rate Limits & Quotas (Phase D):** Marketplace proxy rate limits (`rate_limits` table) and GoPlus/Helius daily UTC quotas (`provider_quotas` table) are persisted in Supabase Postgres so limits survive serverless cold starts.
 
 ## 6. Provider Abuse Controls
 - Providers must check ownership/resale rights (`ownsRightToResell === true`) before listing.
@@ -47,11 +49,14 @@
 
 ## 8. Dependency & Environment Audit
 - `.env.example` contains only placeholder/public defaults—no live secrets.
-- `npm audit --omit=dev` reports transitive high advisories inside `@circle-fin/adapter-viem-v2` and `@circle-fin/unified-balance-kit` (`@ethersproject/abi`, `@solana/web3.js`, `zod` with `fixAvailable: false` upstream). **Medium — Target: 2026-12-30:** Monitor `@circle-fin/*` SDK releases and upgrade when patched versions ship.
+- `npm audit --omit=dev` (2026-12-17) reports **60** production transitive vulnerabilities (`1` critical, `35` high, `17` moderate, `7` low; `73` total including devDeps), predominantly inside `@circle-fin/adapter-viem-v2`, `@circle-fin/unified-balance-kit`, `@circle-fin/x402-batching`, and `@wagmi/connectors` / WalletConnect transitive trees (`@ethersproject/abi`, `@solana/web3.js`, `axios`, `elliptic`, `zod`) where upstream non-breaking patches are not yet available.
+  - **Exploitability & Mitigation:** Server-side payment verification uses `viem` + direct Circle Gateway REST `fetch`, not untrusted Solana/WalletConnect deserialization; strict input validation and SSRF guards protect server routes. **Open Medium Tracked:** Upgrade `@circle-fin/*` and wallet SDKs once upstream patched major/minor releases ship.
 
 ---
 
 ## Summary
-- **Critical Issues Open:** `0`
-- **High Issues Open:** `0` (all identified High issues fixed in Phases 1 & 7)
-- **Medium Issues Tracked:** `2` (retention/deletion endpoint & upstream `@circle-fin/*` transitive deps)
+- **Critical Issues Open (Code):** `0`
+- **High Issues Open (Code):** `0` (SSRF DNS-rebinding/redirects, persisted rate limits, unified AES-256-GCM encryption, and input validation all fixed & verified)
+- **Medium Issues Open (Tracked):** `2`
+  1. **Data retention / user-requested deletion endpoint:** Deferred to post-launch (`NOT DONE` — documented in `/docs`).
+  2. **Transitive SDK advisories (`60` prod / `73` total in `npm audit`):** Upstream `@circle-fin/*` & wallet SDK dependencies; monitored until non-breaking upstream patches release.

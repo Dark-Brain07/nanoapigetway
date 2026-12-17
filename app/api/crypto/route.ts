@@ -12,7 +12,13 @@ export async function GET(req: NextRequest) {
   }
 
   const { searchParams } = new URL(req.url);
-  const ids = searchParams.get('ids') || 'bitcoin,ethereum,usd-coin';
+  const ids = (searchParams.get('ids') || 'bitcoin,ethereum,usd-coin').trim().toLowerCase();
+  if (!/^[a-z0-9,-]{1,120}$/.test(ids)) {
+    return NextResponse.json(
+      { error: 'Invalid ids parameter. Expected comma-separated CoinGecko IDs (e.g. bitcoin,ethereum).' },
+      { status: 400 }
+    );
+  }
 
   try {
     const res = await fetch(

@@ -4,6 +4,12 @@ All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch 
 
 ## [2.1.0] — 2026-12-16
 
+### Audit Gap Fixes — Phase E (SSRF & Security Hardening)
+- Added `lib/ssrf.ts` (`validateAndResolveUpstreamUrl`, `safeUpstreamFetch`) with DNS-rebinding protection (blocking private/reserved IPv4, IPv6, and `::ffff:` mapped IPs), `redirect: 'manual'` hop-by-hop re-validation (max 3 hops), and a `2 MB` response size cap; wired into `/api/marketplace/listings` and `/api/marketplace/[providerId]/[endpoint]`.
+- Added strict `ids` query validation to `/api/crypto` and `/api/crypto-price`.
+- Verified all SSRF vectors (localhost, `127.0.0.1`, `169.254.169.254`, DNS rebinding, redirect hop, oversized body) via `scripts/test_phase_e.mjs` (5/5 passed).
+- Updated `docs/security-audit.md` with exact `npm audit --omit=dev` counts (`60` prod / `73` total transitive advisories) and Medium item tracking.
+
 ### Audit Gap Fixes — Phase D (Persisted Rate Limiting & Quota Tracking)
 - Added `supabase/migrations/0004_rate_limits_and_quotas.sql` (`public.rate_limits`, `public.provider_quotas` with UTC daily reset) and applied to live Supabase.
 - Added atomic Postgres-backed `checkRateLimitPersisted()` (`lib/rateLimit.ts`) and `canConsumeQuotaPersisted()`, `consumeQuotaPersisted()`, `getQuotaWarningsPersisted()` (`lib/quotaTracker.ts`).
