@@ -57,7 +57,21 @@ Pay-per-request AI & real-time crypto intelligence API gateway for autonomous ag
 
 ---
 
-## 4. Custom Domain Note & Domain-Day File List
+## 4. Admin Marketplace Approval Commands (`MARKETPLACE_REQUIRE_APPROVAL=true` by default)
+New marketplace listings start in `pending_approval` and are hidden from `/marketplace` and `/api/marketplace/*` until approved. Set `ADMIN_API_SECRET` in Vercel Environment Variables (server-only) and run:
+```bash
+# Approve a listing (re-runs SSRF-safe health check before going live)
+curl -X POST "https://nanoapigetway.vercel.app/api/admin/listings/<LISTING_ID>/approve" \
+  -H "Authorization: Bearer $ADMIN_API_SECRET"
+
+# Reject a listing
+curl -X POST "https://nanoapigetway.vercel.app/api/admin/listings/<LISTING_ID>/reject" \
+  -H "Authorization: Bearer $ADMIN_API_SECRET"
+```
+
+---
+
+## 5. Custom Domain Note & Domain-Day File List
 - **Is a custom domain required for Official MCP Registry?** **No.** With the `io.github.Dark-Brain07/nanoapi-gateway` namespace, `https://nanoapigetway.vercel.app/api/mcp` is valid under the MCP Registry schema. A custom domain is for branding and trust, not a technical blocker.
 - **Exact files/settings to update on Domain Day:**
   1. **Vercel Env Var:** Set `NEXT_PUBLIC_APP_URL=https://your-new-domain.com` (automatically updates `app/sitemap.ts`, `app/robots.ts`, `app/layout.tsx` canonical/OG URL, `app/docs/page.tsx` curl examples, and `lib/wagmiConfig.ts` metadata).

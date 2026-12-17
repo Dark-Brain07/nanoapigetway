@@ -5,7 +5,7 @@ import { MARKETPLACE_PLATFORM_FEE_PERCENT, MarketplaceCategory } from './marketp
 import { getPgPool, isPostgresConfigured, pgRecordCall } from './postgres';
 import { decryptProviderSecret, encryptProviderSecret } from './secretCrypto';
 
-export type ListingStatus = 'draft' | 'pending_test' | 'live' | 'paused' | 'flagged' | 'rejected';
+export type ListingStatus = 'draft' | 'pending_test' | 'pending_approval' | 'live' | 'paused' | 'flagged' | 'rejected';
 
 export interface MarketplaceListing {
   id: string;
@@ -338,6 +338,20 @@ export async function findListingByProxy(
 
   const db = ensureJsonDb();
   return db.listings.find((l) => l.providerId === providerId && l.pathSlug === pathSlug) || null;
+}
+
+export async function getMarketplaceListingById(id: string): Promise<MarketplaceListing | null> {
+  if (isPostgresConfigured()) {
+    const pool = getPgPool()!;
+    const { rows } = await pool.query(
+      `${PG_LISTING_SELECT} where l.id::text = $1 limit 1`,
+      [id]
+    );
+    return rows[0] ? mapPgRowToListing(rows[0]) : null;
+  }
+
+  const db = ensureJsonDb();
+  return db.listings.find((l) => l.id === id) || null;
 }
 
 export async function createMarketplaceListing(

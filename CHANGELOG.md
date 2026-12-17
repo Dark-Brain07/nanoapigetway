@@ -4,6 +4,12 @@ All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch 
 
 ## [2.1.0] — 2026-12-16
 
+### Finish-to-100% — Phase 2 (Marketplace Approval Mode ON + Admin Routes, 2026-12-17)
+- Switched `MARKETPLACE_REQUIRE_APPROVAL` default to `true` (`lib/marketplaceConfig.ts`, `.env.example`), with `0005_marketplace_pending_approval.sql` applied to live Supabase.
+- Added `lib/adminAuth.ts` (`crypto.timingSafeEqual` against `ADMIN_API_SECRET`, failing closed with HTTP `503` if unset) and `POST /api/admin/listings/[id]/approve` & `/reject` (approval re-runs SSRF-safe health check before going `live`).
+- Documented admin approval curl usage in `docs/launch-pack.md`.
+- Verified full listing lifecycle + payout `manual_review` queue + idempotent retry (`scripts/test_phase_2.mjs`, 5/5 passed with clean DB before/after counts).
+
 ### Finish-to-100% — Phase 1 (Apply Migration 0003 & Verify RLS, 2026-12-17)
 - Applied `supabase/migrations/0003_payouts_refunds_llm.sql` to live Supabase (`listings.max_tokens`, `calls` token/cost columns, `payouts` retry/status columns + `ux_payouts_payment_id`, `public.refunds`).
 - Verified Row Level Security (`rls_enabled: true`) on all 9 public tables (`calls`, `listings`, `payments`, `payouts`, `provider_quotas`, `provider_secrets`, `providers`, `rate_limits`, `refunds`) with `0` anon/public policies.

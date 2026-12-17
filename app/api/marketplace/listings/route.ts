@@ -186,7 +186,7 @@ export async function POST(req: NextRequest) {
       secretHeaderName: encryptedSecret ? String(secretHeaderName || 'Authorization').trim() : null,
       secretLast4,
       lastHealthLatencyMs,
-      status: MARKETPLACE_REQUIRE_APPROVAL ? 'pending_test' : 'live',
+      status: MARKETPLACE_REQUIRE_APPROVAL ? 'pending_approval' : 'live',
     });
 
     return NextResponse.json({
@@ -237,7 +237,7 @@ export async function PATCH(req: NextRequest) {
           return;
         }
         if (action === 'pause') l.status = 'paused';
-        if (action === 'resume') l.status = MARKETPLACE_REQUIRE_APPROVAL ? 'pending_test' : 'live';
+        if (action === 'resume') l.status = MARKETPLACE_REQUIRE_APPROVAL ? 'pending_approval' : 'live';
 
         if (priceUsdc !== undefined) {
           const p = Number(priceUsdc);
