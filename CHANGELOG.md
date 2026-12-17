@@ -4,6 +4,9 @@ All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch 
 
 ## [2.1.0] — 2026-12-16
 
+### Audit Gap Fixes — Phase H (Free Newcomer Calls — Design Only)
+- Skipped modifying the live `lib/x402Server.ts` payment flow; documented the `FREE_CALLS_ENABLED=false` + EIP-191 wallet-ownership + atomic Postgres credit design in `IMPLEMENTATION_PLAN.md` (`PARTIAL — awaiting owner decision`).
+
 ### Audit Gap Fixes — Phase G (Domain-Ready URLs)
 - Added `APP_PUBLIC_URL` in `lib/arcConfig.ts` backed by `NEXT_PUBLIC_APP_URL` (default `https://nanoapigetway.vercel.app`).
 - Replaced scattered hardcoded production URLs in `app/robots.ts`, `app/sitemap.ts`, `app/docs/page.tsx`, `app/layout.tsx`, and `lib/wagmiConfig.ts` with `APP_PUBLIC_URL`.
