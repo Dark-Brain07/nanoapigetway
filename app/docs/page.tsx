@@ -243,6 +243,18 @@ X-402-Atomic-Amount: 1000
           <h2 className="text-2xl font-bold text-white border-b border-slate-800 pb-2">7. FAQ</h2>
           <div className="space-y-3 text-sm">
             <div>
+              <h3 className="font-bold text-white">Are there free newcomer calls for testing?</h3>
+              <p className="text-slate-400">
+                Free newcomer calls are <strong className="text-white">disabled by default</strong> (<code className="text-cyan-400 font-mono">FREE_CALLS_ENABLED=false</code>). When enabled by the gateway operator, new wallets get up to 10 lifetime free calls (capped at 300/day globally) on 13 low-cost first-party endpoints only (weather, crypto, dex-pair, market, gas, fx, fear-greed, time, country, rug-check, funding, trending — never LLM, Helius, or marketplace listings; MCP tools remain paid-only). Flow: call <code className="text-cyan-400 font-mono">GET /api/free-calls/nonce?wallet=0x...</code>, sign the returned <code className="text-cyan-400 font-mono">message</code> with EIP-191 <code className="text-cyan-400 font-mono">personal_sign</code>, and send <code className="text-cyan-400 font-mono">X-Free-Call-Wallet</code>, <code className="text-cyan-400 font-mono">X-Free-Call-Nonce</code>, and <code className="text-cyan-400 font-mono">X-Free-Call-Signature</code>.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-bold text-white">How do marketplace approvals and payouts work?</h3>
+              <p className="text-slate-400">
+                By default (<code className="text-cyan-400 font-mono">MARKETPLACE_REQUIRE_APPROVAL=true</code>), new marketplace listings start in <code className="text-cyan-400 font-mono">pending_approval</code> until approved by the operator. Provider net earnings (90% after the 10% platform fee) are recorded in the ledger and queued as <code className="text-cyan-400 font-mono">pending</code> / <code className="text-cyan-400 font-mono">manual_review</code> until the operator configures a low-balance payout hot wallet.
+              </p>
+            </div>
+            <div>
               <h3 className="font-bold text-white">Do I need an API key or monthly subscription?</h3>
               <p className="text-slate-400">No. Every call is authenticated and settled per request via x402 V2 in USDC.</p>
             </div>

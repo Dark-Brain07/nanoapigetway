@@ -87,9 +87,9 @@ Agent uses wallet (with operator-defined spending allowance)
           </div>
 
           <div className="p-5 rounded-xl border border-slate-800 bg-slate-950/60 space-y-2">
-            <h2 className="text-lg font-bold text-white">5. Marketplace Provider Payouts</h2>
+            <h2 className="text-lg font-bold text-white">5. Marketplace Approval &amp; Provider Payouts</h2>
             <p>
-              When a consumer pays for a community listing on <Link href="/marketplace" className="text-cyan-400 underline">/marketplace</Link>, the gateway deducts the {MARKETPLACE_PLATFORM_FEE_PERCENT}% platform fee and settles the net {100 - MARKETPLACE_PLATFORM_FEE_PERCENT}% to the provider&apos;s connected Arc Mainnet wallet in USDC.
+              New community listings on <Link href="/marketplace" className="text-cyan-400 underline">/marketplace</Link> start in <code className="font-mono text-cyan-400">pending_approval</code> by default (<code className="font-mono text-cyan-400">MARKETPLACE_REQUIRE_APPROVAL=true</code>) until approved by the operator. When a consumer pays for a live listing, the gateway deducts the {MARKETPLACE_PLATFORM_FEE_PERCENT}% platform fee and records the net {100 - MARKETPLACE_PLATFORM_FEE_PERCENT}% payout in the ledger; payouts remain queued (<code className="font-mono text-cyan-400">pending</code> / <code className="font-mono text-cyan-400">manual_review</code>) until the operator configures a low-balance payout hot wallet.
             </p>
           </div>
         </section>

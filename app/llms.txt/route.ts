@@ -16,6 +16,7 @@ export async function GET(req: NextRequest) {
     `- Network: Arc Mainnet (Chain ID ${ARC_CHAIN_ID}, CAIP-2 ${ARC_CAIP2_NETWORK})`,
     `- Settlement: Circle Gateway Domain ${CIRCLE_GATEWAY_DOMAIN} (USDC, 6 decimals, contract ${ARC_USDC_CONTRACT})`,
     '- Auth: HTTP 402 (x402 V2) via `X-Payment` or `Payment-Signature` header (no API keys, no subscriptions)',
+    '- Free Newcomer Calls: Operator-gated (`FREE_CALLS_ENABLED=false` by default). When enabled, `GET /api/free-calls/nonce?wallet=0x...` + EIP-191 `personal_sign` (`X-Free-Call-Wallet`, `X-Free-Call-Nonce`, `X-Free-Call-Signature`) on 13 low-cost first-party endpoints; MCP tools stay paid-only.',
     '',
     '## Endpoints & Prices',
     ...ENDPOINT_REGISTRY.map(

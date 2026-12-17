@@ -37,6 +37,11 @@ export async function GET(req: NextRequest) {
     '3. Re-send the same request with `X-Payment: <base64-or-json-payload>` or `Payment-Signature`.',
     '4. Receive HTTP 200 JSON with `_payment` settlement receipt.',
     '',
+    '## Free Newcomer Calls (Operator-Gated)',
+    '- Disabled by default (`FREE_CALLS_ENABLED=false`, `GET /api/free-calls/nonce` returns HTTP 403 `FREE_CALLS_DISABLED`).',
+    '- When enabled by the operator: up to 10 lifetime free calls per wallet (300/day global UTC cap) on 13 low-cost first-party endpoints only (no LLM, Helius, or marketplace listings; MCP tools remain paid-only).',
+    '- Flow: `GET /api/free-calls/nonce?wallet=0x...` -> sign `message` with EIP-191 `personal_sign` -> pass `X-Free-Call-Wallet`, `X-Free-Call-Nonce`, `X-Free-Call-Signature` headers.',
+    '',
     '## Endpoints',
     ...ENDPOINT_REGISTRY.flatMap((ep) => [
       `### ${ep.method} ${ep.path} (${ep.priceUsd} USDC / ${ep.atomicAmount} atomic)`,

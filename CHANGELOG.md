@@ -4,6 +4,10 @@ All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch 
 
 ## [2.1.0] — 2026-12-16
 
+### Finish-to-100% — Phase 6 (Docs & Discovery Honesty Pass, 2026-12-17)
+- Updated `app/docs/page.tsx`, `app/docs/who-pays/page.tsx`, `app/llms.txt/route.ts`, `app/llms-full.txt/route.ts`, and `README.md` to accurately reflect: `FREE_CALLS_ENABLED=false` default + exact `GET /api/free-calls/nonce` & `X-Free-Call-*` header flow (13 eligible endpoints, MCP paid-only), `MARKETPLACE_REQUIRE_APPROVAL=true` default, queued `pending` / `manual_review` payouts until hot wallet is configured, `25` paid endpoints / `27` MCP tools, and WalletConnect QR graceful fallback.
+- Added the ordered 8-step **Final Owner Launch Checklist** and complete Vercel env var list to `docs/launch-pack.md`.
+
 ### Finish-to-100% — Phase 5 (Dependency & Security Residual Cleanup, 2026-12-17)
 - Patched `next` and `eslint-config-next` to `14.2.35` (verified `typecheck`, `lint`, `next build` exit `0`; broader `npm audit fix` reverted to avoid breaking `@coinbase/cdp-sdk` / `@solana/kit` inside `@wagmi/connectors`).
 - Updated `docs/security-audit.md` with exact `npm audit` counts (`60` prod / `82` total), reachability & mitigation per direct High/Critical package, tracked Medium items status, and clean repo/git-history secret sweep (`153` files, `0` real secrets).
