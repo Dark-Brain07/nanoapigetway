@@ -1,6 +1,6 @@
 import { createConfig, http } from 'wagmi';
 import { injected, metaMask, walletConnect } from 'wagmi/connectors';
-import { ARC_MAINNET } from './arcConfig';
+import { ARC_MAINNET, APP_PUBLIC_URL } from './arcConfig';
 import { base, mainnet, polygon, arbitrum, avalanche } from 'viem/chains';
 
 const walletConnectProjectId = (process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || '').trim();
@@ -21,8 +21,8 @@ const connectors = [
           metadata: {
             name: 'NanoAPI Gateway',
             description: 'Pay-per-request APIs for autonomous AI agents on Arc Mainnet',
-            url: process.env.NEXT_PUBLIC_APP_URL || 'https://nanoapigetway.vercel.app',
-            icons: ['https://nanoapigetway.vercel.app/nanoapigateway_logo.png'],
+            url: APP_PUBLIC_URL,
+            icons: [`${APP_PUBLIC_URL}/nanoapigateway_logo.png`],
           },
         }),
       ]

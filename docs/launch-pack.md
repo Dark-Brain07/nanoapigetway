@@ -44,10 +44,26 @@ Pay-per-request AI & real-time crypto intelligence API gateway for autonomous ag
 - [ ] Confirm `https://nanoapigetway.vercel.app/api/mcp` `tools/list` returns 25 tools on production.
 - [ ] *(Recommended before scaling traffic)* Complete Phase 5 Supabase Postgres migration (`DATABASE_URL` + `SECRET_ENCRYPTION_KEY`) so payments and replay checks survive serverless restarts.
 - [ ] *(Optional)* Add `HELIUS_API_KEY` to unblock `/api/wallet-pnl` and `/api/whale-watch`.
-- [ ] Submit manually to:
-  1. Official MCP Registry (`server.json`)
-  2. Smithery / Glama / PulseMCP
-  3. Circle / Arc Community Showcase
+- [ ] Submit manually in this exact order:
+  1. Official MCP Registry (`server.json` via `mcp-publisher publish`)
+  2. Glama
+  3. mcp.so
+  4. Smithery
+  5. PulseMCP
+  6. x402-list (`x402-list.com`)
+  7. Coinbase CDP Bazaar
+  8. Google Search Console (`sitemap.xml`)
+  9. Circle / Arc Community Showcase
+
+---
+
+## 4. Custom Domain Note & Domain-Day File List
+- **Is a custom domain required for Official MCP Registry?** **No.** With the `io.github.Dark-Brain07/nanoapi-gateway` namespace, `https://nanoapigetway.vercel.app/api/mcp` is valid under the MCP Registry schema. A custom domain is for branding and trust, not a technical blocker.
+- **Exact files/settings to update on Domain Day:**
+  1. **Vercel Env Var:** Set `NEXT_PUBLIC_APP_URL=https://your-new-domain.com` (automatically updates `app/sitemap.ts`, `app/robots.ts`, `app/layout.tsx` canonical/OG URL, `app/docs/page.tsx` curl examples, and `lib/wagmiConfig.ts` metadata).
+  2. `server.json` — update `websiteUrl` and `remotes[0].url`.
+  3. `mcp.json` — update `baseUrl`, `mcpEndpoint`, `documentation`, and `openApi`.
+  4. `docs/launch-pack.md` — replace `https://nanoapigetway.vercel.app` with your new domain.
 
 ---
 

@@ -1,7 +1,8 @@
 import { MetadataRoute } from 'next';
+import { APP_PUBLIC_URL } from '@/lib/arcConfig';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://nanoapigetway.vercel.app';
+  const baseUrl = APP_PUBLIC_URL;
   const now = new Date();
   const routes = [
     '/',

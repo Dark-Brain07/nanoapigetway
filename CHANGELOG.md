@@ -4,6 +4,11 @@ All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch 
 
 ## [2.1.0] — 2026-12-16
 
+### Audit Gap Fixes — Phase G (Domain-Ready URLs)
+- Added `APP_PUBLIC_URL` in `lib/arcConfig.ts` backed by `NEXT_PUBLIC_APP_URL` (default `https://nanoapigetway.vercel.app`).
+- Replaced scattered hardcoded production URLs in `app/robots.ts`, `app/sitemap.ts`, `app/docs/page.tsx`, `app/layout.tsx`, and `lib/wagmiConfig.ts` with `APP_PUBLIC_URL`.
+- Added `NEXT_PUBLIC_APP_URL` to `.env.example` and documented the exact Domain-Day file list + registry submission order in `docs/launch-pack.md`.
+
 ### Audit Gap Fixes — Phase F (UI, WalletConnect/QR & Mobile Prep)
 - Added graceful WalletConnect/QR connector in `lib/wagmiConfig.ts` (`NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` placeholder in `.env.example`, zero real ID committed).
 - Updated `components/WalletConnector.tsx` to label WalletConnect as `QR Code / Mobile Wallet` and display a non-crashing setup notice when `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` is unset.

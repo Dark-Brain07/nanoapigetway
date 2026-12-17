@@ -3,6 +3,7 @@ import Footer from '@/components/Footer';
 import MobileMenu from '@/components/MobileMenu';
 import { ENDPOINT_REGISTRY } from '@/lib/endpoints';
 import {
+  APP_PUBLIC_URL,
   ARC_CAIP2_NETWORK,
   ARC_CHAIN_ID,
   ARC_EXPLORER_URL,
@@ -94,7 +95,7 @@ export default function DocsPage() {
             Step 1 — Request an endpoint without payment to receive the authoritative price and payment requirements:
           </p>
           <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-x-auto text-xs font-mono text-cyan-300">
-{`curl -i "https://nanoapigetway.vercel.app/api/weather?city=Dhaka"`}
+{`curl -i "${APP_PUBLIC_URL}/api/weather?city=Dhaka"`}
           </pre>
           <p className="text-sm text-slate-300">Example HTTP 402 response:</p>
           <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-x-auto text-xs font-mono text-slate-300">
@@ -130,7 +131,7 @@ X-402-Atomic-Amount: 1000
           </pre>
           <p className="text-sm text-slate-300">Step 2 — Resend with your signed base64/JSON <code className="text-cyan-400 font-mono">X-Payment</code> header:</p>
           <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-x-auto text-xs font-mono text-emerald-300">
-{`curl -s "https://nanoapigetway.vercel.app/api/weather?city=Dhaka" \\
+{`curl -s "${APP_PUBLIC_URL}/api/weather?city=Dhaka" \\
   -H "X-Payment: <BASE64_OR_JSON_X402_PAYLOAD>"`}
           </pre>
         </section>
