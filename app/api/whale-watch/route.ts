@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { protectWithX402 } from '@/lib/x402Server';
 import { getOrSetCache } from '@/lib/cache';
 import { buildPaidResponse } from '@/lib/apiHelpers';
-import { canConsumeQuota, consumeQuota } from '@/lib/quotaTracker';
+import { canConsumeQuotaPersisted, consumeQuotaPersisted } from '@/lib/quotaTracker';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -40,7 +40,7 @@ export async function GET(req: NextRequest) {
   }
 
   const creditCost = 110;
-  if (!canConsumeQuota('helius', creditCost)) {
+  if (!(await canConsumeQuotaPersisted('helius', creditCost))) {
     return NextResponse.json(
       { error: 'Daily Helius free-tier credit guardrail reached. Try again tomorrow.', code: 'QUOTA_EXHAUSTED' },
       { status: 503 }
@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const { data, cached } = await getOrSetCache(`whale-watch:solana:${token}`, 45, async () => {
-      consumeQuota('helius', creditCost);
+      await consumeQuotaPersisted('helius', creditCost);
 
       const [txRes, holdersRes, dexRes] = await Promise.all([
         fetch(

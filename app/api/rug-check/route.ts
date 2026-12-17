@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { protectWithX402 } from '@/lib/x402Server';
 import { getOrSetCache } from '@/lib/cache';
 import { buildPaidResponse } from '@/lib/apiHelpers';
-import { canConsumeQuota, consumeQuota } from '@/lib/quotaTracker';
+import { canConsumeQuotaPersisted, consumeQuotaPersisted } from '@/lib/quotaTracker';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  if (!canConsumeQuota('goplus', 10)) {
+  if (!(await canConsumeQuotaPersisted('goplus', 10))) {
     return NextResponse.json(
       { error: 'Daily GoPlus Security free-tier compute unit quota exhausted.', code: 'QUOTA_EXHAUSTED' },
       { status: 503 }
@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const { data, cached } = await getOrSetCache(`rug-check:${chainId}:${address.toLowerCase()}`, 45, async () => {
-      consumeQuota('goplus', 10);
+      await consumeQuotaPersisted('goplus', 10);
       const headers: Record<string, string> = { Accept: 'application/json' };
       const gpKey = process.env.GOPLUS_APP_KEY?.trim();
       if (gpKey) headers['X-API-KEY'] = gpKey;

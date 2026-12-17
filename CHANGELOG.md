@@ -4,6 +4,12 @@ All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch 
 
 ## [2.1.0] — 2026-12-16
 
+### Audit Gap Fixes — Phase D (Persisted Rate Limiting & Quota Tracking)
+- Added `supabase/migrations/0004_rate_limits_and_quotas.sql` (`public.rate_limits`, `public.provider_quotas` with UTC daily reset) and applied to live Supabase.
+- Added atomic Postgres-backed `checkRateLimitPersisted()` (`lib/rateLimit.ts`) and `canConsumeQuotaPersisted()`, `consumeQuotaPersisted()`, `getQuotaWarningsPersisted()` (`lib/quotaTracker.ts`).
+- Wired `/api/status`, `/api/rug-check`, `/api/token-intel`, `/api/wallet-pnl`, `/api/whale-watch`, and `/api/marketplace/[providerId]/[endpoint]` to persisted Postgres counters.
+- Verified simulated cold-start survival, rate-limit enforcement, and 80% quota warning in `scripts/test_phase_d.mjs` (2/2 passed).
+
 ### Audit Gap Fixes — Phase C (Fee Split, Payouts, Hybrid Refunds & LLM Token Caps)
 - Added `lib/payoutService.ts` (`computeFeeSplitAtomic`, `executeProviderPayout`, `executeConsumerRefund`, `checkLlmTokenCap`) with 10% BigInt fee split, idempotency per `paymentId`, retry/backoff, and fail-closed `manual_review` when `PAYOUT_HOT_WALLET_PRIVATE_KEY` is unset or per-tx/daily caps are exceeded.
 - Added deferred `exact` settlement (`deferExactSettlement`, `deferredExactSettle`, `abortDeferredExact`) in `lib/x402Server.ts` and wired Option 1 Gateway Escrow + Hybrid Refund + `maxTokens` cap into `app/api/marketplace/[providerId]/[endpoint]/route.ts`.

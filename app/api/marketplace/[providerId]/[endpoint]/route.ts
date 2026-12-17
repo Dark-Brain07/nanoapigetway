@@ -3,7 +3,7 @@ import { decryptListingSecretForCall, findListingByProxy, recordMarketplaceCall 
 import { getSellerAddress, protectWithX402 } from '@/lib/x402Server';
 import { redactSecretsFromString } from '@/lib/secretCrypto';
 import { MARKETPLACE_PLATFORM_FEE_PERCENT } from '@/lib/marketplaceConfig';
-import { checkRateLimit } from '@/lib/rateLimit';
+import { checkRateLimitPersisted } from '@/lib/rateLimit';
 import {
   checkLlmTokenCap,
   computeFeeSplitAtomic,
@@ -32,7 +32,7 @@ async function handleProxy(
     );
   }
 
-  const rl = checkRateLimit(`listing:${listing.id}`, listing.rateLimitPerMin, 60_000);
+  const rl = await checkRateLimitPersisted(`listing:${listing.id}`, listing.rateLimitPerMin, 60_000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: 'Provider listing rate limit exceeded. Please retry shortly.', code: 'RATE_LIMITED' },
