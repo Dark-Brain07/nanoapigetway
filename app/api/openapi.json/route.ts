@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { ENDPOINT_REGISTRY } from '@/lib/endpoints';
-import { ARC_CHAIN_ID, ARC_CAIP2_NETWORK, CIRCLE_GATEWAY_API_URL, CIRCLE_GATEWAY_DOMAIN } from '@/lib/arcConfig';
+import { APP_PUBLIC_URL, ARC_CHAIN_ID, ARC_CAIP2_NETWORK, CIRCLE_GATEWAY_API_URL, CIRCLE_GATEWAY_DOMAIN } from '@/lib/arcConfig';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: NextRequest) {
-  const origin = req.nextUrl.origin;
+export async function GET() {
+  const origin = APP_PUBLIC_URL;
 
   const paths: Record<string, Record<string, unknown>> = {};
 

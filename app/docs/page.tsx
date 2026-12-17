@@ -73,7 +73,34 @@ export default function DocsPage() {
             <a href="/llms.txt" target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">
               /llms.txt
             </a>
+            <a href="#mcp" className="px-3 py-2 rounded-lg bg-cyan-950/60 border border-cyan-700/60 text-cyan-300 hover:text-white">
+              /api/mcp (27 Tools)
+            </a>
           </div>
+        </section>
+
+        {/* MCP Server */}
+        <section id="mcp" className="space-y-4">
+          <h2 className="text-2xl font-bold text-white border-b border-slate-800 pb-2">MCP Server (Remote Streamable HTTP)</h2>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            Connect any MCP-compatible AI agent or IDE directly to{' '}
+            <code className="text-cyan-400 font-mono break-all">{APP_PUBLIC_URL}/api/mcp</code>.
+            The server exposes <strong className="text-white">27 tools</strong> (<strong className="text-emerald-400">2 free</strong>: <code className="text-cyan-300 font-mono">get_pricing</code>, <code className="text-cyan-300 font-mono">get_status</code> + <strong className="text-white">25 paid</strong>), requires <strong className="text-white">no API key</strong>, and settles each paid tool call per request via <strong className="text-white">x402</strong> in USDC.
+          </p>
+          <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-x-auto text-xs font-mono text-cyan-300">
+{JSON.stringify(
+  {
+    mcpServers: {
+      'nanoapi-gateway': {
+        type: 'streamable-http',
+        url: `${APP_PUBLIC_URL}/api/mcp`,
+      },
+    },
+  },
+  null,
+  2
+)}
+          </pre>
         </section>
 
         {/* Quickstart */}
