@@ -4,6 +4,11 @@ All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch 
 
 ## [2.1.0] — 2026-12-16
 
+### Finish-to-100% — Phase 1 (Apply Migration 0003 & Verify RLS, 2026-12-17)
+- Applied `supabase/migrations/0003_payouts_refunds_llm.sql` to live Supabase (`listings.max_tokens`, `calls` token/cost columns, `payouts` retry/status columns + `ux_payouts_payment_id`, `public.refunds`).
+- Verified Row Level Security (`rls_enabled: true`) on all 9 public tables (`calls`, `listings`, `payments`, `payouts`, `provider_quotas`, `provider_secrets`, `providers`, `rate_limits`, `refunds`) with `0` anon/public policies.
+- Re-ran `scripts/test_phase_c.mjs` (`6/6`) and `scripts/test_marketplace_pg.mjs` against live schema.
+
 ### Audit Gap Fixes — Phase H (Free Newcomer Calls — Design Only)
 - Skipped modifying the live `lib/x402Server.ts` payment flow; documented the `FREE_CALLS_ENABLED=false` + EIP-191 wallet-ownership + atomic Postgres credit design in `IMPLEMENTATION_PLAN.md` (`PARTIAL — awaiting owner decision`).
 
