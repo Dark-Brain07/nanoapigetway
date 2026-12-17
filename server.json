@@ -7,11 +7,11 @@
     "url": "https://github.com/Dark-Brain07/nanoapigetway",
     "source": "github"
   },
-  "websiteUrl": "https://nanoapigetway.vercel.app",
+  "websiteUrl": "https://nanoapigateway.online",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://nanoapigetway.vercel.app/api/mcp"
+      "url": "https://nanoapigateway.online/api/mcp"
     }
   ]
 }

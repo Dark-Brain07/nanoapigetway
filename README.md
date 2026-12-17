@@ -31,7 +31,7 @@ NanoAPI Gateway delivers true pay-per-use APIs where clients pay only for the ex
 
 ## 2. Architecture, Who Pays & Payment Flow
 
-> **Who Pays:** The human/operator funds an Arc USDC wallet (or Circle Gateway Unified Balance) and grants the agent an allowance. Chat assistants without a funded wallet cannot sign paid calls on their own; autonomous agents with a wallet sign HTTP 402 challenges automatically. See [`/docs/who-pays`](https://nanoapigetway.vercel.app/docs/who-pays) for details.
+> **Who Pays:** The human/operator funds an Arc USDC wallet (or Circle Gateway Unified Balance) and grants the agent an allowance. Chat assistants without a funded wallet cannot sign paid calls on their own; autonomous agents with a wallet sign HTTP 402 challenges automatically. See [`/docs/who-pays`](https://nanoapigateway.online/docs/who-pays) for details.
 
 ```text
 Human funds wallet -> Agent uses wallet -> Agent calls API -> Gateway returns 402
@@ -119,7 +119,7 @@ Circle Gateway Unified Balance allows users to aggregate USDC liquidity across E
 
 Pricing is defined and enforced strictly on the server in [`lib/arcConfig.ts`](lib/arcConfig.ts) and registered in [`lib/endpoints.ts`](lib/endpoints.ts). Clients cannot manipulate price, recipient, asset, network, or scheme.
 
-**16 Core Endpoints** are live, plus community-listed APIs on [`/marketplace`](https://nanoapigetway.vercel.app/marketplace):
+**16 Core Endpoints** are live, plus community-listed APIs on [`/marketplace`](https://nanoapigateway.online/marketplace):
 
 | Endpoint | Price (USD) | USDC Atomic Units (6 Decimals) | Description |
 | :--- | :--- | :--- | :--- |
@@ -239,10 +239,10 @@ npm test
 
 ## 11. Agent Discovery, MCP & Technical Documentation
 
-- **Developer Docs & OpenAPI:** [`/docs`](https://nanoapigetway.vercel.app/docs) | [`/api/openapi.json`](https://nanoapigetway.vercel.app/api/openapi.json)
-- **MCP Server (Streamable HTTP):** [`/api/mcp`](https://nanoapigetway.vercel.app/api/mcp) ([`README-MCP.md`](README-MCP.md), [`mcp.json`](mcp.json))
-- **Agent Discovery:** [`/.well-known/x402`](https://nanoapigetway.vercel.app/.well-known/x402) | [`/.well-known/agent.json`](https://nanoapigetway.vercel.app/.well-known/agent.json) | [`/llms.txt`](https://nanoapigetway.vercel.app/llms.txt)
-- **API Marketplace & Provider Console:** [`/marketplace`](https://nanoapigetway.vercel.app/marketplace) | [`/provider`](https://nanoapigetway.vercel.app/provider)
+- **Developer Docs & OpenAPI:** [`/docs`](https://nanoapigateway.online/docs) | [`/api/openapi.json`](https://nanoapigateway.online/api/openapi.json)
+- **MCP Server (Streamable HTTP):** [`/api/mcp`](https://nanoapigateway.online/api/mcp) ([`README-MCP.md`](README-MCP.md), [`mcp.json`](mcp.json))
+- **Agent Discovery:** [`/.well-known/x402`](https://nanoapigateway.online/.well-known/x402) | [`/.well-known/agent.json`](https://nanoapigateway.online/.well-known/agent.json) | [`/llms.txt`](https://nanoapigateway.online/llms.txt)
+- **API Marketplace & Provider Console:** [`/marketplace`](https://nanoapigateway.online/marketplace) | [`/provider`](https://nanoapigateway.online/provider)
 - **Implementation Plan & Changelog:** [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) | [`CHANGELOG.md`](CHANGELOG.md)
 - **External References:** [Circle Gateway Docs](https://developers.circle.com/gateway) | [x402 Protocol](https://x402.org) | [Arc Network Docs](https://docs.arc.io)
 

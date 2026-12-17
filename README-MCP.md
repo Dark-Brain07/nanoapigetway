@@ -3,7 +3,7 @@
 Connect **NanoAPI Gateway** to Claude Desktop, Cursor, VS Code, or Gemini via Streamable HTTP.
 
 > **No local install, no `npx`, and no API key required to connect.**  
-> Native Streamable HTTP clients connect directly to `https://nanoapigetway.vercel.app/api/mcp`.  
+> Native Streamable HTTP clients connect directly to `https://nanoapigateway.online/api/mcp`.  
 > Free tools (`get_pricing`, `get_status`) work immediately; paid tools settle per call in USDC on Arc Mainnet via x402 V2.
 
 ---
@@ -18,7 +18,7 @@ Connect **NanoAPI Gateway** to Claude Desktop, Cursor, VS Code, or Gemini via St
   "mcpServers": {
     "nanoapi-gateway": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://nanoapigetway.vercel.app/api/mcp"]
+      "args": ["-y", "mcp-remote", "https://nanoapigateway.online/api/mcp"]
     }
   }
 }
@@ -32,7 +32,7 @@ Connect **NanoAPI Gateway** to Claude Desktop, Cursor, VS Code, or Gemini via St
 {
   "mcpServers": {
     "nanoapi-gateway": {
-      "url": "https://nanoapigetway.vercel.app/api/mcp"
+      "url": "https://nanoapigateway.online/api/mcp"
     }
   }
 }
@@ -47,7 +47,7 @@ Connect **NanoAPI Gateway** to Claude Desktop, Cursor, VS Code, or Gemini via St
   "servers": {
     "nanoapi-gateway": {
       "type": "http",
-      "url": "https://nanoapigetway.vercel.app/api/mcp"
+      "url": "https://nanoapigateway.online/api/mcp"
     }
   }
 }
@@ -59,7 +59,7 @@ Connect **NanoAPI Gateway** to Claude Desktop, Cursor, VS Code, or Gemini via St
 {
   "mcpServers": {
     "nanoapi-gateway": {
-      "httpUrl": "https://nanoapigetway.vercel.app/api/mcp"
+      "httpUrl": "https://nanoapigateway.online/api/mcp"
     }
   }
 }
@@ -70,29 +70,29 @@ Connect **NanoAPI Gateway** to Claude Desktop, Cursor, VS Code, or Gemini via St
 ## 5. Testing with MCP Inspector
 
 ```bash
-npx @modelcontextprotocol/inspector https://nanoapigetway.vercel.app/api/mcp
+npx @modelcontextprotocol/inspector https://nanoapigateway.online/api/mcp
 ```
 
 Or test with `curl`:
 
 ```bash
 # 1. List tools
-curl -s https://nanoapigetway.vercel.app/api/mcp -X POST \
+curl -s https://nanoapigateway.online/api/mcp -X POST \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 
 # 2. Call free tool get_pricing
-curl -s https://nanoapigetway.vercel.app/api/mcp -X POST \
+curl -s https://nanoapigateway.online/api/mcp -X POST \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_pricing","arguments":{}}}'
 
 # 3. Call free tool get_status
-curl -s https://nanoapigetway.vercel.app/api/mcp -X POST \
+curl -s https://nanoapigateway.online/api/mcp -X POST \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_status","arguments":{}}}'
 
 # 4. Call paid tool without payment (returns x402 V2 payment instruction)
-curl -s https://nanoapigetway.vercel.app/api/mcp -X POST \
+curl -s https://nanoapigateway.online/api/mcp -X POST \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_weather","arguments":{"city":"Dhaka"}}}'
 ```

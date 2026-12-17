@@ -3,8 +3,8 @@
   "version": "2.0.0",
   "description": "Pay-per-request AI and real-time data API gateway on Arc Mainnet using Circle Gateway Unified Balance (Domain 26) and x402 V2 USDC micropayments.",
   "transport": "streamable-http",
-  "baseUrl": "https://nanoapigetway.vercel.app",
-  "mcpEndpoint": "https://nanoapigetway.vercel.app/api/mcp",
+  "baseUrl": "https://nanoapigateway.online",
+  "mcpEndpoint": "https://nanoapigateway.online/api/mcp",
   "auth": {
     "type": "x402",
     "version": 2,
@@ -41,6 +41,6 @@
     "get_wallet_pnl",
     "watch_whales"
   ],
-  "documentation": "https://nanoapigetway.vercel.app/docs",
-  "openApi": "https://nanoapigetway.vercel.app/api/openapi.json"
+  "documentation": "https://nanoapigateway.online/docs",
+  "openApi": "https://nanoapigateway.online/api/openapi.json"
 }

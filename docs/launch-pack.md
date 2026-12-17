@@ -3,12 +3,12 @@
 > All submissions below are **prepare-only**. Review every URL and description, then submit manually from your own accounts.
 
 ## Quick Links
-- **Live App:** https://nanoapigetway.vercel.app
-- **MCP Endpoint (Streamable HTTP):** `https://nanoapigetway.vercel.app/api/mcp`
-- **OpenAPI Spec:** https://nanoapigetway.vercel.app/api/openapi.json
-- **x402 Discovery:** https://nanoapigetway.vercel.app/.well-known/x402
-- **Agent Manifest:** https://nanoapigetway.vercel.app/.well-known/agent.json
-- **Docs & Who Pays:** https://nanoapigetway.vercel.app/docs and https://nanoapigetway.vercel.app/docs/who-pays
+- **Live App:** https://nanoapigateway.online
+- **MCP Endpoint (Streamable HTTP):** `https://nanoapigateway.online/api/mcp`
+- **OpenAPI Spec:** https://nanoapigateway.online/api/openapi.json
+- **x402 Discovery:** https://nanoapigateway.online/.well-known/x402
+- **Agent Manifest:** https://nanoapigateway.online/.well-known/agent.json
+- **Docs & Who Pays:** https://nanoapigateway.online/docs and https://nanoapigateway.online/docs/who-pays
 - **GitHub Repo:** https://github.com/Dark-Brain07/nanoapigetway
 - **MCP Registry Manifest:** `server.json` (`io.github.Dark-Brain07/nanoapi-gateway`)
 
@@ -31,7 +31,7 @@ Pay-per-request AI & real-time crypto intelligence API gateway for autonomous ag
 - **Name:** `nanoapi-gateway`
 - **Namespace / ID:** `io.github.Dark-Brain07/nanoapi-gateway`
 - **Transport:** `streamable-http`
-- **Endpoint URL:** `https://nanoapigetway.vercel.app/api/mcp`
+- **Endpoint URL:** `https://nanoapigateway.online/api/mcp`
 - **Category:** Finance / Crypto / Web3 / Developer Tools
 - **Description:**
   NanoAPI Gateway exposes 27 MCP tools (2 free discovery tools and 25 pay-per-request endpoints) for autonomous AI agents. Agents can check token intel bundles (`/api/token-intel`, `$0.005`), fast GoPlus rug checks (`/api/rug-check`, `$0.002`), Solana wallet PnL (`/api/wallet-pnl`, `$0.005`), Solana whale transfers (`/api/whale-watch`, `$0.003`), perpetual funding rates (`/api/funding`, `$0.002`), trending DEX pairs (`/api/trending`, `$0.002`), combined Fear & Greed + 24h news sentiment (`/api/sentiment`, `$0.002`), live-data-grounded AI research briefs (`/api/research-summary`, `$0.005`), and an all-in-one market bundle (`/api/market-bundle`, `$0.005`). Every paid request settles per call in USDC on Arc Mainnet (Chain `5042`) or gaslessly via Circle Gateway Domain `26` using x402 V2.
@@ -41,7 +41,7 @@ Pay-per-request AI & real-time crypto intelligence API gateway for autonomous ag
 ## 3. Pre-Launch Checklist (Before Submitting Publicly)
 - [ ] Push `agentic-upgrade` branch to GitHub (only when you approve).
 - [ ] Confirm production Vercel deploy returns HTTP `402` on `/api/token-intel`, `/api/rug-check`, `/api/funding`, `/api/trending`, `/api/sentiment`, `/api/research-summary`, and `/api/market-bundle`.
-- [ ] Confirm `https://nanoapigetway.vercel.app/api/mcp` `tools/list` returns 25 tools on production.
+- [ ] Confirm `https://nanoapigateway.online/api/mcp` `tools/list` returns 25 tools on production.
 - [ ] *(Recommended before scaling traffic)* Complete Phase 5 Supabase Postgres migration (`DATABASE_URL` + `SECRET_ENCRYPTION_KEY`) so payments and replay checks survive serverless restarts.
 - [ ] *(Optional)* Add `HELIUS_API_KEY` to unblock `/api/wallet-pnl` and `/api/whale-watch`.
 - [ ] Submit manually in this exact order:
@@ -61,23 +61,23 @@ Pay-per-request AI & real-time crypto intelligence API gateway for autonomous ag
 New marketplace listings start in `pending_approval` and are hidden from `/marketplace` and `/api/marketplace/*` until approved. Set `ADMIN_API_SECRET` in Vercel Environment Variables (server-only) and run:
 ```bash
 # Approve a listing (re-runs SSRF-safe health check before going live)
-curl -X POST "https://nanoapigetway.vercel.app/api/admin/listings/<LISTING_ID>/approve" \
+curl -X POST "https://nanoapigateway.online/api/admin/listings/<LISTING_ID>/approve" \
   -H "Authorization: Bearer $ADMIN_API_SECRET"
 
 # Reject a listing
-curl -X POST "https://nanoapigetway.vercel.app/api/admin/listings/<LISTING_ID>/reject" \
+curl -X POST "https://nanoapigateway.online/api/admin/listings/<LISTING_ID>/reject" \
   -H "Authorization: Bearer $ADMIN_API_SECRET"
 ```
 
 ---
 
 ## 5. Custom Domain Note & Domain-Day File List
-- **Is a custom domain required for Official MCP Registry?** **No.** With the `io.github.Dark-Brain07/nanoapi-gateway` namespace, `https://nanoapigetway.vercel.app/api/mcp` is valid under the MCP Registry schema. A custom domain is for branding and trust, not a technical blocker.
+- **Is a custom domain required for Official MCP Registry?** **No.** With the `io.github.Dark-Brain07/nanoapi-gateway` namespace, `https://nanoapigateway.online/api/mcp` is valid under the MCP Registry schema. A custom domain is for branding and trust, not a technical blocker.
 - **Exact files/settings to update on Domain Day:**
   1. **Vercel Env Var:** Set `NEXT_PUBLIC_APP_URL=https://your-new-domain.com` (automatically updates `app/sitemap.ts`, `app/robots.ts`, `app/layout.tsx` canonical/OG URL, `app/docs/page.tsx` curl examples, and `lib/wagmiConfig.ts` metadata).
   2. `server.json` — update `websiteUrl` and `remotes[0].url`.
   3. `mcp.json` — update `baseUrl`, `mcpEndpoint`, `documentation`, and `openApi`.
-  4. `docs/launch-pack.md` — replace `https://nanoapigetway.vercel.app` with your new domain.
+  4. `docs/launch-pack.md` — replace `https://nanoapigateway.online` with your new domain.
 
 ---
 

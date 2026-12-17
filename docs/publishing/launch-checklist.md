@@ -7,7 +7,7 @@
 4. **Open Marketplace:** Developers can now list their own APIs at `/provider` with encrypted secrets and instant USDC payouts.
 
 ## 2. 60-Second Demo Script (`/api/dex-pair`)
-1. Show `GET https://nanoapigetway.vercel.app/api/dex-pair?chain=base&pair=0xd0b53D9277642d899DF5C87A3966A349A798F224` returning HTTP `402` with `amount: "1000"` ($0.001 USDC).
+1. Show `GET https://nanoapigateway.online/api/dex-pair?chain=base&pair=0xd0b53D9277642d899DF5C87A3966A349A798F224` returning HTTP `402` with `amount: "1000"` ($0.001 USDC).
 2. Connect test wallet in `/dashboard` (or sign via agent script) using Circle Gateway Unified Balance.
 3. Re-send request with `X-Payment` header.
 4. Show HTTP `200` response with live `priceUsd`, `liquidityUsd`, `volume24h`, and `_payment.settlementId`.

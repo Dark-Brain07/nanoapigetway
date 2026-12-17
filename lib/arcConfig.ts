@@ -5,7 +5,7 @@ export const ARC_CAIP2_NETWORK = 'eip155:5042';
 export const APP_PUBLIC_URL = (
   process.env.NEXT_PUBLIC_APP_URL ||
   process.env.NEXT_PUBLIC_SITE_URL ||
-  'https://nanoapigetway.vercel.app'
+  'https://nanoapigateway.online'
 ).replace(/\/+$/, '');
 export const ARC_RPC_URL = process.env.NEXT_PUBLIC_ARC_RPC || 'https://rpc.mainnet.arc.io';
 export const ARC_EXPLORER_URL = process.env.NEXT_PUBLIC_ARC_EXPLORER || 'https://explorer.arc.io';
