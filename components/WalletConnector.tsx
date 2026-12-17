@@ -3,6 +3,7 @@ import { useAccount, useConnect, useDisconnect, useBalance } from 'wagmi';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { ARC_MAINNET } from '../lib/arcConfig';
+import { isWalletConnectConfigured } from '../lib/wagmiConfig';
 import { Wallet, Loader2, ExternalLink, X } from 'lucide-react';
 
 interface WalletConnectorProps {
@@ -183,10 +184,17 @@ export default function WalletConnector({ variant = 'card' }: WalletConnectorPro
                   
                   <div className="flex flex-col items-start">
                     <span className="font-bold text-slate-200 group-hover:text-white">{connector.name}</span>
-                    <span className="text-[10px] text-slate-500 uppercase tracking-wider">Browser Extension</span>
+                    <span className="text-[10px] text-slate-500 uppercase tracking-wider">
+                      {connector.id === 'walletConnect' ? 'QR Code / Mobile Wallet' : 'Browser Extension'}
+                    </span>
                   </div>
                 </button>
               ))}
+              {!isWalletConnectConfigured && (
+                <div className="p-3 rounded-xl border border-slate-700/60 bg-slate-800/40 text-[11px] text-slate-400 leading-relaxed">
+                  WalletConnect mobile QR is not enabled yet (set <code className="font-mono text-cyan-400">NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID</code>). Connect using MetaMask, Rabby, or Trust Wallet.
+                </div>
+              )}
             </div>
             
           </div>

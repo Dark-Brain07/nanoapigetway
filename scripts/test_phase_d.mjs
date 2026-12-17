@@ -52,7 +52,7 @@ const testKey = `phase_d_test_${Date.now()}`;
 
 try {
   // 1. First "process" instance increments rate limit twice (limit = 3)
-  const rlMod1 = loadTsModule('lib/rateLimit.ts');
+  const rlMod1 = loadTsModule('lib/rateLimitPg.ts');
   const r1 = await rlMod1.checkRateLimitPersisted(testKey, 3, 60_000);
   const r2 = await rlMod1.checkRateLimitPersisted(testKey, 3, 60_000);
   assert.equal(r1.persisted, true);
@@ -61,7 +61,7 @@ try {
   assert.equal(r2.remaining, 1);
 
   // 2. Simulate cold-start / new serverless process by loading a fresh module instance
-  const rlMod2 = loadTsModule('lib/rateLimit.ts');
+  const rlMod2 = loadTsModule('lib/rateLimitPg.ts');
   const r3 = await rlMod2.checkRateLimitPersisted(testKey, 3, 60_000);
   assert.equal(r3.allowed, true);
   assert.equal(r3.remaining, 0);

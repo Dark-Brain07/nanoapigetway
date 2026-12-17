@@ -3,7 +3,7 @@ import { decryptListingSecretForCall, findListingByProxy, recordMarketplaceCall 
 import { getSellerAddress, protectWithX402 } from '@/lib/x402Server';
 import { redactSecretsFromString } from '@/lib/secretCrypto';
 import { MARKETPLACE_PLATFORM_FEE_PERCENT } from '@/lib/marketplaceConfig';
-import { checkRateLimitPersisted } from '@/lib/rateLimit';
+import { checkRateLimitPersisted } from '@/lib/rateLimitPg';
 import { safeUpstreamFetch } from '@/lib/ssrf';
 import {
   checkLlmTokenCap,

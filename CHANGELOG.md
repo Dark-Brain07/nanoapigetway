@@ -4,6 +4,12 @@ All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch 
 
 ## [2.1.0] — 2026-12-16
 
+### Audit Gap Fixes — Phase F (UI, WalletConnect/QR & Mobile Prep)
+- Added graceful WalletConnect/QR connector in `lib/wagmiConfig.ts` (`NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` placeholder in `.env.example`, zero real ID committed).
+- Updated `components/WalletConnector.tsx` to label WalletConnect as `QR Code / Mobile Wallet` and display a non-crashing setup notice when `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` is unset.
+- Split Edge-safe `lib/rateLimit.ts` from Postgres `lib/rateLimitPg.ts` to eliminate `pg` Edge Runtime warnings in `middleware.ts`.
+- Verified `HTTP 200` across `/`, `/dashboard`, `/marketplace`, `/provider`, `/docs` and splash removal (`components/HomeWrapper.tsx`). Mobile 360px/390px visual screenshots marked `NOT VERIFIED` (Chrome DevTools remote debugging / Playwright unavailable locally).
+
 ### Audit Gap Fixes — Phase E (SSRF & Security Hardening)
 - Added `lib/ssrf.ts` (`validateAndResolveUpstreamUrl`, `safeUpstreamFetch`) with DNS-rebinding protection (blocking private/reserved IPv4, IPv6, and `::ffff:` mapped IPs), `redirect: 'manual'` hop-by-hop re-validation (max 3 hops), and a `2 MB` response size cap; wired into `/api/marketplace/listings` and `/api/marketplace/[providerId]/[endpoint]`.
 - Added strict `ids` query validation to `/api/crypto` and `/api/crypto-price`.
