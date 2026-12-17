@@ -52,8 +52,13 @@
 
 ## 8. Dependency & Environment Audit
 - `.env.example` contains only placeholder/public defaults—no live secrets.
-- `npm audit --omit=dev` (2026-12-17) reports **60** production transitive vulnerabilities (`1` critical, `35` high, `17` moderate, `7` low; `73` total including devDeps), predominantly inside `@circle-fin/adapter-viem-v2`, `@circle-fin/unified-balance-kit`, `@circle-fin/x402-batching`, and `@wagmi/connectors` / WalletConnect transitive trees (`@ethersproject/abi`, `@solana/web3.js`, `axios`, `elliptic`, `zod`) where upstream non-breaking patches are not yet available.
-  - **Exploitability & Mitigation:** Server-side payment verification uses `viem` + direct Circle Gateway REST `fetch`, not untrusted Solana/WalletConnect deserialization; strict input validation and SSRF guards protect server routes. **Open Medium Tracked:** Upgrade `@circle-fin/*` and wallet SDKs once upstream patched major/minor releases ship.
+- `next` and `eslint-config-next` patched to `14.2.35` (verified `typecheck`, `lint`, `next build` exit `0`). A broader `npm audit fix` was tested and reverted because it introduced a `@solana/kit` vs `@solana-program/system` export mismatch inside `@coinbase/cdp-sdk` / `@wagmi/connectors` that broke `next build`.
+- `npm audit --omit=dev` (2026-12-17) reports **60** production vulnerabilities (`1` critical, `35` high, `17` moderate, `7` low; `82` total including devDeps: `2` critical, `51` high, `22` moderate, `7` low).
+  - **Direct High/Critical Breakdown & Reachability:**
+    - `next@14.2.35` (Critical/High/Moderate, fix requires `next@16.5.2` major): Advisories target self-hosted Windows/Image Optimizer AVIF/SVG RCE, Server Actions DoS, and rewrite SSRF. **Mitigation:** Deployed on Vercel (not self-hosted Windows), no untrusted `next/image` remotePatterns/SVG/AVIF processing, no Server Actions (App Router JSON APIs only), and no dynamic rewrite destinations.
+    - `@circle-fin/adapter-viem-v2`, `@circle-fin/unified-balance-kit` (High, `fixAvailable: false` via `@ethersproject/*`, `@solana/web3.js`, `zod`): Server-side payment verification uses `viem` + direct Circle Gateway REST `fetch`, not untrusted Solana deserialization.
+    - `@wagmi/connectors`, `@coinbase/x402`, `@x402/core`, `@x402/evm`, `x402-next` (High, major-version or breaking transitive upgrades): Wallet connectors run client-side; server-side x402 verification uses `lib/x402Server.ts` with explicit `viem` EIP-712 / RPC checks and strict input validation.
+- **Secret Sweep (Phase 5):** Scanned `153` tracked files and the last `40` commits on `agentic-upgrade` for private keys (`0x` 64-hex), Postgres URLs with passwords, API keys (`sk-`, `gsk_`, `AIza`), `SECRET_ENCRYPTION_KEY`, `ADMIN_API_SECRET`, and JWTs. Result: **0 real secrets** (`2` benign placeholder matches on `.env.example` line 67 `postgresql://USER:PASSWORD@HOST:5432/postgres`).
 
 ---
 
@@ -61,5 +66,5 @@
 - **Critical Issues Open (Code):** `0`
 - **High Issues Open (Code):** `0` (SSRF DNS-rebinding/redirects, persisted rate limits, unified AES-256-GCM encryption, and input validation all fixed & verified)
 - **Medium Issues Open (Tracked):** `2`
-  1. **Data retention / user-requested deletion endpoint:** Deferred to post-launch (`NOT DONE` — documented in `/docs`).
-  2. **Transitive SDK advisories (`60` prod / `73` total in `npm audit`):** Upstream `@circle-fin/*` & wallet SDK dependencies; monitored until non-breaking upstream patches release.
+  1. **Data retention / user-requested deletion endpoint:** Deferred to post-launch (`NOT DONE` — owner decision: implement `DELETE /api/provider/data` post-launch; currently documented in `/privacy` and `/docs`).
+  2. **Transitive SDK & Next 14.2.x advisories (`60` prod / `82` total in `npm audit`):** Patched `next@14.2.35`; remaining advisories are either non-reachable in this architecture or require breaking major upgrades (`next@16`, `@wagmi/connectors@8`, `@circle-fin/*` upstream). **Next action:** Re-evaluate major upgrades after launch once Circle/x402 SDKs publish compatible releases.

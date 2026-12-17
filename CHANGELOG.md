@@ -4,6 +4,10 @@ All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch 
 
 ## [2.1.0] — 2026-12-16
 
+### Finish-to-100% — Phase 5 (Dependency & Security Residual Cleanup, 2026-12-17)
+- Patched `next` and `eslint-config-next` to `14.2.35` (verified `typecheck`, `lint`, `next build` exit `0`; broader `npm audit fix` reverted to avoid breaking `@coinbase/cdp-sdk` / `@solana/kit` inside `@wagmi/connectors`).
+- Updated `docs/security-audit.md` with exact `npm audit` counts (`60` prod / `82` total), reachability & mitigation per direct High/Critical package, tracked Medium items status, and clean repo/git-history secret sweep (`153` files, `0` real secrets).
+
 ### Finish-to-100% — Phase 4 (Free Newcomer Calls Behind Feature Flag, 2026-12-17)
 - Added `supabase/migrations/0006_free_newcomer_calls.sql` (`wallet_free_nonces`, `wallet_free_credits`, `free_call_daily_usage` with RLS enabled and 0 anon/public policies), applied to live Supabase.
 - Implemented `lib/freeCallsConfig.ts` (`FREE_CALLS_ENABLED=false` default, `FREE_CALLS_PER_WALLET=10`, `FREE_CALLS_GLOBAL_DAILY_CAP=300`, strict first-party low-cost `FREE_CALLS_ALLOWLIST`), `lib/freeCalls.ts` (EIP-191 signature verification, single-use nonce consumption, commit-only-on-200), and `GET /api/free-calls/nonce`.
