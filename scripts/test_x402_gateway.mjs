@@ -328,6 +328,14 @@ async function testSuite() {
       `Record ID: ${postData.id}, retrieved count: ${getData.count}`
     );
 
+    // Clean up synthetic test row from Postgres so live feed never shows test data
+    if (process.env.DATABASE_URL) {
+      const { Pool } = await import('pg');
+      const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+      await pool.query('delete from public.payments where payer = $1 and payment_id = $2', [testPayer, testTxHash]);
+      await pool.end();
+    }
+
     // Verify DB file exists on disk
     const dbFileExists = existsSync('./data/gateway_db.json');
     recordTest(

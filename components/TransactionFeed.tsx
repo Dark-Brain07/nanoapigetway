@@ -159,7 +159,7 @@ export default function TransactionFeed() {
 
         {txs.length === 0 && (
           <div className="text-center text-slate-500 mt-14 text-sm font-sans">
-            No gateway transactions recorded yet. Call an API above to initiate your first nanopayment.
+            No live calls yet. Call an API above to initiate your first real nanopayment.
           </div>
         )}
       </div>
