@@ -33,9 +33,12 @@
   - `safeUpstreamFetch()` enforces `redirect: 'manual'`, re-validates DNS on every redirect hop (max `3` redirects), and caps upstream response size at `2 MB` (`MAX_UPSTREAM_RESPONSE_BYTES`).
 - **Paid Endpoint Input Validation:** All paid endpoints validate addresses, chains, symbols, IANA timezones, ISO codes, or CoinGecko `ids` (`^[a-z0-9,-]{1,120}$` added in `/api/crypto` and `/api/crypto-price`), returning HTTP `400` on invalid inputs.
 
-## 5. Rate Limiting & Abuse (`lib/rateLimit.ts`, `lib/quotaTracker.ts`, `middleware.ts`)
+## 5. Rate Limiting & Abuse (`lib/rateLimit.ts`, `lib/quotaTracker.ts`, `lib/freeCalls.ts`, `middleware.ts`)
 - **Edge IP Guard:** `middleware.ts` enforces `120 req/min` per IP returning HTTP `429` with `Retry-After`.
 - **Persisted Rate Limits & Quotas (Phase D):** Marketplace proxy rate limits (`rate_limits` table) and GoPlus/Helius daily UTC quotas (`provider_quotas` table) are persisted in Supabase Postgres so limits survive serverless cold starts.
+- **Free Newcomer Calls Abuse Controls (`lib/freeCalls.ts`, default `FREE_CALLS_ENABLED=false`):**
+  - **Wallet rotation / Sybil risk:** An attacker could generate many wallets to claim `FREE_CALLS_PER_WALLET` (10) calls each.
+  - **Mitigations:** (1) Single-use EIP-191 signed nonce (`wallet_free_nonces`, 5-min expiry, atomic consumption), (2) strict server-side allowlist (`FREE_CALLS_ALLOWLIST` — zero LLM, Helius, or marketplace endpoints), (3) global UTC daily cap (`FREE_CALLS_GLOBAL_DAILY_CAP=300`) bounding the operator's worst-case daily upstream cost, (4) per-wallet & per-IP rate limits (`10/min`), and (5) instant kill-switch via `FREE_CALLS_ENABLED=false` in env.
 
 ## 6. Provider Abuse Controls
 - Providers must check ownership/resale rights (`ownsRightToResell === true`) before listing.

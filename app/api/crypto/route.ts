@@ -37,6 +37,7 @@ export async function GET(req: NextRequest) {
     }
 
     const priceData = await res.json();
+    if (authResult.commitFreeCall) await authResult.commitFreeCall();
     return NextResponse.json(
       {
         ...priceData,

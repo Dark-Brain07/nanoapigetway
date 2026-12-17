@@ -39,6 +39,7 @@ export async function GET(req: NextRequest) {
       });
       if (binanceRes.ok) {
         const binanceData = await binanceRes.json();
+        if (authResult.commitFreeCall) await authResult.commitFreeCall();
         return NextResponse.json({
           source: 'Binance Live Feed',
           data: binanceData,
@@ -58,6 +59,7 @@ export async function GET(req: NextRequest) {
     }
 
     const priceData = await res.json();
+    if (authResult.commitFreeCall) await authResult.commitFreeCall();
     return NextResponse.json(
       {
         ...priceData,

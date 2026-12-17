@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
 import { X402VerificationSuccess } from './x402Server';
 
-export function buildPaidResponse(
+export async function buildPaidResponse(
   payload: Record<string, unknown>,
   authResult: X402VerificationSuccess,
   cached = false
 ) {
+  if (authResult.commitFreeCall) {
+    await authResult.commitFreeCall();
+  }
+
   return NextResponse.json(
     {
       ...payload,
@@ -15,6 +19,8 @@ export function buildPaidResponse(
         payer: authResult.payer,
         amount: authResult.amount,
         network: authResult.network,
+        scheme: authResult.scheme || 'exact',
+        freeCreditUsed: Boolean(authResult.isFreeCall),
         timestamp: new Date().toISOString(),
       },
     },

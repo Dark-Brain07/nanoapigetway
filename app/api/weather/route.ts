@@ -73,6 +73,8 @@ export async function GET(req: NextRequest) {
       };
     }
 
+    if (authResult.commitFreeCall) await authResult.commitFreeCall();
+
     return NextResponse.json(
       {
         ...weatherData,

@@ -4,6 +4,12 @@ All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch 
 
 ## [2.1.0] — 2026-12-16
 
+### Finish-to-100% — Phase 4 (Free Newcomer Calls Behind Feature Flag, 2026-12-17)
+- Added `supabase/migrations/0006_free_newcomer_calls.sql` (`wallet_free_nonces`, `wallet_free_credits`, `free_call_daily_usage` with RLS enabled and 0 anon/public policies), applied to live Supabase.
+- Implemented `lib/freeCallsConfig.ts` (`FREE_CALLS_ENABLED=false` default, `FREE_CALLS_PER_WALLET=10`, `FREE_CALLS_GLOBAL_DAILY_CAP=300`, strict first-party low-cost `FREE_CALLS_ALLOWLIST`), `lib/freeCalls.ts` (EIP-191 signature verification, single-use nonce consumption, commit-only-on-200), and `GET /api/free-calls/nonce`.
+- Wired `verifyFreeCallHeaders()` into `lib/x402Server.ts` (first-party endpoints only when flag is ON) and `commitFreeCall()` into `lib/apiHelpers.ts`, `/api/weather`, `/api/crypto`, and `/api/crypto-price`.
+- Documented Sybil/global-cap/kill-switch abuse controls in `docs/security-audit.md` and verified all 7 scenarios in `scripts/test_phase_4_free_calls.mjs` (7/7 passed).
+
 ### Finish-to-100% — Phase 3 (Mobile Screenshots, Layout Fixes & WalletConnect Audit, 2026-12-17)
 - Added `puppeteer-core` devDependency and `scripts/verify_mobile_ui.mjs` capturing 12+1 real headless Chrome screenshots (`docs/verification/`, gitignored).
 - Fixed mobile overflow/clipping found during inspection: `/add-funds` navbar & code pill (`398px -> 360px`), `/docs` container (`730px -> 360px`), and `/` `Arc Gas` metric grid (`368px -> 360px`).

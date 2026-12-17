@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { pgRecordCall } from './postgres';
+import { verifyFreeCallHeaders } from './freeCalls';
 import {
   ARC_CAIP2_NETWORK,
   ARC_USDC_CONTRACT,
@@ -50,8 +51,10 @@ export interface X402VerificationSuccess {
   settlementId: string;
   transactionHash?: string | null;
   network: string;
-  scheme?: 'exact' | 'direct-arc';
+  scheme?: 'exact' | 'direct-arc' | 'free-credit';
   record: PaymentRecord;
+  isFreeCall?: boolean;
+  commitFreeCall?: (latencyMs?: number) => Promise<void>;
   deferredExactSettle?: () => Promise<{
     settled: boolean;
     settlementId?: string;
@@ -309,6 +312,42 @@ export async function protectWithX402(
     req.headers.get('authorization');
 
   if (!rawHeader) {
+    // Phase 4: Free newcomer calls (strictly behind FREE_CALLS_ENABLED=false default & first-party allowlist)
+    if (!override?.payTo) {
+      const freeAuth = await verifyFreeCallHeaders(req.headers, endpoint);
+      if (freeAuth.eligible && freeAuth.wallet && freeAuth.nonce) {
+        const freeMarker = `free:${freeAuth.wallet}:${freeAuth.nonce}`;
+        const nowIso = new Date().toISOString();
+        return {
+          success: true,
+          payer: freeAuth.wallet,
+          amount: '0',
+          settlementId: freeMarker,
+          network: ARC_CAIP2_NETWORK,
+          scheme: 'free-credit',
+          isFreeCall: true,
+          commitFreeCall: freeAuth.commitFreeCall,
+          record: {
+            id: freeMarker,
+            requestId: freeMarker,
+            paymentId: freeMarker,
+            nonce: freeAuth.nonce,
+            payer: freeAuth.wallet,
+            seller: getSellerAddress(),
+            endpoint,
+            amount: '0',
+            amountUsd: '$0.000',
+            asset: ARC_USDC_CONTRACT,
+            network: ARC_CAIP2_NETWORK,
+            scheme: 'free-credit',
+            status: 'settled',
+            createdAt: nowIso,
+            updatedAt: nowIso,
+          },
+        };
+      }
+    }
+
     return {
       success: false,
       response: create402Response(endpoint, 'No payment payload provided', override),
