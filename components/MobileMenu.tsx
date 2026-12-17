@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -12,6 +13,9 @@ import {
   ExternalLink,
   Activity,
   Zap,
+  BookOpen,
+  Tag,
+  Server,
 } from 'lucide-react';
 
 interface MobileMenuProps {
@@ -20,7 +24,12 @@ interface MobileMenuProps {
 
 export default function MobileMenu({ customLinks }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Close menu on route change
   useEffect(() => {
@@ -71,6 +80,30 @@ export default function MobileMenu({ customLinks }: MobileMenuProps) {
       icon: <PlusCircle size={18} />,
       badge: 'Gateway',
     },
+    {
+      name: 'Provider Console',
+      href: '/provider',
+      icon: <Server size={18} />,
+      badge: null,
+    },
+    {
+      name: 'Pricing',
+      href: '/pricing',
+      icon: <Tag size={18} />,
+      badge: null,
+    },
+    {
+      name: 'Docs',
+      href: '/docs',
+      icon: <BookOpen size={18} />,
+      badge: 'MCP / x402',
+    },
+    {
+      name: 'Live Status',
+      href: '/status',
+      icon: <Activity size={18} />,
+      badge: null,
+    },
   ];
 
   return (
@@ -89,9 +122,9 @@ export default function MobileMenu({ customLinks }: MobileMenuProps) {
         {isOpen ? <X size={20} className="animate-in spin-in-90 duration-200" /> : <Menu size={20} />}
       </button>
 
-      {/* Mobile Drawer Overlay */}
-      {isOpen && (
-        <div className="fixed inset-0 z-[100] flex flex-col justify-start">
+      {/* Mobile Drawer Overlay (portaled to body so backdrop-blur headers never clip fixed positioning) */}
+      {isOpen && mounted && createPortal(
+        <div className="fixed inset-0 z-[100] flex flex-col justify-start sm:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation">
           {/* Backdrop Blur */}
           <div
             className="fixed inset-0 bg-black/80 backdrop-blur-xl transition-opacity"
@@ -220,7 +253,8 @@ export default function MobileMenu({ customLinks }: MobileMenuProps) {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

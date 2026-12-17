@@ -28,14 +28,14 @@ export default function DocsPage() {
   return (
     <div className="min-h-screen bg-black text-slate-200 flex flex-col overflow-x-hidden">
       <header className="border-b border-slate-800/80 bg-black/90 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <img src="/nanoapigateway_logo.png" alt="NanoAPI Gateway Logo" className="w-8 h-8 rounded-lg object-cover shrink-0" />
-            <span className="font-bold text-white text-base sm:text-lg tracking-tight whitespace-nowrap">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <img src="/nanoapigateway_logo.png" alt="NanoAPI Gateway Logo" className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-cover shrink-0" />
+            <span className="font-bold text-white text-sm sm:text-lg tracking-tight whitespace-nowrap truncate">
               NanoAPI<span className="text-cyan-400">Gateway</span>
             </span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link href="/docs/api" className="hidden sm:inline-flex px-3 py-1.5 text-xs font-semibold text-cyan-300 bg-cyan-950/50 hover:bg-cyan-900/50 border border-cyan-800/60 rounded-lg transition-colors">
               OpenAPI Explorer
             </Link>

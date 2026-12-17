@@ -72,11 +72,11 @@ export default function WalletConnector({ variant = 'card' }: WalletConnectorPro
       {variant === 'navbar' ? (
         <button
           onClick={() => setIsWalletModalOpen(true)}
-          className="relative overflow-hidden inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 text-xs font-black text-white bg-slate-900 px-3 sm:px-4 py-1.5 rounded-xl border border-emerald-500/60 hover:border-emerald-400 transition-colors tracking-wide h-[34px] animate-water-blast"
+          className="relative overflow-hidden inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 text-[11px] sm:text-xs font-black text-white bg-slate-900 px-2.5 sm:px-4 py-1.5 rounded-xl border border-emerald-500/60 hover:border-emerald-400 transition-colors tracking-wide h-[34px] animate-water-blast"
         >
           <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-gradient-to-r from-emerald-600 via-green-400 to-emerald-500 animate-water-fill pointer-events-none" />
           <span aria-hidden="true" className="relative z-10 inline-flex items-center gap-1.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-            <Wallet size={14} className="text-white shrink-0" />
+            <Wallet size={13} className="text-white shrink-0" />
             Connect Wallet
           </span>
         </button>

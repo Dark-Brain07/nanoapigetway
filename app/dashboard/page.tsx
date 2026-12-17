@@ -15,18 +15,18 @@ export default function Dashboard() {
     <div className="min-h-screen bg-black">
       {/* Top Navbar */}
       <header className="bg-black/90 backdrop-blur-md border-b border-slate-800/80 sticky top-0 z-50 shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 sm:gap-3 group shrink-0">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 group min-w-0">
             <img
               src="/nanoapigateway_logo.png"
               alt="NanoAPI Gateway Logo"
-              className="w-8 h-8 rounded-lg object-cover group-hover:scale-105 transition-transform shadow-[0_0_15px_rgba(34,211,238,0.4)] shrink-0"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-cover group-hover:scale-105 transition-transform shadow-[0_0_15px_rgba(34,211,238,0.4)] shrink-0"
             />
-            <span className="font-bold text-white text-base sm:text-lg tracking-tight whitespace-nowrap">
+            <span className="font-bold text-white text-sm sm:text-lg tracking-tight whitespace-nowrap truncate">
               NanoAPI<span className="text-cyan-400">Gateway</span>
             </span>
           </Link>
-          <div className="flex items-center gap-3 sm:gap-6">
+          <div className="flex items-center gap-2 sm:gap-5 shrink-0">
             <div className="relative hidden sm:block group/tip">
               <Link
                 href="/chat"
