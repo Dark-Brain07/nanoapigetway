@@ -26,7 +26,7 @@ const ERROR_CODES = [
 
 export default function DocsPage() {
   return (
-    <div className="min-h-screen bg-black text-slate-200 flex flex-col">
+    <div className="min-h-screen bg-black text-slate-200 flex flex-col overflow-x-hidden">
       <header className="border-b border-slate-800/80 bg-black/90 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -47,7 +47,7 @@ export default function DocsPage() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12 flex-1 space-y-12">
+      <main className="max-w-5xl mx-auto w-full min-w-0 px-4 sm:px-6 lg:px-8 py-12 flex-1 space-y-12">
         {/* Hero */}
         <section className="space-y-4">
           <p className="text-xs font-mono uppercase tracking-widest text-cyan-400">Documentation</p>
@@ -81,7 +81,7 @@ export default function DocsPage() {
           <h2 className="text-2xl font-bold text-white border-b border-slate-800 pb-2">1. Quickstart in 5 Steps</h2>
           <ol className="list-decimal list-inside space-y-2 text-sm text-slate-300">
             <li>Connect a Web3 wallet (MetaMask, Rabby, or Trust Wallet) on Arc Mainnet (Chain ID {ARC_CHAIN_ID}).</li>
-            <li>Deposit USDC into Circle Gateway Wallet (<code className="text-cyan-400 font-mono">{CIRCLE_GATEWAY_WALLET}</code>) via <Link href="/add-funds" className="text-cyan-400 underline">/add-funds</Link> for gasless micropayments, or hold USDC directly on Arc.</li>
+            <li>Deposit USDC into Circle Gateway Wallet (<code className="text-cyan-400 font-mono break-all">{CIRCLE_GATEWAY_WALLET}</code>) via <Link href="/add-funds" className="text-cyan-400 underline">/add-funds</Link> for gasless micropayments, or hold USDC directly on Arc.</li>
             <li>Call any endpoint without a payment header to inspect the HTTP <code className="text-amber-400 font-mono">402</code> challenge.</li>
             <li>Sign the EIP-712 <code className="text-cyan-400 font-mono">TransferWithAuthorization</code> payload (or send a direct Arc USDC transfer).</li>
             <li>Resend the request with <code className="text-cyan-400 font-mono">X-Payment</code> or <code className="text-cyan-400 font-mono">Payment-Signature</code> to receive HTTP 200 data and a settlement receipt.</li>

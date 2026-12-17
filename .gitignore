@@ -43,6 +43,9 @@ next-env.d.ts
 /data/*.json
 !.gitkeep
 
+# local verification screenshots (do not commit large binaries)
+/docs/verification/
+
 # ide & local tools
 .kilo
 .idea

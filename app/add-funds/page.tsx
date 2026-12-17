@@ -383,33 +383,33 @@ export default function AddFundsPage() {
 
 
   return (
-    <div className="min-h-screen bg-black text-slate-200">
+    <div className="min-h-screen bg-black text-slate-200 overflow-x-hidden">
       {/* Top Navbar */}
       <header className="bg-black/90 backdrop-blur-md border-b border-slate-800/80 sticky top-0 z-50 shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
             <img 
               src="/nanoapigateway_logo.png" 
               alt="NanoAPI Gateway Logo" 
-              className="w-8 h-8 rounded-lg object-cover group-hover:scale-105 transition-transform shadow-[0_0_15px_rgba(34,211,238,0.4)]" 
+              className="w-8 h-8 rounded-lg object-cover group-hover:scale-105 transition-transform shadow-[0_0_15px_rgba(34,211,238,0.4)] shrink-0" 
             />
-            <span className="font-bold text-white text-lg tracking-tight">
+            <span className="font-bold text-white text-base sm:text-lg tracking-tight whitespace-nowrap">
               NanoAPI<span className="text-cyan-400">Gateway</span>
             </span>
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link 
               href="/dashboard" 
-              className="text-xs font-semibold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg border border-slate-800 hover:border-slate-700 bg-slate-900/60 transition-all flex items-center gap-1.5"
+              className="hidden sm:inline-flex text-xs font-semibold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg border border-slate-800 hover:border-slate-700 bg-slate-900/60 transition-all items-center gap-1.5 whitespace-nowrap"
             >
               <ArrowLeft size={13} />
-              <span className="hidden sm:inline">Back to</span> Dashboard
+              Back to Dashboard
             </Link>
 
             <Link
               href="/add-funds"
-              className="relative inline-flex items-center justify-center px-3.5 py-1.5 font-black text-slate-900 bg-gradient-to-b from-cyan-400 to-cyan-500 rounded-xl shadow-[0_4px_0_rgb(8,145,178)] hover:from-cyan-300 hover:to-cyan-400 active:translate-y-[4px] active:shadow-[0_0_0_rgb(8,145,178)] transition-all text-[10px] sm:text-xs border border-cyan-200/50 h-[34px]"
+              className="hidden sm:inline-flex relative items-center justify-center px-3.5 py-1.5 font-black text-slate-900 bg-gradient-to-b from-cyan-400 to-cyan-500 rounded-xl shadow-[0_4px_0_rgb(8,145,178)] hover:from-cyan-300 hover:to-cyan-400 active:translate-y-[4px] active:shadow-[0_0_0_rgb(8,145,178)] transition-all text-xs border border-cyan-200/50 h-[34px] whitespace-nowrap"
             >
               <span className="text-slate-900 font-extrabold mr-1">+</span>
               Add Funds
@@ -530,7 +530,7 @@ export default function AddFundsPage() {
                   Official Circle Unified Balance Kit (Arc Domain 26)
                 </div>
                 <p className="text-[11px] text-[#164E63] leading-relaxed">
-                  Powered by <code className="bg-white/80 border border-cyan-200 px-1.5 py-0.5 rounded text-[#0E7490] font-mono font-semibold">@circle-fin/unified-balance-kit</code>. Allows aggregating USDC across source chains (Base, Ethereum, Polygon, Arbitrum, Avalanche) and routing unified liquidity directly into Arc Mainnet.
+                  Powered by <code className="bg-white/80 border border-cyan-200 px-1.5 py-0.5 rounded text-[#0E7490] font-mono font-semibold break-all">@circle-fin/unified-balance-kit</code>. Allows aggregating USDC across source chains (Base, Ethereum, Polygon, Arbitrum, Avalanche) and routing unified liquidity directly into Arc Mainnet.
                 </p>
               </div>
 

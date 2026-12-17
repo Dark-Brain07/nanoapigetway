@@ -84,18 +84,18 @@ export default function Home() {
               </p>
 
               {/* Quick Metrics */}
-              <div className="grid grid-cols-3 gap-4 pt-2 max-w-lg">
-                <div className="p-3 rounded-xl border border-slate-800/80 bg-[#0A0D12]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-2 max-w-lg">
+                <div className="p-3 rounded-xl border border-slate-800/80 bg-[#0A0D12] min-w-0">
                   <div className="text-xs text-slate-400">Core Endpoints</div>
-                  <div className="text-xl font-bold font-mono text-white mt-0.5">{endpointCount}</div>
+                  <div className="text-lg sm:text-xl font-bold font-mono text-white mt-0.5">{endpointCount}</div>
                 </div>
-                <div className="p-3 rounded-xl border border-slate-800/80 bg-[#0A0D12]">
+                <div className="p-3 rounded-xl border border-slate-800/80 bg-[#0A0D12] min-w-0">
                   <div className="text-xs text-slate-400">Starting Price</div>
-                  <div className="text-xl font-bold font-mono text-emerald-400 mt-0.5">{chatPrice}</div>
+                  <div className="text-lg sm:text-xl font-bold font-mono text-emerald-400 mt-0.5">{chatPrice}</div>
                 </div>
-                <div className="p-3 rounded-xl border border-slate-800/80 bg-[#0A0D12]">
+                <div className="p-3 rounded-xl border border-slate-800/80 bg-[#0A0D12] min-w-0">
                   <div className="text-xs text-slate-400">Arc Gas</div>
-                  <div className="text-xl font-bold font-mono text-cyan-400 mt-0.5">{ARC_ESTIMATED_GAS_USD}</div>
+                  <div className="text-lg sm:text-xl font-bold font-mono text-cyan-400 mt-0.5 break-all">{ARC_ESTIMATED_GAS_USD}</div>
                 </div>
               </div>
 

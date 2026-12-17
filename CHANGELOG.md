@@ -4,6 +4,11 @@ All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch 
 
 ## [2.1.0] — 2026-12-16
 
+### Finish-to-100% — Phase 3 (Mobile Screenshots, Layout Fixes & WalletConnect Audit, 2026-12-17)
+- Added `puppeteer-core` devDependency and `scripts/verify_mobile_ui.mjs` capturing 12+1 real headless Chrome screenshots (`docs/verification/`, gitignored).
+- Fixed mobile overflow/clipping found during inspection: `/add-funds` navbar & code pill (`398px -> 360px`), `/docs` container (`730px -> 360px`), and `/` `Arc Gas` metric grid (`368px -> 360px`).
+- Verified WalletConnect graceful fallback modal (`NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` missing -> no crash, clear notice, MetaMask/Rabby/Trust/Injected available).
+
 ### Finish-to-100% — Phase 2 (Marketplace Approval Mode ON + Admin Routes, 2026-12-17)
 - Switched `MARKETPLACE_REQUIRE_APPROVAL` default to `true` (`lib/marketplaceConfig.ts`, `.env.example`), with `0005_marketplace_pending_approval.sql` applied to live Supabase.
 - Added `lib/adminAuth.ts` (`crypto.timingSafeEqual` against `ADMIN_API_SECRET`, failing closed with HTTP `503` if unset) and `POST /api/admin/listings/[id]/approve` & `/reject` (approval re-runs SSRF-safe health check before going `live`).
