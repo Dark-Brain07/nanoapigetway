@@ -46,6 +46,12 @@ next-env.d.ts
 # local verification screenshots (do not commit large binaries)
 /docs/verification/
 
+# internal working plans & prompt files (never push to GitHub)
+IMPLEMENTATION_PLAN.md
+*prompt*.md
+nanoapi fix gap.md
+docs/BLOG_POST.md
+
 # ide & local tools
 .kilo
 .idea

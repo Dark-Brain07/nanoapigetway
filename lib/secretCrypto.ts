@@ -15,7 +15,6 @@ function getRawKeyString(overrideKey?: string): string {
   return (
     overrideKey ??
     process.env.SECRET_ENCRYPTION_KEY ??
-    process.env.MARKETPLACE_ENCRYPTION_KEY ??
     ''
   ).trim();
 }
