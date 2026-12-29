@@ -426,22 +426,6 @@ export default function ChatPage() {
       const settlementId = data._payment?.settlementId || activeTxHash;
       setPaymentStatus('success');
 
-      // Record transaction in history table
-      await fetch('/api/transactions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          walletAddress: address,
-          endpoint: '/api/chat',
-          amount: '$0.0001',
-          atomicAmount,
-          settlementId,
-          txHash: activeTxHash || settlementId,
-          scheme: usedScheme,
-          status: 'settled',
-        }),
-      }).catch((e) => console.warn('Failed to record transaction history:', e));
-
       const replyContent = data.reply || 'No reply generated.';
       setMessages((prev) => [
         ...prev,

@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getPaymentRecords, createPaymentRecord, PaymentStatus, PaymentRecord } from '@/lib/db';
+import {
+  getPaymentRecords,
+  createPaymentRecord,
+  findSettledPaymentByTxOrSettlement,
+  PaymentStatus,
+  PaymentRecord,
+} from '@/lib/db';
+import { filterPublicTransactions } from '@/lib/transactionFilters';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,16 +16,22 @@ export async function GET(req: NextRequest) {
     const payer = searchParams.get('payer') || undefined;
     const seller = searchParams.get('seller') || undefined;
     const endpoint = searchParams.get('endpoint') || undefined;
-    const status = (searchParams.get('status') as PaymentStatus) || undefined;
-    const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : 100;
+    const statusParam = searchParams.get('status') as PaymentStatus | null;
+    const includeTest = searchParams.get('includeTest') === '1';
+    const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : 100;
 
-    const records = await getPaymentRecords({
+    const rawRecords = await getPaymentRecords({
       payer,
       seller,
       endpoint,
-      status,
-      limit,
+      status: statusParam || undefined,
+      limit: Math.max(limit * 2, 100),
     });
+
+    const records = filterPublicTransactions(rawRecords, {
+      includeTest,
+      includeFailed: Boolean(statusParam && statusParam !== 'settled') || includeTest,
+    }).slice(0, limit);
 
     const formatted = records.map((r: PaymentRecord) => ({
       id: r.id,
@@ -64,6 +77,14 @@ export async function POST(req: NextRequest) {
         { error: 'Fields walletAddress, endpoint, and amount are required' },
         { status: 400 }
       );
+    }
+
+    const lookupKey = body.txHash || body.settlementId;
+    if (lookupKey) {
+      const existing = await findSettledPaymentByTxOrSettlement(String(lookupKey));
+      if (existing) {
+        return NextResponse.json({ success: true, deduplicated: true, record: existing });
+      }
     }
 
     let record;

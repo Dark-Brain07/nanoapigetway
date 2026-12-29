@@ -101,7 +101,7 @@ curl -X POST "https://nanoapigateway.online/api/admin/listings/<LISTING_ID>/reje
 4. **[OWNER-ONLY] Push & Deploy:** Push branch `agentic-upgrade` (or merge to `main`) to GitHub and deploy to Vercel Production.
 5. **[OWNER-ONLY] Verify Live Production Endpoints:** Confirm HTTP 200 on `/api/mcp`, `/docs`, `/status`, and HTTP 402 on a paid endpoint (e.g. `/api/crypto-price?symbol=BTC`).
 6. **[OWNER-ONLY] Run Real ~$1 USDC Settlement Test:** Fund a separate test wallet with ~$1 Arc USDC + gas and run `node scripts/test_real_settlement.mjs` to record a real Arc Mainnet settlement tx hash.
-7. **[OWNER-ONLY] Configure Low-Balance Payout Hot Wallet:** Create a dedicated low-balance Arc payout wallet, fund only a small float, and set `PAYOUT_HOT_WALLET_PRIVATE_KEY`, `PAYOUT_MAX_TX_USDC`, and `PAYOUT_MAX_DAILY_USDC` in Vercel env.
+7. **[OWNER-ONLY] Configure Low-Balance Payout Hot Wallet:** Create a dedicated low-balance Arc payout wallet, fund only a small float, and set `PAYOUT_HOT_WALLET_PRIVATE_KEY`, `MAX_PAYOUT_PER_TX_USDC`, and `MAX_PAYOUT_DAILY_USDC` in Vercel env.
 8. **[OWNER-ONLY] Submit Directories & Registries in Order:**
    1. Official MCP Registry (`mcp-publisher publish`)
    2. Glama (`glama.ai/mcp/servers`)

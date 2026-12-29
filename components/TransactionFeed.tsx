@@ -26,7 +26,7 @@ export default function TransactionFeed() {
 
   const fetchTxs = async () => {
     try {
-      const res = await fetch('/api/transactions?limit=50');
+      const res = await fetch('/api/transactions?limit=50', { cache: 'no-store' });
       const data = await res.json();
       setTxs(data.transactions || []);
       setCount(data.count || 0);

@@ -688,22 +688,8 @@ export default function ApiCard({
         return;
       }
 
-      // Step 5: Log to persistent database
+      // Server-side protectWithX402 already records the settled payment in Postgres.
       const settlementId = data._payment?.settlementId || activeSettlementId || paidRes.headers.get('X-Payment-Settlement');
-      await fetch('/api/transactions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          walletAddress: address,
-          endpoint,
-          amount: price,
-          atomicAmount,
-          settlementId,
-          txHash: activeTxHash || settlementId,
-          scheme: usedScheme,
-          status: 'settled',
-        }),
-      }).catch((e) => console.warn('Failed to record transaction history:', e));
 
       setResult({
         ...data,

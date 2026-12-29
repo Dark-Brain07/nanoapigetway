@@ -25,7 +25,7 @@ export function getPgPool(): Pool | null {
       connectionString,
       max: 5,
       idleTimeoutMillis: 15000,
-      connectionTimeoutMillis: 6000,
+      connectionTimeoutMillis: 10000,
       ssl: isLocal ? undefined : { rejectUnauthorized: false },
     });
   }
@@ -61,10 +61,31 @@ export async function pgIsPaymentReplayed(nonceOrPaymentId: string): Promise<boo
   if (!pool) return false;
 
   const { rows } = await pool.query(
-    `select status from public.payments where payment_id = $1 or nonce = $1 limit 1`,
+    `select status from public.payments
+     where payment_id = $1
+        or nonce = $1
+        or (status = 'settled' and (lower(transaction_hash) = lower($1) or lower(settlement_id) = lower($1)))
+     limit 1`,
     [nonceOrPaymentId]
   );
   return rows.length > 0 && rows[0].status === 'settled';
+}
+
+export async function pgFindSettledPaymentByTxOrSettlement(
+  txOrSettlementId: string
+): Promise<PaymentRecord | null> {
+  const pool = getPgPool();
+  if (!pool || !txOrSettlementId) return null;
+
+  const { rows } = await pool.query(
+    `select * from public.payments
+     where status = 'settled'
+       and (lower(settlement_id) = lower($1) or lower(transaction_hash) = lower($1))
+     order by created_at asc
+     limit 1`,
+    [txOrSettlementId]
+  );
+  return rows[0] ? mapRowToPaymentRecord(rows[0]) : null;
 }
 
 export async function pgCreatePaymentRecord(record: PaymentRecord): Promise<void> {
@@ -120,6 +141,7 @@ export async function pgUpdatePaymentRecord(
       transaction_hash = coalesce($4, transaction_hash),
       error = coalesce($5, error),
       metadata = case when $6::jsonb is not null then $6::jsonb else metadata end,
+      payer = coalesce($7, payer),
       updated_at = now()
     where id::text = $1 or payment_id = $1`,
     [
@@ -129,6 +151,7 @@ export async function pgUpdatePaymentRecord(
       updates.transactionHash ?? null,
       updates.error ?? null,
       updates.metadata ? JSON.stringify(updates.metadata) : null,
+      updates.payer ?? null,
     ]
   );
 }

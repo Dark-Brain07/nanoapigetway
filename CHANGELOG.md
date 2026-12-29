@@ -2,6 +2,13 @@
 
 All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch `agentic-upgrade`.
 
+## [2.1.1] — 2026-12-29
+
+### Real-Money `direct-arc` Website Test & Dashboard/Recording Truth Fix (2026-12-28–2026-12-29)
+- **Verified `direct-arc` Mainnet USDC Calls (Website Playground):** Owner wallet `0x194CCC94BD4d2302f85d9F711b38D4B34cF1aA3d` executed real Arc Mainnet (`eip155:5042`) USDC transfers to `0xfd4960F33670f3477ebe817B184dd59fC4961437`, verified on Arc Mainnet RPC (`status=0x1`): `/api/weather` (`$0.001`, `0x492dc0cdaab0398bb139d9e210a45a6d4e2241d340a5f79b86734c931f21492a`), crypto market data (`$0.001`, `0xec17e564f69b5575d98953bb90aa321197b91a0f406c2badf67cab4b2e7f0fda`), `/api/funding` (`$0.002`, `0xe755c95e69327a39eafc4b8e1dbcc6e29b5926eb01eef665ebb3d0c5d27ce7ce`), `/api/wallet-pnl` (`$0.005`, `0xc406181e903915811635b8fedd5be619ad8abe431c7247ea9741ee8c8c570861`), and `/api/country` (`$0.0005`, `0xc7e687139177ac3e7e8c6c8204cfa6dba71e033a5b1950682a013aeb79354886`). Circle Gateway `exact` real-money test, marketplace provider payouts (`manual_review`), and real refunds remain to be proven.
+- **Recording & Dashboard Truth Fixes:** Made Postgres authoritative when `DATABASE_URL` is configured (no silent swallowing of DB write errors), added `payer` update in `pgUpdatePaymentRecord`, removed redundant client `POST /api/transactions` duplicates in `ApiCard.tsx` and `app/chat/page.tsx`, added server-side deduplication by `settlementId`/`transactionHash`, added `cache: 'no-store'` in `TransactionFeed.tsx`, and filtered synthetic/test/burn/failed rows out of the public `/api/transactions` feed by default.
+- **Docs Accuracy:** Fixed `docs/launch-pack.md` payout cap env var names to match `lib/marketplaceConfig.ts` (`MAX_PAYOUT_PER_TX_USDC`, `MAX_PAYOUT_DAILY_USDC`).
+
 ## [2.1.0] — 2026-12-16
 
 ### Finish-to-100% — Phase 6 (Docs & Discovery Honesty Pass, 2026-12-17)

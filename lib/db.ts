@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import {
   isPostgresConfigured,
   pgCreatePaymentRecord,
+  pgFindSettledPaymentByTxOrSettlement,
   pgGetPaymentRecordById,
   pgGetPaymentRecords,
   pgIsPaymentReplayed,
@@ -127,6 +128,24 @@ export async function isPaymentReplayed(nonceOrPaymentId: string): Promise<boole
   return existing ? existing.status === 'settled' : false;
 }
 
+export async function findSettledPaymentByTxOrSettlement(
+  txOrSettlementId: string
+): Promise<PaymentRecord | null> {
+  if (!txOrSettlementId) return null;
+  if (isPostgresConfigured()) {
+    return pgFindSettledPaymentByTxOrSettlement(txOrSettlementId);
+  }
+  const needle = txOrSettlementId.trim().toLowerCase();
+  const db = ensureDbFile();
+  return (
+    db.transactions.find(
+      (t) =>
+        t.status === 'settled' &&
+        (t.settlementId?.toLowerCase() === needle || t.transactionHash?.toLowerCase() === needle)
+    ) || null
+  );
+}
+
 /**
  * Inserts or initializes a payment record.
  * Throws an error if idempotency constraint is violated (concurrent duplicates).
@@ -137,22 +156,28 @@ export async function createPaymentRecord(
   }
 ): Promise<PaymentRecord> {
   if (isPostgresConfigured()) {
-    try {
-      const replayed =
-        (await pgIsPaymentReplayed(record.paymentId)) ||
-        (record.nonce ? await pgIsPaymentReplayed(record.nonce) : false);
-      if (replayed) {
-        throw new Error(`Payment already settled (idempotency key: ${record.paymentId})`);
-      }
-    } catch (err: any) {
-      if (String(err?.message || '').includes('Payment already settled')) {
-        throw err;
-      }
-      console.error('[Database] Postgres pre-create check error:', err);
+    const replayed =
+      (await pgIsPaymentReplayed(record.paymentId)) ||
+      (record.nonce ? await pgIsPaymentReplayed(record.nonce) : false) ||
+      (record.transactionHash ? await pgIsPaymentReplayed(record.transactionHash) : false) ||
+      (record.settlementId ? await pgIsPaymentReplayed(record.settlementId) : false);
+    if (replayed) {
+      throw new Error(`Payment already settled (idempotency key: ${record.paymentId})`);
     }
+
+    const now = new Date().toISOString();
+    const newRecord: PaymentRecord = {
+      ...record,
+      id: crypto.randomUUID(),
+      status: record.status || 'pending',
+      createdAt: now,
+      updatedAt: now,
+    };
+    await pgCreatePaymentRecord(newRecord);
+    return newRecord;
   }
 
-  const created = await withWriteLock(() => {
+  return withWriteLock(() => {
     const db = ensureDbFile();
 
     // Check idempotency
@@ -161,11 +186,6 @@ export async function createPaymentRecord(
     );
 
     if (existing) {
-      if (isPostgresConfigured()) {
-        pgCreatePaymentRecord(existing).catch((err) =>
-          console.error('[Database] Postgres backfill error:', err)
-        );
-      }
       if (existing.status === 'settled') {
         throw new Error(`Payment already settled (idempotency key: ${record.paymentId})`);
       }
@@ -191,16 +211,6 @@ export async function createPaymentRecord(
     persistToDiskSync(db);
     return newRecord;
   });
-
-  if (isPostgresConfigured()) {
-    try {
-      await pgCreatePaymentRecord(created);
-    } catch (err) {
-      console.error('[Database] Postgres dual-write create failed:', err);
-    }
-  }
-
-  return created;
 }
 
 /**
@@ -210,7 +220,12 @@ export async function updatePaymentRecord(
   idOrPaymentId: string,
   updates: Partial<Omit<PaymentRecord, 'id' | 'createdAt'>>
 ): Promise<PaymentRecord | null> {
-  const updated = await withWriteLock(() => {
+  if (isPostgresConfigured()) {
+    await pgUpdatePaymentRecord(idOrPaymentId, updates);
+    return pgGetPaymentRecordById(idOrPaymentId);
+  }
+
+  return withWriteLock(() => {
     const db = ensureDbFile();
     const record = db.transactions.find(
       (t) => t.id === idOrPaymentId || t.paymentId === idOrPaymentId
@@ -232,16 +247,6 @@ export async function updatePaymentRecord(
     persistToDiskSync(db);
     return record;
   });
-
-  if (isPostgresConfigured()) {
-    try {
-      await pgUpdatePaymentRecord(idOrPaymentId, updates);
-    } catch (err) {
-      console.error('[Database] Postgres dual-write update failed:', err);
-    }
-  }
-
-  return updated;
 }
 
 /**
