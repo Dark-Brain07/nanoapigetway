@@ -2,6 +2,17 @@
 
 All notable changes to **NanoAPI Gateway** during the Agentic Upgrade on branch `agentic-upgrade`.
 
+## [2.2.0] — 2026-12-30
+
+### Pre-Payment Validation, Native Arc USDC, Marketplace Proofs & Security Hardening
+- **Pre-Payment Validation & Upstream Reliability (`25a5431`, `7b612e5`):** Moved parameter validation (`400`) and required API key checks (`503`) before `protectWithX402` across all 20 parameterized paid routes and `ApiCard.tsx`; normalized chain aliases (`eth` -> `ethereum`); added 30s receipt polling + retry backoff on `direct-arc`, Binance/Lingva/Groq fallbacks on CoinGecko/MyMemory, `upstreamConfig` status checks in `/api/status`, and `try/catch` fallback in `lib/quotaTracker.ts`.
+- **Native Arc USDC & Marketplace Persistence (`4b456f9`, `1be5529`, `1073b28`, `3675279`):** Added native Arc USDC (`0xfffffffffffffffffffffffffffffffffffffffe`, 18-decimal) receipt verification alongside ERC-20 Arc USDC (`0x3600...0000`, 6-decimal); fixed `nonce` retry handling for previously failed non-settled records; wired idempotent `public.payouts` / `public.refunds` persistence and `callRecorded` single-count metrics in `app/api/marketplace/[providerId]/[endpoint]/route.ts`.
+- **Verified Production Evidence (Owner-Tested, Wallet `0x194CCC94BD4d2302f85d9F711b38D4B34cF1aA3d`):**
+  - First-party `direct-arc` mainnet USDC calls verified across `/api/weather`, `/api/crypto-price`, `/api/country`, `/api/wallet-pnl`, `/api/funding`, `/api/market`, `/api/gas`, `/api/dex-pair`, and `/api/fx`.
+  - Marketplace listing `NanoAPI Live Status Check` (`7e659dc0-aa01-41d6-a584-96f11da6b85b`) approved and live (`callsSold: 1`, `successRate: 100`, gross `$0.001`, 10% fee `$0.0001`, 90% provider net `$0.0009`, payout `manual_review`).
+  - Upstream `503` failure test (`0x26dcb32b...`) returned `HTTP 502` with `refundStatus: "manual_review"`, `refundTransactionHash: null`, `1` idempotent `public.refunds` row, and `0` payout rows.
+- **Phase 6 Internal Security Fixes & License (`9a76763`):** Enforced same-origin `healthCheckUrl` on listing creation and admin approval, added EIP-191 wallet signature authentication (`lib/providerAuth.ts`) for non-live `providerWallet` queries, and added MIT `LICENSE` (`Copyright (c) 2026 Md Raju Ahmed`).
+
 ## [2.1.1] — 2026-12-29
 
 ### Real-Money `direct-arc` Website Test & Dashboard/Recording Truth Fix (2026-12-28–2026-12-29)
