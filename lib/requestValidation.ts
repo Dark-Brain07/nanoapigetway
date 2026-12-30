@@ -105,8 +105,11 @@ export function validateFirstPartyParams(
       if (!/^[a-z0-9-]+$/.test(chain)) {
         return { valid: false, error: `Invalid chain '${(rawParams.chain || '').trim()}'.` };
       }
-      if (!/^[a-zA-Z0-9]{4,100}$/.test(pair)) {
-        return { valid: false, error: 'Valid DEX pair or token address is required.' };
+      if (!isValidEvmAddress(pair) && !/^[1-9A-HJ-NP-Za-km-z]{32,64}$/.test(pair)) {
+        return {
+          valid: false,
+          error: 'Valid DEX pair address is required (0x... EVM pair or Solana pair address, not token symbol).',
+        };
       }
       normalized.chain = chain;
       normalized.pair = pair;

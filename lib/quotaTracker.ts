@@ -73,19 +73,24 @@ export async function canConsumeQuotaPersisted(
     return canConsumeQuota(provider, units);
   }
 
-  const pool = getPgPool()!;
-  const today = todayUtcDate();
-  const limit = PROVIDER_DAILY_LIMITS[provider];
+  try {
+    const pool = getPgPool()!;
+    const today = todayUtcDate();
+    const limit = PROVIDER_DAILY_LIMITS[provider];
 
-  const { rows } = await pool.query(
-    `select used_units, daily_limit
-     from public.provider_quotas
-     where provider = $1 and usage_date = $2::date`,
-    [provider, today]
-  );
+    const { rows } = await pool.query(
+      `select used_units, daily_limit
+       from public.provider_quotas
+       where provider = $1 and usage_date = $2::date`,
+      [provider, today]
+    );
 
-  if (rows.length === 0) return units <= limit;
-  return Number(rows[0].used_units) + units <= Number(rows[0].daily_limit);
+    if (rows.length === 0) return units <= limit;
+    return Number(rows[0].used_units) + units <= Number(rows[0].daily_limit);
+  } catch (err) {
+    console.warn('[Quota] Postgres check failed, falling back to in-memory:', err);
+    return canConsumeQuota(provider, units);
+  }
 }
 
 /**

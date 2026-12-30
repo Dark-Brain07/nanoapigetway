@@ -12,8 +12,14 @@ export async function GET(req: NextRequest) {
   const chain = normalizeChainAlias(searchParams.get('chain') || 'base');
   const pair = (searchParams.get('pair') || '0xd0b53D9277642d899DF5C87A3966A349A798F224').trim();
 
-  if (!/^[a-z0-9-]+$/.test(chain) || !/^[a-zA-Z0-9]{4,100}$/.test(pair)) {
-    return NextResponse.json({ error: 'Invalid chain or pair format' }, { status: 400 });
+  if (
+    !/^[a-z0-9-]+$/.test(chain) ||
+    (!/^0x[a-fA-F0-9]{40}$/.test(pair) && !/^[1-9A-HJ-NP-Za-km-z]{32,64}$/.test(pair))
+  ) {
+    return NextResponse.json(
+      { error: 'Invalid chain or DEX pair address (must be 0x... EVM pair or Solana pair address).' },
+      { status: 400 }
+    );
   }
 
   const authResult = await protectWithX402(req, '/api/dex-pair');

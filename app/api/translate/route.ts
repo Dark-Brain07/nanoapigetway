@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { protectWithX402 } from '@/lib/x402Server';
+import { getOrSetCache } from '@/lib/cache';
+import { buildPaidResponse, handlePaidUpstreamFailure } from '@/lib/apiHelpers';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -40,55 +42,93 @@ async function handleTranslation(req: NextRequest) {
   const code = langCodeMap[targetLang] || targetLang.toLowerCase().slice(0, 2);
 
   try {
-    const res = await fetch(
-      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${code}`,
-      {
-        cache: 'no-store',
-        headers: {
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
-        },
+    const { data, cached } = await getOrSetCache(`translate:${code}:${text}`, 60, async () => {
+      // 1. Primary: MyMemory
+      try {
+        const res = await fetch(
+          `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${code}`,
+          { signal: AbortSignal.timeout(4500), cache: 'no-store' }
+        );
+        if (res.ok) {
+          const json = await res.json();
+          const translated = json?.responseData?.translatedText;
+          if (translated && !String(translated).toUpperCase().includes('MYMEMORY WARNING')) {
+            return {
+              originalText: text,
+              targetLanguage: targetLang,
+              translation: translated,
+              matchQuality: json.responseData.match,
+              provider: 'MyMemory',
+            };
+          }
+        }
+      } catch {
+        // fall through to Lingva / LLM fallback
       }
-    );
 
-    if (!res.ok) {
-      throw new Error(`Translation upstream returned HTTP ${res.status}`);
-    }
-
-    const json = await res.json();
-    if (!json.responseData || !json.responseData.translatedText) {
-      throw new Error('Upstream translation returned invalid payload');
-    }
-
-    const translated = json.responseData.translatedText;
-
-    return NextResponse.json(
-      {
-        originalText: text,
-        targetLanguage: targetLang,
-        translation: translated,
-        matchQuality: json.responseData.match,
-        _payment: {
-          settlementId: authResult.settlementId,
-          payer: authResult.payer,
-          amount: authResult.amount,
-          network: authResult.network,
-          timestamp: new Date().toISOString(),
-        },
-      },
-      {
-        headers: {
-          'X-Payment-Settlement': authResult.settlementId,
-          'X-Payment-Payer': authResult.payer,
-          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-        },
+      // 2. Fallback: Lingva Translate
+      try {
+        const lingvaRes = await fetch(
+          `https://lingva.ml/api/v1/en/${encodeURIComponent(code)}/${encodeURIComponent(text)}`,
+          { signal: AbortSignal.timeout(4500), cache: 'no-store' }
+        );
+        if (lingvaRes.ok) {
+          const lj = await lingvaRes.json();
+          if (lj?.translation) {
+            return {
+              originalText: text,
+              targetLanguage: targetLang,
+              translation: lj.translation,
+              provider: 'Lingva',
+            };
+          }
+        }
+      } catch {
+        // fall through to Groq/Gemini fallback
       }
-    );
+
+      // 3. Fallback: Groq or Gemini if configured
+      const groqKey = process.env.GROQ_API_KEY?.trim();
+      if (groqKey && groqKey !== 'placeholder' && !groqKey.includes('get_free_from')) {
+        const gRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${groqKey}`,
+          },
+          body: JSON.stringify({
+            model: 'llama-3.1-8b-instant',
+            messages: [
+              {
+                role: 'user',
+                content: `Translate the following English text to ${targetLang}. Reply ONLY with the translation:\n\n${text}`,
+              },
+            ],
+            temperature: 0.1,
+          }),
+          signal: AbortSignal.timeout(6000),
+        });
+        if (gRes.ok) {
+          const gj = await gRes.json();
+          const out = gj?.choices?.[0]?.message?.content?.trim();
+          if (out) {
+            return {
+              originalText: text,
+              targetLanguage: targetLang,
+              translation: out,
+              provider: 'Groq',
+            };
+          }
+        }
+      }
+
+      throw new Error('All translation upstreams failed or rate-limited');
+    });
+
+    return buildPaidResponse(data, authResult, cached);
   } catch (error: any) {
     console.error('[Translate API] Translation failure:', error);
-    return NextResponse.json(
-      { error: error.message || 'Translation service failure' },
-      { status: 502 }
-    );
+    return handlePaidUpstreamFailure(authResult, error.message || 'Translation service failure', 502);
   }
 }
 

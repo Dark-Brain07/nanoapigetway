@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { protectWithX402 } from '@/lib/x402Server';
 import { getOrSetCache } from '@/lib/cache';
-import { buildPaidResponse } from '@/lib/apiHelpers';
+import { buildPaidResponse, handlePaidUpstreamFailure } from '@/lib/apiHelpers';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;

@@ -83,6 +83,48 @@ export function getSellerAddress(): string {
 }
 
 /**
+ * Polls Arc Mainnet RPC for a transaction receipt with bounded backoff so RPC indexing delays
+ * do not cause premature 402 failures.
+ */
+export async function fetchArcReceiptWithRetry(
+  txHash: string,
+  delaysMs: number[] = [500, 1000, 1500, 2000, 2500, 3000],
+  getReceipt?: (hash: string) => Promise<any>
+): Promise<any> {
+  const publicClient = getReceipt
+    ? null
+    : createPublicClient({
+        chain: ARC_MAINNET,
+        transport: http(ARC_RPC_URL),
+      });
+
+  let lastErr: any;
+  for (let i = 0; i <= delaysMs.length; i++) {
+    try {
+      const receipt = getReceipt
+        ? await getReceipt(txHash)
+        : await publicClient!.getTransactionReceipt({ hash: txHash as `0x${string}` });
+      if (receipt) return receipt;
+    } catch (err: any) {
+      lastErr = err;
+      const msg = String(err?.shortMessage || err?.message || '').toLowerCase();
+      const isIndexingDelay =
+        msg.includes('could not be found') ||
+        msg.includes('not found') ||
+        msg.includes('not be processed') ||
+        msg.includes('timeout');
+      if (!isIndexingDelay || i === delaysMs.length) {
+        throw err;
+      }
+    }
+    if (i < delaysMs.length) {
+      await new Promise((r) => setTimeout(r, delaysMs[i]));
+    }
+  }
+  throw lastErr || new Error('Transaction receipt not found');
+}
+
+/**
  * Verifies a direct Arc on-chain USDC payment transaction via Arc Mainnet RPC.
  */
 async function verifyOnChainArcPayment(
@@ -92,14 +134,7 @@ async function verifyOnChainArcPayment(
   requiredAmount: string
 ): Promise<{ success: boolean; error?: string; sender?: string; blockNumber?: number }> {
   try {
-    const publicClient = createPublicClient({
-      chain: ARC_MAINNET,
-      transport: http(ARC_RPC_URL),
-    });
-
-    const receipt = await publicClient.getTransactionReceipt({
-      hash: txHash as `0x${string}`,
-    });
+    const receipt = await fetchArcReceiptWithRetry(txHash);
 
     if (!receipt || receipt.status !== 'success') {
       return { success: false, error: 'Transaction failed or not confirmed on Arc Mainnet' };
@@ -110,7 +145,7 @@ async function verifyOnChainArcPayment(
 
     // Find transfer event on Arc USDC contract
     const transferLog = receipt.logs.find(
-      (log) =>
+      (log: any) =>
         log.address.toLowerCase() === ARC_USDC_CONTRACT.toLowerCase() &&
         log.topics[0]?.toLowerCase() === TRANSFER_TOPIC.toLowerCase()
     );

@@ -467,7 +467,11 @@ export default function ApiCard({
       if (initialRes.status !== 402) {
         const errJson = await initialRes.json().catch(() => null);
         const errorText = errJson?.error || (await initialRes.text().catch(() => 'Unknown server error'));
-        setResult({ error: initialRes.status === 400 ? errorText : `Server error (${initialRes.status}): ${errorText}` });
+        if (initialRes.status === 503) {
+          setResult({ error: `Temporarily unavailable: ${errorText}` });
+        } else {
+          setResult({ error: initialRes.status === 400 ? errorText : `Server error (${initialRes.status}): ${errorText}` });
+        }
         setLoading(false);
         return;
       }
@@ -567,21 +571,17 @@ export default function ApiCard({
         activeTxHash = txHash;
         activeSettlementId = txHash;
 
-        setStatusStep('Confirming Arc on-chain settlement (< 0.5s)...');
+        setStatusStep('Payment sent — waiting for Arc confirmation...');
         try {
           if (publicClient) {
-            await Promise.race([
-              publicClient.waitForTransactionReceipt({ hash: txHash, timeout: 3000 }),
-              new Promise((r) => setTimeout(r, 1200)),
-            ]);
+            await publicClient.waitForTransactionReceipt({ hash: txHash, timeout: 30000 });
           } else {
-            await new Promise((r) => setTimeout(r, 1000));
+            await new Promise((r) => setTimeout(r, 2500));
           }
         } catch {
-          // Bounded wait: Arc block time is < 0.5s, proceed directly to server verification
+          // Proceed to server verification with retry polling
         }
 
-        setStatusStep('Verifying on-chain payment with x402 gateway...');
         const paymentPayload = {
           x402Version: 2,
           scheme: 'direct-arc',
@@ -590,6 +590,7 @@ export default function ApiCard({
           amount: atomicAmount,
         };
 
+        const retryDelays = [0, 2000, 3000, 4000, 5000];
         paidRes = await fetch(targetUrl, {
           cache: 'no-store',
           headers: {
@@ -597,6 +598,25 @@ export default function ApiCard({
             'payment-signature': JSON.stringify(paymentPayload),
           },
         });
+
+        for (let attempt = 1; attempt < retryDelays.length; attempt++) {
+          if (paidRes.status !== 402) break;
+          const clone = paidRes.clone();
+          const errBody = await clone.json().catch(() => null);
+          const msg = String(errBody?.error || '').toLowerCase();
+          if (!msg.includes('could not be found') && !msg.includes('not found') && errBody?.code !== 'ON_CHAIN_VERIFICATION_FAILED') {
+            break;
+          }
+          setStatusStep(`Verifying on-chain payment with gateway (retry ${attempt}/${retryDelays.length - 1})...`);
+          await new Promise((r) => setTimeout(r, retryDelays[attempt]));
+          paidRes = await fetch(targetUrl, {
+            cache: 'no-store',
+            headers: {
+              'Cache-Control': 'no-cache, no-store, must-revalidate',
+              'payment-signature': JSON.stringify(paymentPayload),
+            },
+          });
+        }
       } else if (availableGw >= requiredUsdc) {
         // =========================================================
         // RAIL 2: CIRCLE GATEWAY UNIFIED BALANCE (Gasless Nanopayment)

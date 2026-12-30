@@ -26,11 +26,6 @@ async function handleSummary(req: NextRequest) {
     );
   }
 
-  const authResult = await protectWithX402(req, '/api/ai-summary');
-  if (!authResult.success) {
-    return authResult.response;
-  }
-
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   const rawGroqKey = process.env.GROQ_API_KEY?.trim();
   const groqKey =
@@ -54,6 +49,11 @@ async function handleSummary(req: NextRequest) {
       },
       { status: 503 }
     );
+  }
+
+  const authResult = await protectWithX402(req, '/api/ai-summary');
+  if (!authResult.success) {
+    return authResult.response;
   }
 
   try {

@@ -337,7 +337,7 @@ export const ENDPOINT_REGISTRY: EndpointSpec[] = [
     method: 'GET',
     methods: ['GET'],
     category: 'Market & DeFi',
-    description: 'Live DEX pair price, liquidity, 24h volume & buy/sell counts via DexScreener.',
+    description: 'Live DEX pair price, liquidity, 24h volume & buy/sell counts via DexScreener (requires pair address, not token address).',
     priceUsd: API_PRICING['/api/dex-pair'].priceUsd,
     atomicAmount: API_PRICING['/api/dex-pair'].atomicAmount,
     paramName: 'pair',

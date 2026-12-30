@@ -67,21 +67,50 @@ async function checkCircleGateway(): Promise<CheckResult> {
   }
 }
 
+function isEnvKeyConfigured(raw?: string): boolean {
+  const v = (raw || '').trim();
+  return Boolean(v) && v !== 'placeholder' && !v.includes('get_free_from') && !v.includes('aB2cD');
+}
+
+const PROBE_PARAMS: Record<string, { method?: 'GET' | 'POST'; query?: string; body?: Record<string, unknown> }> = {
+  '/api/ai-summary': { method: 'POST', body: { text: 'Arc Mainnet status probe' } },
+  '/api/chat': { method: 'POST', body: { message: 'ping' } },
+  '/api/translate': { query: '?text=hello&targetLang=Spanish' },
+  '/api/research-summary': { query: '?topic=Arc%20USDC' },
+  '/api/rug-check': { query: '?address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&chain=base' },
+  '/api/token-intel': { query: '?address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&chain=base' },
+  '/api/wallet': { query: '?address=0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE&chain=arc' },
+  '/api/wallet-pnl': { query: '?address=vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg' },
+  '/api/whale-watch': { query: '?token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' },
+};
+
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin;
 
   const [arcRpc, circleGateway] = await Promise.all([checkArcRpc(), checkCircleGateway()]);
 
+  const upstreamConfig = {
+    HELIUS_API_KEY: isEnvKeyConfigured(process.env.HELIUS_API_KEY) ? 'configured' : 'missing',
+    GROQ_API_KEY: isEnvKeyConfigured(process.env.GROQ_API_KEY) ? 'configured' : 'missing',
+    GEMINI_API_KEY: isEnvKeyConfigured(process.env.GEMINI_API_KEY) ? 'configured' : 'missing',
+    NEWS_API_KEY: isEnvKeyConfigured(process.env.NEWS_API_KEY) ? 'configured' : 'missing',
+    OPENWEATHER_API_KEY: isEnvKeyConfigured(process.env.OPENWEATHER_API_KEY) ? 'configured' : 'missing',
+    COINGECKO_API_KEY: isEnvKeyConfigured(process.env.COINGECKO_API_KEY) ? 'configured' : 'missing',
+    GOPLUS_APP_KEY: isEnvKeyConfigured(process.env.GOPLUS_APP_KEY) ? 'configured' : 'missing',
+  } as const;
+
   const endpointPaths = Object.keys(API_PRICING);
   const endpoints = await Promise.all(
     endpointPaths.map(async (path) => {
       const start = Date.now();
-      const method = path === '/api/chat' || path === '/api/ai-summary' ? 'POST' : 'GET';
+      const probe = PROBE_PARAMS[path];
+      const method = probe?.method || 'GET';
+      const targetUrl = `${origin}${path}${probe?.query || ''}`;
       try {
-        const res = await fetch(`${origin}${path}`, {
+        const res = await fetch(targetUrl, {
           method,
           headers: method === 'POST' ? { 'Content-Type': 'application/json' } : undefined,
-          body: method === 'POST' ? JSON.stringify({}) : undefined,
+          body: method === 'POST' ? JSON.stringify(probe?.body || {}) : undefined,
           signal: AbortSignal.timeout(4000),
           cache: 'no-store',
         });
@@ -92,6 +121,7 @@ export async function GET(req: NextRequest) {
           ok,
           status: res.status,
           latencyMs: Date.now() - start,
+          ...(res.status === 503 ? { detail: 'Missing server API key or quota exhausted (503)' } : {}),
         };
       } catch (err: any) {
         return {
@@ -114,6 +144,7 @@ export async function GET(req: NextRequest) {
     ok: allHealthy,
     checkedAt: new Date().toISOString(),
     infrastructure: [arcRpc, circleGateway],
+    upstreamConfig,
     quotas,
     endpoints,
   });
