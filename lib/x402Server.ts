@@ -124,6 +124,77 @@ export async function fetchArcReceiptWithRetry(
   throw lastErr || new Error('Transaction receipt not found');
 }
 
+const ARC_NATIVE_USDC_PRECOMPILE = '0xfffffffffffffffffffffffffffffffffffffffe';
+const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+
+/**
+ * Pure verification of an Arc Mainnet receipt against either:
+ * 1) ERC-20 USDC (0x3600...0000, 6 decimals), or
+ * 2) Native Arc USDC precompile (0xffff...fffe, 18 decimals).
+ */
+export function verifyArcTransferReceipt(
+  receipt: any,
+  payer: string,
+  seller: string,
+  requiredAmount: string
+): { success: boolean; error?: string; sender?: string; blockNumber?: number } {
+  if (!receipt || receipt.status !== 'success') {
+    return { success: false, error: 'Transaction failed or not confirmed on Arc Mainnet' };
+  }
+
+  const logs = Array.isArray(receipt.logs) ? receipt.logs : [];
+  const erc20Log = logs.find(
+    (log: any) =>
+      log.address?.toLowerCase() === ARC_USDC_CONTRACT.toLowerCase() &&
+      log.topics?.[0]?.toLowerCase() === TRANSFER_TOPIC
+  );
+
+  const nativeLog = !erc20Log
+    ? logs.find(
+        (log: any) =>
+          log.address?.toLowerCase() === ARC_NATIVE_USDC_PRECOMPILE &&
+          log.topics?.[0]?.toLowerCase() === TRANSFER_TOPIC &&
+          log.topics?.[2] &&
+          `0x${log.topics[2].slice(26)}`.toLowerCase() === seller.toLowerCase()
+      )
+    : null;
+
+  const transferLog = erc20Log || nativeLog;
+  if (!transferLog || !transferLog.topics?.[2]) {
+    return { success: false, error: 'No Arc USDC Transfer event found in transaction receipt' };
+  }
+
+  const fromAddr = transferLog.topics[1] ? `0x${transferLog.topics[1].slice(26)}`.toLowerCase() : '';
+  const toAddr = `0x${transferLog.topics[2].slice(26)}`.toLowerCase();
+  const transferredValue = BigInt(transferLog.data);
+  const requiredUnits = erc20Log
+    ? BigInt(requiredAmount)
+    : BigInt(requiredAmount) * 1_000_000_000_000n;
+
+  if (toAddr !== seller.toLowerCase()) {
+    return {
+      success: false,
+      error: `Payment recipient mismatch: expected ${seller}, found ${toAddr}`,
+    };
+  }
+
+  if (payer && fromAddr !== payer.toLowerCase()) {
+    return {
+      success: false,
+      error: `Payment sender mismatch: expected ${payer}, found ${fromAddr}`,
+    };
+  }
+
+  if (transferredValue < requiredUnits) {
+    return {
+      success: false,
+      error: `Payment amount insufficient: required ${requiredUnits.toString()}, received ${transferredValue.toString()}`,
+    };
+  }
+
+  return { success: true, sender: fromAddr, blockNumber: Number(receipt.blockNumber) };
+}
+
 /**
  * Verifies a direct Arc on-chain USDC payment transaction via Arc Mainnet RPC.
  */
@@ -135,51 +206,7 @@ async function verifyOnChainArcPayment(
 ): Promise<{ success: boolean; error?: string; sender?: string; blockNumber?: number }> {
   try {
     const receipt = await fetchArcReceiptWithRetry(txHash);
-
-    if (!receipt || receipt.status !== 'success') {
-      return { success: false, error: 'Transaction failed or not confirmed on Arc Mainnet' };
-    }
-
-    // keccak256("Transfer(address,address,uint256)")
-    const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
-
-    // Find transfer event on Arc USDC contract
-    const transferLog = receipt.logs.find(
-      (log: any) =>
-        log.address.toLowerCase() === ARC_USDC_CONTRACT.toLowerCase() &&
-        log.topics[0]?.toLowerCase() === TRANSFER_TOPIC.toLowerCase()
-    );
-
-    if (!transferLog || !transferLog.topics[2]) {
-      return { success: false, error: 'No Arc USDC Transfer event found in transaction receipt' };
-    }
-
-    const fromAddr = transferLog.topics[1] ? `0x${transferLog.topics[1].slice(26)}`.toLowerCase() : '';
-    const toAddr = `0x${transferLog.topics[2].slice(26)}`.toLowerCase();
-    const transferredValue = BigInt(transferLog.data);
-
-    if (toAddr !== seller.toLowerCase()) {
-      return {
-        success: false,
-        error: `Payment recipient mismatch: expected ${seller}, found ${toAddr}`,
-      };
-    }
-
-    if (payer && fromAddr !== payer.toLowerCase()) {
-      return {
-        success: false,
-        error: `Payment sender mismatch: expected ${payer}, found ${fromAddr}`,
-      };
-    }
-
-    if (transferredValue < BigInt(requiredAmount)) {
-      return {
-        success: false,
-        error: `Payment amount insufficient: required ${requiredAmount}, received ${transferredValue.toString()}`,
-      };
-    }
-
-    return { success: true, sender: fromAddr, blockNumber: Number(receipt.blockNumber) };
+    return verifyArcTransferReceipt(receipt, payer, seller, requiredAmount);
   } catch (err: any) {
     return {
       success: false,
