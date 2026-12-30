@@ -359,7 +359,7 @@ export async function pgGetDailyPaidUsdc(): Promise<number> {
     `select coalesce(sum(net_atomic::bigint), 0) as total_atomic
      from public.payouts
      where status = 'paid'
-       and updated_at >= date_trunc('day', now() at time zone 'utc')`
+       and created_at >= date_trunc('day', now() at time zone 'utc')`
   );
   const totalAtomic = Number(rows[0]?.total_atomic || 0);
   return Number((totalAtomic / 1_000_000).toFixed(6));
@@ -382,8 +382,7 @@ export async function pgUpdateOrSavePayoutState(state: {
       attempts = $3,
       transaction_hash = coalesce($4, transaction_hash),
       last_error = $5,
-      next_retry_at = $6::timestamptz,
-      updated_at = now()
+      next_retry_at = $6::timestamptz
      where payment_id = $1`,
     [
       state.paymentId,
