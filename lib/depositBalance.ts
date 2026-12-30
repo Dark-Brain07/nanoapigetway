@@ -1,4 +1,4 @@
-import { formatUnits, parseUnits } from 'viem';
+import { formatUnits, maxUint256, parseUnits } from 'viem';
 
 // A failed eth_call must not look like a verified zero balance.
 export function readUsdcUnits(response: { result?: unknown; error?: unknown } | null): string | undefined {
@@ -29,13 +29,23 @@ export function verifiedDepositBalances(payload: unknown): Record<string, bigint
       usdcContract.toLowerCase() !== contract || typeof units !== 'string' ||
       !/^\d{1,78}$/.test(units)) continue;
     const raw = BigInt(units);
-    if (raw <= (2n ** 256n - 1n)) balances[chain] = raw;
+    if (raw <= maxUint256) balances[chain] = raw;
   }
   return balances;
 }
 
+export const ARC_GAS_RESERVE = 2_000n;
+
 function gasReserve(chain: string) {
-  return chain === 'Arc' ? 2_000n : 0n;
+  return chain === 'Arc' ? ARC_GAS_RESERVE : 0n;
+}
+
+// Use the same exact units for the form, funding guidance and Gateway call.
+// parseUnits rounds excess decimal places, so validate before converting.
+export function parseDepositUnits(requested: string): bigint | undefined {
+  if (!/^(?:\d{1,72}(?:\.\d{0,6})?|\.\d{1,6})$/.test(requested)) return;
+  const amount = parseUnits(requested, 6);
+  return amount > 0n && amount <= maxUint256 ? amount : undefined;
 }
 
 // Prefer one already funded deposit network over an external swap or bridge.
@@ -45,9 +55,8 @@ export function fundedDepositAlternative(
   requested: string,
   selected: string
 ): string | undefined {
-  if (!/^\d+(?:\.\d{1,6})?$/.test(requested)) return;
-  const amount = parseUnits(requested, 6);
-  if (amount <= 0n) return;
+  const amount = parseDepositUnits(requested);
+  if (amount === undefined) return;
   return Object.keys(DEPOSIT_ASSETS).find((chain) => {
     const balance = balances[chain];
     return chain !== selected && balance !== undefined && balance >= amount + gasReserve(chain);
@@ -58,8 +67,8 @@ export function depositAmounts(balance: bigint | undefined, requested: string, c
   if (balance === undefined) return {};
   const reserve = gasReserve(chain);
   const max = balance > reserve ? formatUnits(balance - reserve, 6) : undefined;
-  // Only compare an exact decimal USDC amount, never an implicitly rounded input.
-  if (!/^\d+(?:\.\d{1,6})?$/.test(requested)) return { max };
-  const gap = parseUnits(requested, 6) - balance;
+  const amount = parseDepositUnits(requested);
+  if (amount === undefined) return { max };
+  const gap = amount + reserve - balance;
   return { max, shortfall: gap > 0n ? formatUnits(gap, 6) : undefined };
 }

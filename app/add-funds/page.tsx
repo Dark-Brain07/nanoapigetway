@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useAccount, useSendTransaction, useWriteContract, useSwitchChain, usePublicClient } from 'wagmi';
-import { formatUnits, parseEther, parseUnits, parseAbi, maxUint256, createPublicClient, http } from 'viem';
+import { formatUnits, parseEther, parseAbi, maxUint256, createPublicClient, http } from 'viem';
 import UsdcBalance from '../../components/UsdcBalance';
 import WalletConnector from '../../components/WalletConnector';
 import MobileMenu from '../../components/MobileMenu';
@@ -25,7 +25,7 @@ import {
   Clock
 } from 'lucide-react';
 import { getExplorerForTx } from '@/lib/chainExplorers';
-import { depositAmounts, fundedDepositAlternative, verifiedDepositBalances } from '@/lib/depositBalance';
+import { ARC_GAS_RESERVE, depositAmounts, fundedDepositAlternative, parseDepositUnits, verifiedDepositBalances } from '@/lib/depositBalance';
 
 
 
@@ -72,7 +72,6 @@ export default function AddFundsPage() {
   // Amount State
   const [selectedPreset, setSelectedPreset] = useState<string>('0.01');
   const [customAmount, setCustomAmount] = useState<string>('');
-  const [amountError, setAmountError] = useState<string>('');
 
   // Payment State Machine
   const [paymentState, setPaymentState] = useState<PaymentState>('IDLE');
@@ -190,6 +189,10 @@ export default function AddFundsPage() {
 
   // Amount Handlers
   const effectiveAmount = customAmount.trim() !== '' ? customAmount.trim() : selectedPreset;
+  const amountUnits = parseDepositUnits(effectiveAmount);
+  const amountError = effectiveAmount && amountUnits === undefined
+    ? 'Enter a positive USDC amount with up to six decimal places, without exponents.'
+    : '';
   const { max, shortfall } = depositAmounts(walletBalances[sourceChain], effectiveAmount, sourceChain);
   const fundedAlternative = shortfall
     ? fundedDepositAlternative(walletBalances, effectiveAmount, sourceChain)
@@ -200,24 +203,11 @@ export default function AddFundsPage() {
     setSelectedPreset('');
     setPaymentState('IDLE');
     setStatusMessage('');
-
-    if (val === '') {
-      setAmountError('');
-      return;
-    }
-
-    const num = parseFloat(val);
-    if (isNaN(num) || num <= 0) {
-      setAmountError('Please enter a valid amount greater than 0.');
-    } else {
-      setAmountError('');
-    }
   };
 
   const handleSelectPreset = (preset: string) => {
     setSelectedPreset(preset);
     setCustomAmount('');
-    setAmountError('');
     setPaymentState('IDLE');
     setStatusMessage('');
   };
@@ -230,11 +220,7 @@ export default function AddFundsPage() {
       return;
     }
 
-    const num = parseFloat(effectiveAmount);
-    if (isNaN(num) || num <= 0) {
-      setAmountError('Please enter a valid amount greater than 0.');
-      return;
-    }
+    if (amountUnits === undefined) return;
 
     setPaymentState('CREATING_SESSION');
     setStatusMessage(`Initiating Arc Unified Balance Kit allocation from ${sourceChain.replace('_', ' ')}...`);
@@ -277,7 +263,6 @@ export default function AddFundsPage() {
       }
 
       setPaymentState('PENDING');
-      const amountUnits = parseUnits(effectiveAmount, 6);
       const gatewayWalletAddress = '0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE';
 
       const TARGET_RPCS: Record<number, string> = {
@@ -794,8 +779,8 @@ export default function AddFundsPage() {
                     </span>
                     <input
                       type="number"
-                      min="0.0001"
-                      step="any"
+                      min="0.000001"
+                      step="0.000001"
                       placeholder="Custom amount (e.g. 0.005)"
                       value={customAmount}
                       onChange={(e) => handleAmountChange(e.target.value)}
@@ -819,6 +804,9 @@ export default function AddFundsPage() {
                     <div className="mt-3 rounded-xl border border-[#E2D9C5] bg-[#FFFDF8] p-3 text-xs leading-5 text-[#3F3F46]">
                       <p role="status">
                         <strong>{sourceChain} is short by {shortfall} USDC.</strong>{' '}
+                        {sourceChain === 'Arc' && (
+                          <>This includes the {formatUnits(ARC_GAS_RESERVE, 6)} USDC gas reserve used by Max.{' '}</>
+                        )}
                         {fundedAlternative
                           ? `${fundedAlternative} has enough USDC for this amount. Select that network and check its gas before depositing, or lower the amount.`
                           : 'Lower the amount or check balances on the other deposit networks.'}
@@ -914,7 +902,7 @@ export default function AddFundsPage() {
                 ) : (
                   <button
                     onClick={handleUnifiedKitDeposit}
-                    disabled={paymentState === 'CREATING_SESSION' || Boolean(amountError)}
+                    disabled={paymentState === 'CREATING_SESSION' || amountUnits === undefined}
                     className="w-full py-4 bg-gradient-to-r from-blue-600 via-cyan-600 to-blue-600 hover:from-blue-500 hover:to-cyan-500 !text-white font-bold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {paymentState === 'CREATING_SESSION' ? (

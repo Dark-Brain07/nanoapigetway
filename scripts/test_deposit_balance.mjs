@@ -1,7 +1,7 @@
 // node --experimental-strip-types --test scripts/test_deposit_balance.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { depositAmounts, readUsdcUnits, fundedDepositAlternative, verifiedDepositBalances } from '../lib/depositBalance.ts';
+import { depositAmounts, parseDepositUnits, readUsdcUnits, fundedDepositAlternative, verifiedDepositBalances } from '../lib/depositBalance.ts';
 
 test('a failed or truncated RPC response is distinct from a zero balance', () => {
   const zero = '0x' + '0'.repeat(64);
@@ -67,4 +67,32 @@ test('a funded accepted source takes precedence over external funding', () => {
   for (const amount of ['', '0', '-1', '1e-2', '0.0000001']) {
     assert.equal(fundedDepositAlternative(balances, amount, 'Base'), undefined);
   }
+});
+
+test('Arc shortfalls use the same 0.002 USDC gas reserve as Max and alternate sources', () => {
+  assert.deepEqual(depositAmounts(11999n, '0.01', 'Arc'), { max: '0.009999', shortfall: '0.000001' });
+  assert.equal(depositAmounts(12000n, '0.01', 'Arc').shortfall, undefined);
+  assert.equal(depositAmounts(0n, '0.01', 'Arc').shortfall, '0.012');
+  assert.equal(depositAmounts(0n, '0', 'Arc').shortfall, undefined);
+  assert.equal(depositAmounts(10000n, '0.01', 'Base').shortfall, undefined);
+});
+
+test('fractional input and uint256 limits agree across the shortfall and alternative checks', () => {
+  assert.equal(depositAmounts(9999n, '.01', 'Base').shortfall, '0.000001');
+  assert.equal(fundedDepositAlternative({ Polygon: 10000n }, '.01', 'Base'), 'Polygon');
+  const overflow = '9'.repeat(72);
+  assert.equal(depositAmounts(0n, overflow, 'Base').shortfall, undefined);
+  assert.equal(fundedDepositAlternative({ Polygon: 10n ** 79n }, overflow, 'Base'), undefined);
+});
+
+test('deposit units cannot round, overflow or turn a positive input into zero', () => {
+  for (const bad of ['', '.', '0', '-1', '1e-2', '1.0000009', '0.0000006', '0.0000001', '9'.repeat(72)]) {
+    assert.equal(parseDepositUnits(bad), undefined);
+  }
+  assert.equal(parseDepositUnits('.01'), 10000n);
+  assert.equal(parseDepositUnits('0.000001'), 1n);
+  const max = 2n ** 256n - 1n;
+  const toUsdc = units => units.toString().slice(0, -6) + '.' + units.toString().slice(-6);
+  assert.equal(parseDepositUnits(toUsdc(max)), max);
+  assert.equal(parseDepositUnits(toUsdc(max + 1n)), undefined);
 });
