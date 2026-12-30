@@ -4,38 +4,18 @@ import Link from 'next/link';
 import Footer from '@/components/Footer';
 import MobileMenu from '@/components/MobileMenu';
 import WalletConnector from '@/components/WalletConnector';
+import MarketplaceListingCard, { MarketplacePublicListing } from '@/components/MarketplaceListingCard';
 import {
   MARKETPLACE_CATEGORIES,
   MARKETPLACE_PLATFORM_FEE_PERCENT,
 } from '@/lib/marketplaceConfig';
 
-interface PublicListing {
-  id: string;
-  providerId: string;
-  providerWallet: string;
-  name: string;
-  description: string;
-  category: string;
-  tags: string[];
-  method: 'GET' | 'POST';
-  proxyPath: string;
-  paramsDescription: string;
-  exampleRequest: string;
-  priceUsdc: number;
-  priceUsd: string;
-  callsSold: number;
-  successRate: number | null;
-  avgLatencyMs: number | null;
-  reportsCount: number;
-}
-
 export default function MarketplacePage() {
-  const [listings, setListings] = useState<PublicListing[]>([]);
+  const [listings, setListings] = useState<MarketplacePublicListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [maxPrice, setMaxPrice] = useState('');
-  const [testOutput, setTestOutput] = useState<Record<string, string>>({});
   const [reportMsg, setReportMsg] = useState<string | null>(null);
 
   const loadListings = useCallback(async () => {
@@ -58,24 +38,6 @@ export default function MarketplacePage() {
   useEffect(() => {
     loadListings();
   }, [loadListings]);
-
-  const handleTest402 = async (item: PublicListing) => {
-    setTestOutput((prev) => ({ ...prev, [item.id]: 'Requesting x402 challenge...' }));
-    try {
-      const res = await fetch(item.proxyPath, {
-        method: item.method,
-        headers: item.method === 'POST' ? { 'Content-Type': 'application/json' } : undefined,
-        body: item.method === 'POST' ? JSON.stringify({}) : undefined,
-      });
-      const json = await res.json();
-      setTestOutput((prev) => ({
-        ...prev,
-        [item.id]: `HTTP ${res.status}\n${JSON.stringify(json, null, 2)}`,
-      }));
-    } catch (err: any) {
-      setTestOutput((prev) => ({ ...prev, [item.id]: `Error: ${err?.message}` }));
-    }
-  };
 
   const handleReport = async (id: string) => {
     try {
@@ -224,71 +186,12 @@ export default function MarketplacePage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {listings.map((item) => (
-              <div key={item.id} className="p-5 rounded-2xl border border-slate-800 bg-slate-950/80 space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 text-[11px] font-mono font-semibold rounded bg-cyan-950 text-cyan-300 border border-cyan-800/70">
-                        {item.method}
-                      </span>
-                      <span className="text-xs text-slate-400">{item.category}</span>
-                    </div>
-                    <h2 className="text-lg font-bold text-white mt-1.5">{item.name}</h2>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <div className="font-mono font-bold text-emerald-400 text-base">{item.priceUsd}</div>
-                    <div className="text-[11px] text-slate-500">USDC / call</div>
-                  </div>
-                </div>
-
-                <p className="text-sm text-slate-300">{item.description}</p>
-
-                <div className="p-2.5 rounded-lg bg-black border border-slate-800/80 font-mono text-xs text-cyan-300 overflow-x-auto">
-                  {item.proxyPath}
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 text-xs border-t border-slate-800/70 pt-3">
-                  <div>
-                    <span className="text-slate-500 block">Calls Sold</span>
-                    <span className="font-mono text-white">{item.callsSold}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 block">Success Rate</span>
-                    <span className="font-mono text-white">
-                      {item.successRate !== null ? `${item.successRate}%` : '—'}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 block">Avg Latency</span>
-                    <span className="font-mono text-white">
-                      {item.avgLatencyMs !== null ? `${item.avgLatencyMs}ms` : '—'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => handleTest402(item)}
-                    className="px-3 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg text-white transition-colors"
-                  >
-                    Inspect x402 Challenge
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleReport(item.id)}
-                    className="text-xs text-slate-500 hover:text-amber-400 transition-colors"
-                  >
-                    Report
-                  </button>
-                </div>
-
-                {testOutput[item.id] && (
-                  <pre className="p-3 rounded-lg bg-black border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto max-h-48">
-                    {testOutput[item.id]}
-                  </pre>
-                )}
-              </div>
+              <MarketplaceListingCard
+                key={item.id}
+                item={item}
+                onPaymentSettled={loadListings}
+                onReport={handleReport}
+              />
             ))}
           </div>
         )}
