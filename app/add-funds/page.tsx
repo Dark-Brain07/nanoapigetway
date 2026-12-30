@@ -25,7 +25,7 @@ import {
   Clock
 } from 'lucide-react';
 import { getExplorerForTx } from '@/lib/chainExplorers';
-import { depositAmounts } from '@/lib/depositBalance';
+import { depositAmounts, fundedDepositAlternative, verifiedDepositBalances } from '@/lib/depositBalance';
 
 
 
@@ -118,16 +118,7 @@ export default function AddFundsPage() {
       }
 
       if (res.ok && data?.success && data.walletAddress === address && data.walletBalances) {
-        const balances: Record<string, bigint> = {};
-        for (const [chain, entry] of Object.entries(data.walletBalances as Record<string, {
-          usdcBalanceUnits?: string; chainId: number; usdcContract: string;
-        }>)) {
-          const units = entry.usdcBalanceUnits;
-          if (typeof units !== 'string' || !/^\d+$/.test(units)) continue;
-          if (chain === 'Base' && (entry.chainId !== 8453 ||
-            entry.usdcContract?.toLowerCase() !== '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913')) continue;
-          balances[chain] = BigInt(units);
-        }
+        const balances = verifiedDepositBalances(data.walletBalances);
         setSnapshot({ address, balances });
       }
 
@@ -200,6 +191,9 @@ export default function AddFundsPage() {
   // Amount Handlers
   const effectiveAmount = customAmount.trim() !== '' ? customAmount.trim() : selectedPreset;
   const { max, shortfall } = depositAmounts(walletBalances[sourceChain], effectiveAmount, sourceChain);
+  const fundedAlternative = shortfall
+    ? fundedDepositAlternative(walletBalances, effectiveAmount, sourceChain)
+    : undefined;
 
   const handleAmountChange = (val: string) => {
     setCustomAmount(val);
@@ -825,15 +819,17 @@ export default function AddFundsPage() {
                     <div className="mt-3 rounded-xl border border-[#E2D9C5] bg-[#FFFDF8] p-3 text-xs leading-5 text-[#3F3F46]">
                       <p role="status">
                         <strong>{sourceChain} is short by {shortfall} USDC.</strong>{' '}
-                        Lower the amount or select another funded network.
+                        {fundedAlternative
+                          ? `${fundedAlternative} has enough USDC for this amount. Select that network and check its gas before depositing, or lower the amount.`
+                          : 'Lower the amount or check balances on the other deposit networks.'}
                       </p>
-                      {sourceChain === 'Base' && (
+                      {sourceChain === 'Base' && !fundedAlternative && (
                         <details className="mt-1">
                           <summary className="cursor-pointer font-semibold text-[#0E7490]">Other ways to fund the Base wallet</summary>
                           <p className="mt-1">
-                            Bitpont can <a className="underline" href="https://www.bitpont.com/swap/base/eth/usdc/" target="_blank" rel="noopener noreferrer">swap ETH on Base</a> or{' '}
+                            External service Bitpont can <a className="underline" href="https://www.bitpont.com/swap/base/eth/usdc/" target="_blank" rel="noopener noreferrer">swap ETH on Base</a> or{' '}
                             <a className="underline" href="https://www.bitpont.com/bridge/solana/usdc/base/usdc/" target="_blank" rel="noopener noreferrer">bridge USDC from Solana</a>.
-                            {' '}Fees and gas can exceed a small deposit. Check the minimum received and use your own Base address.
+                            {' '}Bitpont may earn a fee; fees and gas can exceed a small deposit. Check the minimum received and use your own Base address.
                             {' '}Refresh the balance after settlement. The Gateway deposit is separate.
                           </p>
                         </details>
