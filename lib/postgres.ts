@@ -88,9 +88,48 @@ export async function pgFindSettledPaymentByTxOrSettlement(
   return rows[0] ? mapRowToPaymentRecord(rows[0]) : null;
 }
 
-export async function pgCreatePaymentRecord(record: PaymentRecord): Promise<void> {
+export async function pgCreatePaymentRecord(record: PaymentRecord): Promise<PaymentRecord> {
   const pool = getPgPool();
-  if (!pool) return;
+  if (!pool) return record;
+
+  const nonceKey = record.nonce || record.paymentId;
+  const existingRes = await pool.query(
+    `select * from public.payments where nonce = $1 or payment_id = $2 limit 1`,
+    [nonceKey, record.paymentId]
+  );
+
+  if (existingRes.rows[0]) {
+    const existing = mapRowToPaymentRecord(existingRes.rows[0]);
+    if (existing.status === 'settled') {
+      throw new Error(`Payment already settled (idempotency key: ${nonceKey})`);
+    }
+    const updRes = await pool.query(
+      `update public.payments set
+        request_id = $2,
+        endpoint = $3,
+        amount = $4,
+        amount_usd = $5,
+        payer = $6,
+        seller = $7,
+        status = 'pending',
+        error = null,
+        transaction_hash = coalesce($8, transaction_hash),
+        updated_at = now()
+      where id = $1::uuid
+      returning *`,
+      [
+        existing.id,
+        record.requestId || '',
+        record.endpoint,
+        record.amount,
+        record.amountUsd || '$0.000',
+        record.payer,
+        record.seller,
+        record.transactionHash ?? null,
+      ]
+    );
+    return updRes.rows[0] ? mapRowToPaymentRecord(updRes.rows[0]) : existing;
+  }
 
   await pool.query(
     `insert into public.payments (
@@ -107,7 +146,7 @@ export async function pgCreatePaymentRecord(record: PaymentRecord): Promise<void
       record.id,
       record.requestId || '',
       record.paymentId,
-      record.nonce || record.paymentId,
+      nonceKey,
       record.payer,
       record.seller,
       record.endpoint,
@@ -125,6 +164,8 @@ export async function pgCreatePaymentRecord(record: PaymentRecord): Promise<void
       JSON.stringify(record.metadata || {}),
     ]
   );
+
+  return record;
 }
 
 export async function pgUpdatePaymentRecord(

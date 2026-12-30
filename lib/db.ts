@@ -173,8 +173,8 @@ export async function createPaymentRecord(
       createdAt: now,
       updatedAt: now,
     };
-    await pgCreatePaymentRecord(newRecord);
-    return newRecord;
+    const saved = await pgCreatePaymentRecord(newRecord);
+    return saved;
   }
 
   return withWriteLock(() => {
