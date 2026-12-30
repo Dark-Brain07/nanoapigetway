@@ -121,6 +121,7 @@ async function handleProxy(
   });
 
   const start = Date.now();
+  let callRecorded = false;
   try {
     if (req.method === 'POST') {
       headers['Content-Type'] = req.headers.get('content-type') || 'application/json';
@@ -147,6 +148,7 @@ async function handleProxy(
         success: false,
         latencyMs,
       });
+      callRecorded = true;
 
       let refundStatus: string = 'not_charged';
       let refundTxHash: string | null = null;
@@ -206,6 +208,7 @@ async function handleProxy(
       settlementId: finalSettlementId,
       transactionHash: finalTxHash,
     });
+    callRecorded = true;
 
     const payout = await executeProviderPayout(
       {
@@ -257,13 +260,15 @@ async function handleProxy(
     );
   } catch (err: any) {
     const latencyMs = Date.now() - start;
-    await recordMarketplaceCall({
-      listingId: listing.id,
-      endpoint: proxyPath,
-      paymentId: authResult.record.paymentId,
-      success: false,
-      latencyMs,
-    });
+    if (!callRecorded) {
+      await recordMarketplaceCall({
+        listingId: listing.id,
+        endpoint: proxyPath,
+        paymentId: authResult.record.paymentId,
+        success: false,
+        latencyMs,
+      });
+    }
 
     const safeErr = decryptedSecret
       ? redactSecretsFromString(err?.message || 'Upstream request failed', [decryptedSecret])
