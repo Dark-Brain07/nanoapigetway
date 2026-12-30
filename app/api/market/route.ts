@@ -7,15 +7,15 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/market');
-  if (!authResult.success) return authResult.response;
-
   const { searchParams } = new URL(req.url);
   const ids = (searchParams.get('ids') || 'bitcoin,ethereum,usd-coin').trim();
 
   if (!ids || ids.length > 200) {
     return NextResponse.json({ error: 'Valid comma-separated CoinGecko ids required' }, { status: 400 });
   }
+
+  const authResult = await protectWithX402(req, '/api/market');
+  if (!authResult.success) return authResult.response;
 
   try {
     const { data, cached } = await getOrSetCache(`market:${ids}`, 45, async () => {

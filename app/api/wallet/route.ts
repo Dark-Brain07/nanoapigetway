@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createPublicClient, http, formatUnits } from 'viem';
 import { protectWithX402 } from '@/lib/x402Server';
 import { getOrSetCache } from '@/lib/cache';
-import { buildPaidResponse } from '@/lib/apiHelpers';
+import { buildPaidResponse, handlePaidUpstreamFailure } from '@/lib/apiHelpers';
 import { ARC_MAINNET, ARC_RPC_URL, ARC_USDC_CONTRACT } from '@/lib/arcConfig';
+import { normalizeChainAlias } from '@/lib/requestValidation';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -43,12 +44,10 @@ const ERC20_BALANCE_ABI = [
 ] as const;
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/wallet');
-  if (!authResult.success) return authResult.response;
-
   const { searchParams } = new URL(req.url);
   const address = (searchParams.get('address') || '').trim();
-  const chainKey = (searchParams.get('chain') || 'arc').trim().toLowerCase();
+  const rawChain = (searchParams.get('chain') || 'arc').trim();
+  const chainKey = normalizeChainAlias(rawChain);
 
   if (!/^0x[0-9a-fA-F]{40}$/.test(address)) {
     return NextResponse.json({ error: 'Valid 0x wallet address is required' }, { status: 400 });
@@ -57,10 +56,13 @@ export async function GET(req: NextRequest) {
   const target = CHAIN_CONFIGS[chainKey];
   if (!target) {
     return NextResponse.json(
-      { error: `Unsupported chain '${chainKey}'. Supported: arc, base, ethereum.` },
+      { error: `Unsupported chain '${rawChain}'. Supported: arc, base, ethereum.` },
       { status: 400 }
     );
   }
+
+  const authResult = await protectWithX402(req, '/api/wallet');
+  if (!authResult.success) return authResult.response;
 
   try {
     const { data, cached } = await getOrSetCache(`wallet:${chainKey}:${address.toLowerCase()}`, 30, async () => {

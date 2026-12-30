@@ -223,3 +223,63 @@ export async function pgRecordCall(entry: {
     [entry.paymentId, entry.listingId || null, entry.endpoint, entry.status, Math.max(0, Math.round(entry.latencyMs))]
   );
 }
+
+export async function pgGetRefundByPaymentId(paymentId: string) {
+  const pool = getPgPool();
+  if (!pool) return null;
+
+  const { rows } = await pool.query(
+    `select payment_id, payer_wallet, amount_atomic, reason, status, attempts, transaction_hash, last_error
+     from public.refunds
+     where payment_id = $1
+     limit 1`,
+    [paymentId]
+  );
+  if (!rows[0]) return null;
+  return {
+    paymentId: String(rows[0].payment_id),
+    payerWallet: String(rows[0].payer_wallet),
+    amountAtomic: String(rows[0].amount_atomic),
+    reason: String(rows[0].reason),
+    status: rows[0].status as 'pending' | 'refunded' | 'failed' | 'manual_review',
+    attempts: Number(rows[0].attempts || 0),
+    transactionHash: rows[0].transaction_hash ? String(rows[0].transaction_hash) : null,
+    lastError: rows[0].last_error ? String(rows[0].last_error) : null,
+  };
+}
+
+export async function pgSaveRefund(state: {
+  paymentId: string;
+  payerWallet: string;
+  amountAtomic: string;
+  reason: string;
+  status: 'pending' | 'refunded' | 'failed' | 'manual_review';
+  attempts: number;
+  transactionHash: string | null;
+  lastError: string | null;
+}): Promise<void> {
+  const pool = getPgPool();
+  if (!pool) return;
+
+  await pool.query(
+    `insert into public.refunds (
+      payment_id, payer_wallet, amount_atomic, reason, status, attempts, transaction_hash, last_error, updated_at
+    ) values ($1, $2, $3, $4, $5, $6, $7, $8, now())
+    on conflict (payment_id) do update set
+      status = excluded.status,
+      attempts = excluded.attempts,
+      transaction_hash = coalesce(excluded.transaction_hash, public.refunds.transaction_hash),
+      last_error = excluded.last_error,
+      updated_at = now()`,
+    [
+      state.paymentId,
+      state.payerWallet,
+      state.amountAtomic,
+      state.reason,
+      state.status,
+      state.attempts,
+      state.transactionHash,
+      state.lastError,
+    ]
+  );
+}

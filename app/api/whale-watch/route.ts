@@ -10,14 +10,11 @@ export const revalidate = 0;
 const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/whale-watch');
-  if (!authResult.success) return authResult.response;
-
   const { searchParams } = new URL(req.url);
   const token = (searchParams.get('token') || '').trim();
   const chain = (searchParams.get('chain') || 'solana').trim().toLowerCase();
 
-  if (chain !== 'solana') {
+  if (chain !== 'solana' && chain !== 'sol') {
     return NextResponse.json(
       { error: 'Currently only chain=solana is supported for Whale Watch.', code: 'UNSUPPORTED_CHAIN' },
       { status: 400 }
@@ -46,6 +43,9 @@ export async function GET(req: NextRequest) {
       { status: 503 }
     );
   }
+
+  const authResult = await protectWithX402(req, '/api/whale-watch');
+  if (!authResult.success) return authResult.response;
 
   try {
     const { data, cached } = await getOrSetCache(`whale-watch:solana:${token}`, 45, async () => {

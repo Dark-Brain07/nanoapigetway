@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { protectWithX402 } from '@/lib/x402Server';
 import { getOrSetCache } from '@/lib/cache';
-import { buildPaidResponse } from '@/lib/apiHelpers';
+import { buildPaidResponse, handlePaidUpstreamFailure } from '@/lib/apiHelpers';
 import { ARC_RPC_URL } from '@/lib/arcConfig';
+import { normalizeChainAlias } from '@/lib/requestValidation';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -14,19 +15,20 @@ const CHAIN_RPCS: Record<string, { name: string; chainId: number; rpc: string; s
 };
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/gas');
-  if (!authResult.success) return authResult.response;
-
   const { searchParams } = new URL(req.url);
-  const chainKey = (searchParams.get('chain') || 'arc').trim().toLowerCase();
+  const rawChain = (searchParams.get('chain') || 'arc').trim();
+  const chainKey = normalizeChainAlias(rawChain);
   const target = CHAIN_RPCS[chainKey];
 
   if (!target) {
     return NextResponse.json(
-      { error: `Unsupported chain '${chainKey}'. Supported: arc, base, ethereum.` },
+      { error: `Unsupported chain '${rawChain}'. Supported: arc, base, ethereum.` },
       { status: 400 }
     );
   }
+
+  const authResult = await protectWithX402(req, '/api/gas');
+  if (!authResult.success) return authResult.response;
 
   try {
     const { data, cached } = await getOrSetCache(`gas:${chainKey}`, 30, async () => {
@@ -54,9 +56,6 @@ export async function GET(req: NextRequest) {
 
     return buildPaidResponse(data, authResult, cached);
   } catch (err: any) {
-    return NextResponse.json(
-      { error: err?.message || 'Failed to fetch gas price', code: 'UPSTREAM_ERROR' },
-      { status: 502 }
-    );
+    return handlePaidUpstreamFailure(authResult, err?.message || 'Failed to fetch gas price', 502);
   }
 }

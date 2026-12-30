@@ -6,11 +6,6 @@ export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
 async function handleSummary(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/ai-summary');
-  if (!authResult.success) {
-    return authResult.response;
-  }
-
   let textToSummarize = '';
   if (req.method === 'POST') {
     try {
@@ -29,6 +24,11 @@ async function handleSummary(req: NextRequest) {
       { error: 'Parameter text is required for AI summarization' },
       { status: 400 }
     );
+  }
+
+  const authResult = await protectWithX402(req, '/api/ai-summary');
+  if (!authResult.success) {
+    return authResult.response;
   }
 
   const geminiKey = process.env.GEMINI_API_KEY?.trim();

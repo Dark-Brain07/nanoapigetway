@@ -49,11 +49,9 @@ function formatPairAge(pairCreatedAt?: number): string | null {
 }
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/trending');
-  if (!authResult.success) return authResult.response;
-
   const { searchParams } = new URL(req.url);
-  const chain = (searchParams.get('chain') || '').trim().toLowerCase();
+  const rawChain = (searchParams.get('chain') || '').trim().toLowerCase();
+  const chain = rawChain === 'eth' ? 'ethereum' : rawChain === 'sol' ? 'solana' : rawChain;
   const limitRaw = Number(searchParams.get('limit') || '10');
   const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(Math.floor(limitRaw), 1), 20) : 10;
 
@@ -63,6 +61,9 @@ export async function GET(req: NextRequest) {
       { status: 400 }
     );
   }
+
+  const authResult = await protectWithX402(req, '/api/trending');
+  if (!authResult.success) return authResult.response;
 
   try {
     const cacheKey = `trending:${chain || 'all'}:${limit}`;

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { protectWithX402 } from '@/lib/x402Server';
 import { getOrSetCache } from '@/lib/cache';
-import { buildPaidResponse } from '@/lib/apiHelpers';
+import { buildPaidResponse, handlePaidUpstreamFailure } from '@/lib/apiHelpers';
 import { canConsumeQuotaPersisted, consumeQuotaPersisted } from '@/lib/quotaTracker';
+import { normalizeChainAlias } from '@/lib/requestValidation';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -19,11 +20,8 @@ const CHAIN_ID_MAP: Record<string, string> = {
 };
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/rug-check');
-  if (!authResult.success) return authResult.response;
-
   const { searchParams } = new URL(req.url);
-  const chain = (searchParams.get('chain') || 'base').trim().toLowerCase();
+  const chain = normalizeChainAlias(searchParams.get('chain') || 'base');
   const address = (searchParams.get('address') || '').trim();
 
   if (!/^0x[0-9a-fA-F]{40}$/.test(address)) {
@@ -47,6 +45,9 @@ export async function GET(req: NextRequest) {
       { status: 503 }
     );
   }
+
+  const authResult = await protectWithX402(req, '/api/rug-check');
+  if (!authResult.success) return authResult.response;
 
   try {
     const { data, cached } = await getOrSetCache(`rug-check:${chainId}:${address.toLowerCase()}`, 45, async () => {

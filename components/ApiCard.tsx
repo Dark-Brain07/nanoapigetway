@@ -20,6 +20,7 @@ import {
 import Link from 'next/link';
 import { ARC_CHAIN_ID, CIRCLE_GATEWAY_WALLET, CIRCLE_BATCHING_NAME, CIRCLE_BATCHING_VERSION, ARC_USDC_CONTRACT } from '@/lib/arcConfig';
 import { getExplorerForTx } from '@/lib/chainExplorers';
+import { validateFirstPartyParams } from '@/lib/requestValidation';
 
 function ResultVisualizer({ endpoint, data }: { endpoint: string; data: any }) {
   if (data.error) {
@@ -419,15 +420,31 @@ export default function ApiCard({
       return;
     }
 
+    const rawInputs: Record<string, string | undefined> = {};
+    if (paramName) rawInputs[paramName] = param;
+    if (dropdownParamName) rawInputs[dropdownParamName] = dropdownParam;
+
+    const validation = validateFirstPartyParams(endpoint, rawInputs);
+    if (!validation.valid) {
+      setResult({ error: validation.error });
+      return;
+    }
+
     setLoading(true);
     setResult(null);
     setStatusStep('Requesting x402 challenge...');
 
     try {
-      // Build query params
+      // Build validated & normalized query params
       const params = new URLSearchParams();
-      if (paramName && param) params.append(paramName, param);
-      if (dropdownParamName && dropdownParam) params.append(dropdownParamName, dropdownParam);
+      if (paramName) {
+        const val = validation.normalized[paramName] ?? param;
+        if (val) params.append(paramName, val);
+      }
+      if (dropdownParamName) {
+        const val = validation.normalized[dropdownParamName] ?? dropdownParam;
+        if (val) params.append(dropdownParamName, val);
+      }
       const queryStr = params.toString() ? `?${params.toString()}` : '';
       const targetUrl = `${endpoint}${queryStr}`;
 
@@ -448,8 +465,9 @@ export default function ApiCard({
       }
 
       if (initialRes.status !== 402) {
-        const errorText = await initialRes.text();
-        setResult({ error: `Server error (${initialRes.status}): ${errorText}` });
+        const errJson = await initialRes.json().catch(() => null);
+        const errorText = errJson?.error || (await initialRes.text().catch(() => 'Unknown server error'));
+        setResult({ error: initialRes.status === 400 ? errorText : `Server error (${initialRes.status}): ${errorText}` });
         setLoading(false);
         return;
       }
@@ -683,6 +701,10 @@ export default function ApiCard({
         setResult({
           error: displayError,
           details: data.details,
+          refundStatus: data.refundStatus || (activeTxHash ? 'manual_review' : undefined),
+          refundPaymentId: data.refundPaymentId,
+          refundTxHash: data.refundTxHash,
+          paymentTxHash: activeTxHash,
         });
         setLoading(false);
         return;
@@ -842,9 +864,16 @@ export default function ApiCard({
             ) : (
               <div className="bg-red-500/10 border border-red-500/50 rounded-xl p-4 text-red-400 text-sm flex items-start gap-2">
                 <Shield size={16} className="mt-0.5 flex-shrink-0" />
-                <div>
+                <div className="space-y-1">
                   <div className="font-semibold">Call Failed</div>
                   <div className="text-xs text-red-300/80 mt-0.5">{result.error}</div>
+                  {result.paymentTxHash && (
+                    <div className="text-[11px] text-amber-300 bg-amber-950/40 border border-amber-700/40 rounded px-2 py-1 mt-1">
+                      Payment settled on-chain ({result.paymentTxHash.slice(0, 10)}...{result.paymentTxHash.slice(-6)}). Refund status:{' '}
+                      <span className="font-mono font-semibold">{result.refundStatus || 'manual_review'}</span>
+                      {result.refundPaymentId ? ` (ref: ${result.refundPaymentId})` : ''}
+                    </div>
+                  )}
                 </div>
               </div>
             )

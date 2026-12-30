@@ -21,11 +21,6 @@ const langCodeMap: Record<string, string> = {
 };
 
 async function handleTranslation(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/translate');
-  if (!authResult.success) {
-    return authResult.response;
-  }
-
   const { searchParams } = new URL(req.url);
   const text = (searchParams.get('text') || '').trim();
   const targetLang = searchParams.get('targetLang') || 'Spanish';
@@ -35,6 +30,11 @@ async function handleTranslation(req: NextRequest) {
       { error: 'Parameter text is required for translation' },
       { status: 400 }
     );
+  }
+
+  const authResult = await protectWithX402(req, '/api/translate');
+  if (!authResult.success) {
+    return authResult.response;
   }
 
   const code = langCodeMap[targetLang] || targetLang.toLowerCase().slice(0, 2);

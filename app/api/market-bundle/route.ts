@@ -132,9 +132,6 @@ async function fetchTopTrending() {
 }
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/market-bundle');
-  if (!authResult.success) return authResult.response;
-
   const { searchParams } = new URL(req.url);
   let symbol = (searchParams.get('symbol') || 'BTCUSDT').trim().toUpperCase();
   if (!symbol.endsWith('USDT') && !symbol.endsWith('USD')) {
@@ -146,6 +143,9 @@ export async function GET(req: NextRequest) {
       { status: 400 }
     );
   }
+
+  const authResult = await protectWithX402(req, '/api/market-bundle');
+  if (!authResult.success) return authResult.response;
 
   try {
     const { data, cached } = await getOrSetCache(`market-bundle:${symbol}`, 45, async () => {

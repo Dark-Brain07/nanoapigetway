@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { protectWithX402 } from '@/lib/x402Server';
 import { getOrSetCache } from '@/lib/cache';
-import { buildPaidResponse } from '@/lib/apiHelpers';
+import { buildPaidResponse, handlePaidUpstreamFailure } from '@/lib/apiHelpers';
 import { canConsumeQuotaPersisted, consumeQuotaPersisted } from '@/lib/quotaTracker';
+import { normalizeChainAlias } from '@/lib/requestValidation';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -19,19 +20,16 @@ const CHAIN_ID_MAP: Record<string, string> = {
 };
 
 async function handleTokenIntel(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/token-intel');
-  if (!authResult.success) return authResult.response;
-
   let chain = 'base';
   let address = '';
 
   if (req.method === 'POST') {
     const body = await req.json().catch(() => ({}));
-    chain = String(body.chain || 'base').trim().toLowerCase();
+    chain = normalizeChainAlias(String(body.chain || 'base'));
     address = String(body.address || '').trim();
   } else {
     const { searchParams } = new URL(req.url);
-    chain = (searchParams.get('chain') || 'base').trim().toLowerCase();
+    chain = normalizeChainAlias(searchParams.get('chain') || 'base');
     address = (searchParams.get('address') || '').trim();
   }
 
@@ -59,6 +57,9 @@ async function handleTokenIntel(req: NextRequest) {
       { status: 503 }
     );
   }
+
+  const authResult = await protectWithX402(req, '/api/token-intel');
+  if (!authResult.success) return authResult.response;
 
   try {
     const cacheKey = `token-intel:${chainId}:${address.toLowerCase()}`;

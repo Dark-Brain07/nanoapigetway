@@ -7,9 +7,6 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/funding');
-  if (!authResult.success) return authResult.response;
-
   const { searchParams } = new URL(req.url);
   let symbol = (searchParams.get('symbol') || 'BTCUSDT').trim().toUpperCase();
   if (!symbol.endsWith('USDT') && !symbol.endsWith('USD')) {
@@ -19,6 +16,9 @@ export async function GET(req: NextRequest) {
   if (!/^[A-Z0-9]{4,16}$/.test(symbol)) {
     return NextResponse.json({ error: 'Valid futures symbol is required (e.g. BTCUSDT, ETHUSDT).' }, { status: 400 });
   }
+
+  const authResult = await protectWithX402(req, '/api/funding');
+  if (!authResult.success) return authResult.response;
 
   try {
     const { data, cached } = await getOrSetCache(`funding:${symbol}`, 45, async () => {

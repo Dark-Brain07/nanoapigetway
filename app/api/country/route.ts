@@ -7,15 +7,15 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/country');
-  if (!authResult.success) return authResult.response;
-
   const { searchParams } = new URL(req.url);
   const code = (searchParams.get('code') || 'BD').trim().toUpperCase();
 
   if (!/^[A-Z]{2,3}$/.test(code)) {
     return NextResponse.json({ error: 'Country code must be 2 or 3 letters (e.g. BD, US)' }, { status: 400 });
   }
+
+  const authResult = await protectWithX402(req, '/api/country');
+  if (!authResult.success) return authResult.response;
 
   try {
     const { data, cached } = await getOrSetCache(`country:${code}`, 60, async () => {

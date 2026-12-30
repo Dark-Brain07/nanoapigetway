@@ -266,9 +266,6 @@ async function runGroundedLlm(contextText: string): Promise<{ summary: string; m
 }
 
 async function handleResearchSummary(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/research-summary');
-  if (!authResult.success) return authResult.response;
-
   let address = '';
   let chain = 'base';
   let topic = '';
@@ -295,6 +292,9 @@ async function handleResearchSummary(req: NextRequest) {
       { status: 400 }
     );
   }
+
+  const authResult = await protectWithX402(req, '/api/research-summary');
+  if (!authResult.success) return authResult.response;
 
   // Gather live data first — never summarize from training data alone.
   const [tokenData, fearGreed, news] = await Promise.all([

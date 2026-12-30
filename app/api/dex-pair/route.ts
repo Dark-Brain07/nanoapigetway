@@ -1,22 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { protectWithX402 } from '@/lib/x402Server';
 import { getOrSetCache } from '@/lib/cache';
-import { buildPaidResponse } from '@/lib/apiHelpers';
+import { buildPaidResponse, handlePaidUpstreamFailure } from '@/lib/apiHelpers';
+import { normalizeChainAlias } from '@/lib/requestValidation';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/dex-pair');
-  if (!authResult.success) return authResult.response;
-
   const { searchParams } = new URL(req.url);
-  const chain = (searchParams.get('chain') || 'base').trim().toLowerCase();
+  const chain = normalizeChainAlias(searchParams.get('chain') || 'base');
   const pair = (searchParams.get('pair') || '0xd0b53D9277642d899DF5C87A3966A349A798F224').trim();
 
-  if (!/^[a-z0-9-]+$/.test(chain) || !/^[a-zA-Z0-9]+$/.test(pair)) {
+  if (!/^[a-z0-9-]+$/.test(chain) || !/^[a-zA-Z0-9]{4,100}$/.test(pair)) {
     return NextResponse.json({ error: 'Invalid chain or pair format' }, { status: 400 });
   }
+
+  const authResult = await protectWithX402(req, '/api/dex-pair');
+  if (!authResult.success) return authResult.response;
 
   try {
     const { data, cached } = await getOrSetCache(`dex-pair:${chain}:${pair}`, 45, async () => {
@@ -50,9 +51,6 @@ export async function GET(req: NextRequest) {
 
     return buildPaidResponse(data, authResult, cached);
   } catch (err: any) {
-    return NextResponse.json(
-      { error: err?.message || 'Failed to fetch DexScreener pair data', code: 'UPSTREAM_ERROR' },
-      { status: 502 }
-    );
+    return handlePaidUpstreamFailure(authResult, err?.message || 'Failed to fetch DexScreener pair data', 502);
   }
 }

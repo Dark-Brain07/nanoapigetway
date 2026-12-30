@@ -10,14 +10,11 @@ export const revalidate = 0;
 const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/wallet-pnl');
-  if (!authResult.success) return authResult.response;
-
   const { searchParams } = new URL(req.url);
   const address = (searchParams.get('address') || '').trim();
   const chain = (searchParams.get('chain') || 'solana').trim().toLowerCase();
 
-  if (chain !== 'solana') {
+  if (chain !== 'solana' && chain !== 'sol') {
     return NextResponse.json(
       { error: 'Currently only chain=solana is supported for Wallet PnL.', code: 'UNSUPPORTED_CHAIN' },
       { status: 400 }
@@ -46,6 +43,9 @@ export async function GET(req: NextRequest) {
       { status: 503 }
     );
   }
+
+  const authResult = await protectWithX402(req, '/api/wallet-pnl');
+  if (!authResult.success) return authResult.response;
 
   try {
     const { data, cached } = await getOrSetCache(`wallet-pnl:solana:${address}`, 45, async () => {

@@ -6,11 +6,6 @@ export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/crypto-price');
-  if (!authResult.success) {
-    return authResult.response;
-  }
-
   const { searchParams } = new URL(req.url);
   const ids = (searchParams.get('ids') || 'bitcoin,ethereum,usd-coin').trim().toLowerCase();
   if (!/^[a-z0-9,-]{1,120}$/.test(ids)) {
@@ -18,6 +13,11 @@ export async function GET(req: NextRequest) {
       { error: 'Invalid ids parameter. Expected comma-separated CoinGecko IDs (e.g. bitcoin,ethereum).' },
       { status: 400 }
     );
+  }
+
+  const authResult = await protectWithX402(req, '/api/crypto-price');
+  if (!authResult.success) {
+    return authResult.response;
   }
 
   try {

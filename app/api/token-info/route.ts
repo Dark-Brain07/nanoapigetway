@@ -50,19 +50,19 @@ const ERC20_ABI = [
 ] as const;
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/token-info');
-  if (!authResult.success) {
-    return authResult.response;
-  }
-
   const { searchParams } = new URL(req.url);
-  const contractAddress = searchParams.get('contractAddress') || '0x3600000000000000000000000000000000000000';
+  const contractAddress = (searchParams.get('contractAddress') || '0x3600000000000000000000000000000000000000').trim();
 
-  if (!contractAddress || !contractAddress.startsWith('0x') || contractAddress.length !== 42) {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(contractAddress)) {
     return NextResponse.json(
       { error: 'Valid 0x contractAddress parameter is required' },
       { status: 400 }
     );
+  }
+
+  const authResult = await protectWithX402(req, '/api/token-info');
+  if (!authResult.success) {
+    return authResult.response;
   }
 
   try {

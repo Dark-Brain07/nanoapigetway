@@ -7,18 +7,18 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function GET(req: NextRequest) {
-  const authResult = await protectWithX402(req, '/api/time');
-  if (!authResult.success) return authResult.response;
-
   const { searchParams } = new URL(req.url);
   const timezone = (searchParams.get('timezone') || 'Asia/Dhaka').trim();
 
-  // Validate IANA timezone using Intl before fetching
+  // Validate IANA timezone using Intl before payment
   try {
     Intl.DateTimeFormat(undefined, { timeZone: timezone });
   } catch {
     return NextResponse.json({ error: `Invalid IANA timezone '${timezone}'` }, { status: 400 });
   }
+
+  const authResult = await protectWithX402(req, '/api/time');
+  if (!authResult.success) return authResult.response;
 
   try {
     const { data, cached } = await getOrSetCache(`time:${timezone}`, 30, async () => {
