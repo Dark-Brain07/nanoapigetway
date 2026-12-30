@@ -634,7 +634,8 @@ export async function recordMarketplaceCall(params: {
             `insert into public.payouts (
               provider_id, listing_id, payment_id, amount_atomic, fee_atomic, net_atomic,
               payout_wallet, consumer_wallet, settlement_id, transaction_hash, status
-            ) values ($1, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10, 'pending')`,
+            ) values ($1, $2::uuid, $3, $4, $5, $6, $7, $8, $9, null, 'pending')
+            on conflict (payment_id) do nothing`,
             [
               provRes.rows[0].provider_id,
               params.listingId,
@@ -645,7 +646,6 @@ export async function recordMarketplaceCall(params: {
               item.providerWallet.toLowerCase(),
               params.consumerWallet.toLowerCase(),
               params.settlementId,
-              params.transactionHash || null,
             ]
           );
         }

@@ -283,3 +283,74 @@ export async function pgSaveRefund(state: {
     ]
   );
 }
+
+export async function pgGetPayoutByPaymentId(paymentId: string) {
+  const pool = getPgPool();
+  if (!pool) return null;
+
+  const { rows } = await pool.query(
+    `select payment_id, payout_wallet, amount_atomic, fee_atomic, net_atomic, status, attempts, transaction_hash, last_error, next_retry_at
+     from public.payouts
+     where payment_id = $1
+     limit 1`,
+    [paymentId]
+  );
+  if (!rows[0]) return null;
+  return {
+    paymentId: String(rows[0].payment_id),
+    providerWallet: String(rows[0].payout_wallet),
+    grossAtomic: String(rows[0].amount_atomic),
+    feeAtomic: String(rows[0].fee_atomic),
+    netAtomic: String(rows[0].net_atomic),
+    status: rows[0].status as 'pending' | 'paid' | 'failed' | 'manual_review',
+    attempts: Number(rows[0].attempts || 0),
+    transactionHash: rows[0].transaction_hash ? String(rows[0].transaction_hash) : null,
+    lastError: rows[0].last_error ? String(rows[0].last_error) : null,
+    nextRetryAt: rows[0].next_retry_at instanceof Date ? rows[0].next_retry_at.toISOString() : (rows[0].next_retry_at ? String(rows[0].next_retry_at) : null),
+  };
+}
+
+export async function pgGetDailyPaidUsdc(): Promise<number> {
+  const pool = getPgPool();
+  if (!pool) return 0;
+
+  const { rows } = await pool.query(
+    `select coalesce(sum(net_atomic::bigint), 0) as total_atomic
+     from public.payouts
+     where status = 'paid'
+       and updated_at >= date_trunc('day', now() at time zone 'utc')`
+  );
+  const totalAtomic = Number(rows[0]?.total_atomic || 0);
+  return Number((totalAtomic / 1_000_000).toFixed(6));
+}
+
+export async function pgUpdateOrSavePayoutState(state: {
+  paymentId: string;
+  status: 'pending' | 'paid' | 'failed' | 'manual_review';
+  attempts: number;
+  transactionHash: string | null;
+  lastError: string | null;
+  nextRetryAt: string | null;
+}): Promise<void> {
+  const pool = getPgPool();
+  if (!pool) return;
+
+  await pool.query(
+    `update public.payouts set
+      status = $2,
+      attempts = $3,
+      transaction_hash = coalesce($4, transaction_hash),
+      last_error = $5,
+      next_retry_at = $6::timestamptz,
+      updated_at = now()
+     where payment_id = $1`,
+    [
+      state.paymentId,
+      state.status,
+      state.attempts,
+      state.transactionHash,
+      state.lastError,
+      state.nextRetryAt,
+    ]
+  );
+}

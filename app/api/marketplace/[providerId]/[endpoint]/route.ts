@@ -11,6 +11,13 @@ import {
   executeConsumerRefund,
   executeProviderPayout,
 } from '@/lib/payoutService';
+import {
+  pgGetDailyPaidUsdc,
+  pgGetPayoutByPaymentId,
+  pgGetRefundByPaymentId,
+  pgSaveRefund,
+  pgUpdateOrSavePayoutState,
+} from '@/lib/postgres';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -146,12 +153,18 @@ async function handleProxy(
       if (authResult.abortDeferredExact) {
         await authResult.abortDeferredExact(`UPSTREAM_HTTP_${upstreamRes.status}`);
       } else {
-        const refund = await executeConsumerRefund({
-          paymentId: authResult.record.paymentId,
-          payerWallet: authResult.payer,
-          amountAtomic: authResult.amount,
-          reason: `Upstream provider returned HTTP ${upstreamRes.status}`,
-        });
+        const refund = await executeConsumerRefund(
+          {
+            paymentId: authResult.record.paymentId,
+            payerWallet: authResult.payer,
+            amountAtomic: authResult.amount,
+            reason: `Upstream provider returned HTTP ${upstreamRes.status}`,
+          },
+          {
+            getExistingRefund: pgGetRefundByPaymentId,
+            saveRefund: pgSaveRefund,
+          }
+        );
         refundStatus = refund.status;
         refundTxHash = refund.transactionHash;
       }
@@ -181,14 +194,8 @@ async function handleProxy(
       finalTxHash = settled.transactionHash || null;
     }
 
-    // Compute 10% platform fee split and execute idempotent net payout (fails closed to manual_review if hot key unset)
+    // Record marketplace call & initial payout ledger row first, then execute idempotent net payout
     const split = computeFeeSplitAtomic(authResult.amount);
-    const payout = await executeProviderPayout({
-      paymentId: authResult.record.paymentId,
-      providerWallet: listing.providerWallet,
-      settledAtomic: authResult.amount,
-    });
-
     await recordMarketplaceCall({
       listingId: listing.id,
       endpoint: proxyPath,
@@ -199,6 +206,19 @@ async function handleProxy(
       settlementId: finalSettlementId,
       transactionHash: finalTxHash,
     });
+
+    const payout = await executeProviderPayout(
+      {
+        paymentId: authResult.record.paymentId,
+        providerWallet: listing.providerWallet,
+        settledAtomic: authResult.amount,
+      },
+      {
+        getExistingPayout: pgGetPayoutByPaymentId,
+        savePayout: pgUpdateOrSavePayoutState,
+        getDailyPaidUsdc: pgGetDailyPaidUsdc,
+      }
+    );
 
     let parsedBody: unknown;
     try {
@@ -254,12 +274,18 @@ async function handleProxy(
     if (authResult.abortDeferredExact) {
       await authResult.abortDeferredExact(`UPSTREAM_EXCEPTION: ${safeErr}`);
     } else {
-      const refund = await executeConsumerRefund({
-        paymentId: authResult.record.paymentId,
-        payerWallet: authResult.payer,
-        amountAtomic: authResult.amount,
-        reason: safeErr,
-      });
+      const refund = await executeConsumerRefund(
+        {
+          paymentId: authResult.record.paymentId,
+          payerWallet: authResult.payer,
+          amountAtomic: authResult.amount,
+          reason: safeErr,
+        },
+        {
+          getExistingRefund: pgGetRefundByPaymentId,
+          saveRefund: pgSaveRefund,
+        }
+      );
       refundStatus = refund.status;
       refundTxHash = refund.transactionHash;
     }
