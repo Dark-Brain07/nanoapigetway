@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { useAccount } from 'wagmi';
+import { useAccount, useSignMessage } from 'wagmi';
 import Footer from '@/components/Footer';
 import MobileMenu from '@/components/MobileMenu';
 import WalletConnector from '@/components/WalletConnector';
+import { buildProviderAccessMessage, PROVIDER_AUTH_TTL_MS } from '@/lib/providerAuth';
 import {
   MARKETPLACE_CATEGORIES,
   MARKETPLACE_PLATFORM_FEE_PERCENT,
@@ -45,10 +46,12 @@ interface PayoutItem {
 
 export default function ProviderDashboardPage() {
   const { address, isConnected } = useAccount();
+  const { signMessageAsync } = useSignMessage();
 
   const [listings, setListings] = useState<ProviderListing[]>([]);
   const [payouts, setPayouts] = useState<PayoutItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [providerAuthUnlocked, setProviderAuthUnlocked] = useState(false);
 
   // Create form state
   const [name, setName] = useState('');
@@ -69,16 +72,39 @@ export default function ProviderDashboardPage() {
   const [rotateKeyId, setRotateKeyId] = useState<string | null>(null);
   const [rotateKeyVal, setRotateKeyVal] = useState('');
 
+  const getCachedAuthHeaders = useCallback((wallet: string): Record<string, string> | null => {
+    try {
+      const raw = sessionStorage.getItem(`nanoapi_prov_auth_${wallet.toLowerCase()}`);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (Date.now() - Number(parsed.timestamp) > PROVIDER_AUTH_TTL_MS - 15_000) return null;
+      return {
+        'x-provider-wallet': wallet,
+        'x-provider-timestamp': String(parsed.timestamp),
+        'x-provider-nonce': String(parsed.nonce),
+        'x-provider-signature': String(parsed.signature),
+      };
+    } catch {
+      return null;
+    }
+  }, []);
+
   const loadProviderData = useCallback(async () => {
     if (!address) {
       setListings([]);
       setPayouts([]);
+      setProviderAuthUnlocked(false);
       return;
     }
     setLoading(true);
     try {
+      const authHeaders = getCachedAuthHeaders(address);
+      setProviderAuthUnlocked(Boolean(authHeaders));
       const [lRes, pRes] = await Promise.all([
-        fetch(`/api/marketplace/listings?providerWallet=${address}`, { cache: 'no-store' }),
+        fetch(`/api/marketplace/listings?providerWallet=${address}`, {
+          cache: 'no-store',
+          headers: authHeaders || undefined,
+        }),
         fetch(`/api/marketplace/payouts?providerWallet=${address}`, { cache: 'no-store' }),
       ]);
       const lJson = await lRes.json();
@@ -90,7 +116,24 @@ export default function ProviderDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [address]);
+  }, [address, getCachedAuthHeaders]);
+
+  const handleUnlockPendingListings = async () => {
+    if (!address) return;
+    try {
+      const timestamp = Date.now().toString();
+      const nonce = Math.random().toString(36).slice(2, 12);
+      const message = buildProviderAccessMessage(address, timestamp, nonce);
+      const signature = await signMessageAsync({ message });
+      sessionStorage.setItem(
+        `nanoapi_prov_auth_${address.toLowerCase()}`,
+        JSON.stringify({ timestamp, nonce, signature })
+      );
+      await loadProviderData();
+    } catch {
+      // user rejected signature
+    }
+  };
 
   useEffect(() => {
     loadProviderData();
@@ -439,7 +482,18 @@ export default function ProviderDashboardPage() {
 
             {/* My Listings */}
             <section className="space-y-4">
-              <h2 className="text-xl font-bold text-white">My Listings</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl font-bold text-white">My Listings</h2>
+                {!providerAuthUnlocked && (
+                  <button
+                    type="button"
+                    onClick={handleUnlockPendingListings}
+                    className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 transition-colors"
+                  >
+                    Sign to View Pending &amp; Paused Listings
+                  </button>
+                )}
+              </div>
               {loading ? (
                 <div className="text-sm text-slate-400">Loading your listings...</div>
               ) : listings.length === 0 ? (

@@ -271,4 +271,10 @@ Turn idle AI compute and private API endpoints into an automated income stream w
 ### 📦 Milestone 5: High-Frequency Settlement Rollups
 - Aggregate millions of off-chain EIP-712 authorizations into periodic cryptographic batch settlements on Arc Mainnet, pushing per-request network overhead to near zero.
 
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE). Copyright (c) 2026 Md Raju Ahmed.
+
 

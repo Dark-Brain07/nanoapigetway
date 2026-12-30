@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAdminRequest } from '@/lib/adminAuth';
+import { validateHealthCheckSameOrigin } from '@/lib/providerAuth';
 import {
   decryptListingSecretForCall,
   getMarketplaceListingById,
@@ -43,6 +44,13 @@ export async function POST(
   }
 
   const checkUrl = listing.healthCheckUrl || listing.upstreamUrl;
+  const originCheck = validateHealthCheckSameOrigin(listing.upstreamUrl, checkUrl);
+  if (!originCheck.valid) {
+    return NextResponse.json(
+      { error: `Approval blocked: ${originCheck.error}` },
+      { status: 400 }
+    );
+  }
   const start = Date.now();
   try {
     const probe = await safeUpstreamFetch(checkUrl, {

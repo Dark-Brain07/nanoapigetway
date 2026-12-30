@@ -18,6 +18,7 @@ import {
 } from '@/lib/marketplaceConfig';
 import { safeUpstreamFetch, validateAndResolveUpstreamUrl } from '@/lib/ssrf';
 import { encryptSecretString as encryptSecret, maskSecretLast4 } from '@/lib/secretCrypto';
+import { validateHealthCheckSameOrigin, verifyProviderListingsAuth } from '@/lib/providerAuth';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,8 +30,23 @@ export async function GET(req: NextRequest) {
   const providerWallet = searchParams.get('providerWallet') || undefined;
   const statusParam = searchParams.get('status') as any;
 
+  let effectiveStatus: any = 'live';
+  if (providerWallet) {
+    const hasSig = Boolean(req.headers.get('x-provider-signature'));
+    if (hasSig) {
+      const auth = await verifyProviderListingsAuth(req.headers, providerWallet);
+      if (!auth.valid) {
+        return NextResponse.json({ error: auth.error || 'Unauthorized provider access.' }, { status: 401 });
+      }
+      effectiveStatus = statusParam || undefined;
+    } else {
+      // Unauthenticated providerWallet queries must never expose pending_approval or paused listings
+      effectiveStatus = 'live';
+    }
+  }
+
   const listings = await getMarketplaceListings({
-    status: providerWallet ? statusParam || undefined : 'live',
+    status: effectiveStatus,
     category,
     search,
     maxPrice: maxPriceRaw ? parseFloat(maxPriceRaw) : undefined,
@@ -106,6 +122,11 @@ export async function POST(req: NextRequest) {
     const healthUrlCheck = await validateAndResolveUpstreamUrl(checkUrl);
     if (!healthUrlCheck.valid) {
       return NextResponse.json({ error: `Health check URL invalid: ${healthUrlCheck.error}` }, { status: 400 });
+    }
+
+    const originCheck = validateHealthCheckSameOrigin(upstreamUrl, checkUrl);
+    if (!originCheck.valid) {
+      return NextResponse.json({ error: originCheck.error }, { status: 400 });
     }
 
     const boundedTimeout = Math.min(Math.max(Number(timeoutMs) || DEFAULT_LISTING_TIMEOUT_MS, 1000), MAX_LISTING_TIMEOUT_MS);
