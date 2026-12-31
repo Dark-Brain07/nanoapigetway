@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useAccount, useSendTransaction, useWriteContract, useSwitchChain, usePublicClient } from 'wagmi';
-import { parseEther, parseUnits, parseAbi, maxUint256, createPublicClient, http } from 'viem';
+import { formatUnits, parseEther, parseAbi, maxUint256, createPublicClient, http } from 'viem';
 import UsdcBalance from '../../components/UsdcBalance';
 import WalletConnector from '../../components/WalletConnector';
 import MobileMenu from '../../components/MobileMenu';
@@ -25,6 +25,7 @@ import {
   Clock
 } from 'lucide-react';
 import { getExplorerForTx } from '@/lib/chainExplorers';
+import { ARC_GAS_RESERVE, depositAmounts, fundedDepositAlternative, parseDepositUnits, verifiedDepositBalances } from '@/lib/depositBalance';
 
 
 
@@ -58,8 +59,9 @@ export default function AddFundsPage() {
   const { switchChainAsync } = useSwitchChain();
 
   const [unifiedBalance, setUnifiedBalance] = useState<string | null>(null);
-  const [onChainBalance, setOnChainBalance] = useState<string | null>(null);
-  const [walletBalances, setWalletBalances] = useState<Record<string, string>>({});
+  const [snapshot, setSnapshot] = useState<{ address: string; balances: Record<string, bigint> } | null>(null);
+  const balanceRequest = useRef(0);
+  const walletBalances = isConnected && snapshot && snapshot.address === address ? snapshot.balances : {};
   const [unifiedKitData, setUnifiedKitData] = useState<UnifiedKitData | null>(null);
   const [balanceConfigured, setBalanceConfigured] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -70,7 +72,6 @@ export default function AddFundsPage() {
   // Amount State
   const [selectedPreset, setSelectedPreset] = useState<string>('0.01');
   const [customAmount, setCustomAmount] = useState<string>('');
-  const [amountError, setAmountError] = useState<string>('');
 
   // Payment State Machine
   const [paymentState, setPaymentState] = useState<PaymentState>('IDLE');
@@ -81,8 +82,9 @@ export default function AddFundsPage() {
 
   // Authoritative Balance Query from GET /api/unified-balance
   const fetchAuthoritativeBalance = useCallback(async () => {
+    const request = ++balanceRequest.current;
+    setSnapshot(null);
     try {
-      const activeAddr = address || '';
       let queryParam = '';
       if (isConnected && address) {
         queryParam = `address=${encodeURIComponent(address)}`;
@@ -94,6 +96,7 @@ export default function AddFundsPage() {
 
       const res = await fetch(`/api/unified-balance?${queryParam}`);
       const data = await res.json();
+      if (request !== balanceRequest.current) return;
 
       if (data?.configured === false) {
         setBalanceConfigured(false);
@@ -113,16 +116,9 @@ export default function AddFundsPage() {
         setUnifiedBalance('0.0000');
       }
 
-      if (data?.walletBalances) {
-        const parsed: Record<string, string> = {};
-        for (const [k, v] of Object.entries(data.walletBalances as Record<string, any>)) {
-          parsed[k] = v.usdcTokenBalance || '0.0000';
-        }
-        setWalletBalances(parsed);
-      }
-
-      if (data?.onChain?.usdcTokenBalance) {
-        setOnChainBalance(data.onChain.usdcTokenBalance);
+      if (res.ok && data?.success && data.walletAddress === address && data.walletBalances) {
+        const balances = verifiedDepositBalances(data.walletBalances);
+        setSnapshot({ address, balances });
       }
 
       if (data?.unifiedKit) {
@@ -131,6 +127,7 @@ export default function AddFundsPage() {
         setUnifiedKitData(null);
       }
     } catch {
+      if (request !== balanceRequest.current) return;
       setUnifiedBalance(null);
       setUnifiedKitData(null);
     }
@@ -192,30 +189,25 @@ export default function AddFundsPage() {
 
   // Amount Handlers
   const effectiveAmount = customAmount.trim() !== '' ? customAmount.trim() : selectedPreset;
+  const amountUnits = parseDepositUnits(effectiveAmount);
+  const amountError = effectiveAmount && amountUnits === undefined
+    ? 'Enter a positive USDC amount with up to six decimal places, without exponents.'
+    : '';
+  const { max, shortfall } = depositAmounts(walletBalances[sourceChain], effectiveAmount, sourceChain);
+  const fundedAlternative = shortfall
+    ? fundedDepositAlternative(walletBalances, effectiveAmount, sourceChain)
+    : undefined;
 
   const handleAmountChange = (val: string) => {
     setCustomAmount(val);
     setSelectedPreset('');
     setPaymentState('IDLE');
     setStatusMessage('');
-
-    if (val === '') {
-      setAmountError('');
-      return;
-    }
-
-    const num = parseFloat(val);
-    if (isNaN(num) || num <= 0) {
-      setAmountError('Please enter a valid amount greater than 0.');
-    } else {
-      setAmountError('');
-    }
   };
 
   const handleSelectPreset = (preset: string) => {
     setSelectedPreset(preset);
     setCustomAmount('');
-    setAmountError('');
     setPaymentState('IDLE');
     setStatusMessage('');
   };
@@ -228,11 +220,7 @@ export default function AddFundsPage() {
       return;
     }
 
-    const num = parseFloat(effectiveAmount);
-    if (isNaN(num) || num <= 0) {
-      setAmountError('Please enter a valid amount greater than 0.');
-      return;
-    }
+    if (amountUnits === undefined) return;
 
     setPaymentState('CREATING_SESSION');
     setStatusMessage(`Initiating Arc Unified Balance Kit allocation from ${sourceChain.replace('_', ' ')}...`);
@@ -275,7 +263,6 @@ export default function AddFundsPage() {
       }
 
       setPaymentState('PENDING');
-      const amountUnits = parseUnits(effectiveAmount, 6);
       const gatewayWalletAddress = '0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE';
 
       const TARGET_RPCS: Record<number, string> = {
@@ -603,8 +590,7 @@ export default function AddFundsPage() {
                       },
                     ].map((chainItem) => {
                       const isSelected = sourceChain === chainItem.id;
-                      const balance = walletBalances[chainItem.id] ?? (chainItem.id === 'Arc' ? onChainBalance : undefined);
-                      const hasBalance = balance && parseFloat(balance) > 0;
+                      const balance = walletBalances[chainItem.id];
 
                       return (
                         <button
@@ -622,13 +608,13 @@ export default function AddFundsPage() {
                               <span className={`h-2 w-2 rounded-full shrink-0 ${chainItem.dot}`} />
                               {chainItem.name}
                             </span>
-                            {hasBalance ? (
-                              <span className="text-[9.5px] text-emerald-800 font-mono font-bold bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-300 shrink-0">
-                                {parseFloat(balance).toFixed(4)} USDC
+                            {balance !== undefined && balance > 0n ? (
+                              <span className="text-[9.5px] text-emerald-800 font-mono font-bold bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-300 break-all">
+                                {formatUnits(balance, 6)} USDC
                               </span>
                             ) : (
                               <span className="text-[9px] text-[#52525B] font-mono shrink-0">
-                                0.00 USDC
+                                {balance === undefined ? '—' : '0.00 USDC'}
                               </span>
                             )}
                           </div>
@@ -773,27 +759,19 @@ export default function AddFundsPage() {
                 </div>
 
                 <div className="pt-2">
-                  <div className="flex justify-between items-center mb-1.5">
+                  <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 mb-1.5">
                     <label className="block text-[11px] uppercase font-bold tracking-wider text-slate-500">
                       Or Enter Custom Amount
                     </label>
-                    {(() => {
-                      const activeChainBal = walletBalances[sourceChain] ?? (sourceChain === 'Arc' ? onChainBalance : '0');
-                      if (!activeChainBal || parseFloat(activeChainBal) <= 0) return null;
-                      return (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const maxVal = parseFloat(activeChainBal);
-                            const safeVal = Math.max(0, maxVal > 0.002 && sourceChain === 'Arc' ? maxVal - 0.002 : maxVal).toFixed(4);
-                            handleAmountChange(safeVal);
-                          }}
-                          className="text-[11px] text-cyan-400 hover:text-cyan-300 font-mono underline decoration-dotted"
-                        >
-                          {sourceChain} Wallet: {parseFloat(activeChainBal).toFixed(4)} USDC (Max)
-                        </button>
-                      );
-                    })()}
+                    {max && (
+                      <button
+                        type="button"
+                        onClick={() => handleAmountChange(max)}
+                        className="text-[11px] text-[#0E7490] font-mono underline decoration-dotted break-all"
+                      >
+                        {sourceChain} Max: {max} USDC
+                      </button>
+                    )}
                   </div>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#52525B] font-bold font-mono">
@@ -801,8 +779,8 @@ export default function AddFundsPage() {
                     </span>
                     <input
                       type="number"
-                      min="0.0001"
-                      step="any"
+                      min="0.000001"
+                      step="0.000001"
                       placeholder="Custom amount (e.g. 0.005)"
                       value={customAmount}
                       onChange={(e) => handleAmountChange(e.target.value)}
@@ -821,6 +799,32 @@ export default function AddFundsPage() {
                       <AlertCircle size={13} />
                       {amountError}
                     </p>
+                  )}
+                  {paymentState === 'IDLE' && !amountError && shortfall && (
+                    <div className="mt-3 rounded-xl border border-[#E2D9C5] bg-[#FFFDF8] p-3 text-xs leading-5 text-[#3F3F46]">
+                      <p role="status">
+                        <strong>{sourceChain} is short by {shortfall} USDC.</strong>{' '}
+                        {sourceChain === 'Arc' && (
+                          <>This includes the {formatUnits(ARC_GAS_RESERVE, 6)} USDC gas reserve used by Max.{' '}</>
+                        )}
+                        {fundedAlternative
+                          ? `${fundedAlternative} has enough USDC for this amount. Select that network and check its gas before depositing, or lower the amount.`
+                          : 'Lower the amount or check balances on the other deposit networks.'}
+                      </p>
+                      {sourceChain === 'Base' && !fundedAlternative && (
+                        <details className="mt-1">
+                          <summary className="cursor-pointer font-semibold text-[#0E7490]">Other ways to fund the Base wallet</summary>
+                          <p className="mt-1">
+                            External service Bitpont can <a className="underline" href="https://www.bitpont.com/swap/base/eth/usdc/" target="_blank" rel="noopener noreferrer">swap ETH on Base</a> or{' '}
+                            <a className="underline" href="https://www.bitpont.com/bridge/solana/usdc/base/usdc/" target="_blank" rel="noopener noreferrer">bridge USDC from Solana</a>,{' '}
+                            <a className="underline" href="https://www.bitpont.com/bridge/arbitrum/usdc/base/usdc/" target="_blank" rel="noopener noreferrer">bridge Arbitrum USDC</a>,{' '}
+                            <a className="underline" href="https://www.bitpont.com/bridge/evm-56/usdc/base/usdc/" target="_blank" rel="noopener noreferrer">bridge Binance-Peg USDC on BNB Smart Chain</a>.
+                            {' '}Bitpont may earn a fee; fees and gas can exceed a small deposit. Check the minimum received and use your own Base address.
+                            {' '}Refresh the balance after settlement. The Gateway deposit is separate.
+                          </p>
+                        </details>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
@@ -900,7 +904,7 @@ export default function AddFundsPage() {
                 ) : (
                   <button
                     onClick={handleUnifiedKitDeposit}
-                    disabled={paymentState === 'CREATING_SESSION' || Boolean(amountError)}
+                    disabled={paymentState === 'CREATING_SESSION' || amountUnits === undefined}
                     className="w-full py-4 bg-gradient-to-r from-blue-600 via-cyan-600 to-blue-600 hover:from-blue-500 hover:to-cyan-500 !text-white font-bold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {paymentState === 'CREATING_SESSION' ? (

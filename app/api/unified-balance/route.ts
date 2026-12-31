@@ -9,6 +9,7 @@ import {
   CIRCLE_GATEWAY_MINTER,
 } from '@/lib/arcConfig';
 import { getSellerAddress } from '@/lib/x402Server';
+import { readUsdcUnits } from '@/lib/depositBalance';
 
 export const dynamic = 'force-dynamic';
 
@@ -156,7 +157,9 @@ export async function GET(req: NextRequest) {
 
     // 2. Fetch live on-chain balances across all supported source chains
     let nativeGasBalance = '0.0000';
-    const walletBalances: Record<string, { network: string; chainId: number; usdcTokenBalance: string; usdcContract: string }> = {};
+    const walletBalances: Record<string, {
+      network: string; chainId: number; usdcTokenBalance: string; usdcContract: string; usdcBalanceUnits?: string;
+    }> = {};
 
     try {
       // Query Arc gas balance
@@ -184,14 +187,16 @@ export async function GET(req: NextRequest) {
               }),
               signal: AbortSignal.timeout(3500),
             });
-            const json = await res.json();
-            const rawVal = BigInt(json?.result || '0');
+            const units = res.ok ? readUsdcUnits(await res.json()) : undefined;
+            if (units === undefined) throw new Error('USDC balance unavailable');
+            const rawVal = BigInt(units);
             const decimals = conf.chainId === 5042 ? 6 : 4;
             const formatted = (Number(rawVal) / 1_000_000).toFixed(decimals);
             walletBalances[key] = {
               network: conf.name,
               chainId: conf.chainId,
               usdcTokenBalance: formatted,
+              usdcBalanceUnits: units,
               usdcContract: conf.usdcAddress,
             };
           } catch {
