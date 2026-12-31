@@ -816,7 +816,9 @@ export default function AddFundsPage() {
                           <summary className="cursor-pointer font-semibold text-[#0E7490]">Other ways to fund the Base wallet</summary>
                           <p className="mt-1">
                             External service Bitpont can <a className="underline" href="https://www.bitpont.com/swap/base/eth/usdc/" target="_blank" rel="noopener noreferrer">swap ETH on Base</a> or{' '}
-                            <a className="underline" href="https://www.bitpont.com/bridge/solana/usdc/base/usdc/" target="_blank" rel="noopener noreferrer">bridge USDC from Solana</a>.
+                            <a className="underline" href="https://www.bitpont.com/bridge/solana/usdc/base/usdc/" target="_blank" rel="noopener noreferrer">bridge USDC from Solana</a>,{' '}
+                            <a className="underline" href="https://www.bitpont.com/bridge/arbitrum/usdc/base/usdc/" target="_blank" rel="noopener noreferrer">bridge Arbitrum USDC</a>,{' '}
+                            <a className="underline" href="https://www.bitpont.com/bridge/evm-56/usdc/base/usdc/" target="_blank" rel="noopener noreferrer">bridge Binance-Peg USDC on BNB Smart Chain</a>.
                             {' '}Bitpont may earn a fee; fees and gas can exceed a small deposit. Check the minimum received and use your own Base address.
                             {' '}Refresh the balance after settlement. The Gateway deposit is separate.
                           </p>
